@@ -667,6 +667,12 @@ describe("composer chrome", () => {
     expect(potdApp).toContain('aria-label={`${count} players`}');
     expect(potdApp).toContain("resizePotdCards");
     expect(potdApp).toContain("fillPotdFromStandouts");
+    expect(
+      potdApp.slice(
+        potdApp.indexOf("const handleFillNight"),
+        potdApp.indexOf("const handlePick"),
+      ),
+    ).not.toContain("addNamedLeaderboardEntries");
     expect(potdApp).toContain("rankPotdNightBest");
     expect(potdApp).toContain("potdPickerSuggestions");
     expect(potdApp).toContain("potdPickerSuggestions(nightBest)");
@@ -2022,6 +2028,9 @@ describe("composer chrome", () => {
     );
     expect(potdApp).toContain("Add both to board");
     expect(potdApp).toContain("addNamedLeaderboardEntries(names)");
+    expect(potdApp.split("addNamedLeaderboardEntries(names)").length - 1).toBe(
+      1,
+    );
     expect(potdApp.indexOf("Add both to board")).toBeLessThan(
       potdApp.indexOf('aria-label="Slots"'),
     );

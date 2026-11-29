@@ -319,9 +319,6 @@ export function PlayerOfTheDayComposerApp() {
     } else {
       setStatus("No box scores for that night yet — pick players for the empty slots.");
     }
-    if (names.length >= 2) {
-      addNamedLeaderboardEntries(names);
-    }
     if (statsSample === "preseason") {
       showComposerToast("Fill is preseason.");
     }
