@@ -60,6 +60,11 @@ describe("extras 17–32 HUD helpers", () => {
     expect(jumpComposerMode("cards", tabs)).toBe("takeaways-card");
     expect(jumpComposerMode("poster", tabs)).toBe("poster-news");
     expect(jumpComposerMode("dual", tabs)).toBe("dual-ranks");
+    expect(jumpComposerMode("quad", tabs)).toBe("quad");
+    expect(jumpComposerMode("2x2", tabs)).toBe("quad");
+    expect(jumpComposerMode("scratch", tabs)).toBe("scratch");
+    expect(jumpComposerMode("from scratch", tabs)).toBe("scratch");
+    expect(jumpComposerMode("grid", tabs)).toBe("scratch");
   });
 
   it("parses carry and recent player ids", () => {

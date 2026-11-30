@@ -49,6 +49,8 @@ const isMode = (value: unknown): value is ComposerMode =>
     "leader-split",
     "poster-news",
     "dual-ranks",
+    "quad",
+    "scratch",
   ].includes(value);
 
 export const parseComposerRecents = (value: unknown): ComposerRecent[] => {

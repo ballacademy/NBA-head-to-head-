@@ -986,6 +986,8 @@ describe("composer chrome", () => {
     expect(tabs).toContain('mode: "leader-split"');
     expect(tabs).toContain('mode: "poster-news"');
     expect(tabs).toContain('mode: "dual-ranks"');
+    expect(tabs).toContain('mode: "quad"');
+    expect(tabs).toContain('mode: "scratch"');
     expect(hub).toContain("PicksComposerApp");
     expect(hub).toContain("TakeawaysCoverComposerApp");
     expect(hub).toContain("TakeawaysCardComposerApp");
@@ -993,6 +995,8 @@ describe("composer chrome", () => {
     expect(hub).toContain("LeaderSplitComposerApp");
     expect(hub).toContain("PosterNewsComposerApp");
     expect(hub).toContain("DualRanksComposerApp");
+    expect(hub).toContain("QuadComposerApp");
+    expect(hub).toContain("ScratchComposerApp");
     expect(hub).toContain("is-hud-simple");
     expect(hub).toContain("InjuryComposerApp");
     expect(sheet).toContain(".sc-root.is-hud-simple .sc-toolbar__filters");
@@ -2286,6 +2290,18 @@ describe("composer chrome", () => {
       join(root, "dualRanksComposer/renderDualRanksCanvas.ts"),
       "utf8",
     );
+    const gridLayout = readFileSync(
+      join(root, "gridComposer/gridLayout.ts"),
+      "utf8",
+    );
+    const gridGraphic = readFileSync(
+      join(root, "gridComposer/GridGraphic.tsx"),
+      "utf8",
+    );
+    const gridCanvas = readFileSync(
+      join(root, "gridComposer/renderGridCanvas.ts"),
+      "utf8",
+    );
     const dualCss = readFileSync(
       join(root, "dualRanksComposer/dualRanksComposer.css"),
       "utf8",
@@ -2329,6 +2345,9 @@ describe("composer chrome", () => {
     expect(dualLayout).toContain("export const dualRanksLayout");
     expect(dualGraphic).toContain("dualRanksLayout");
     expect(dualCanvas).toContain("dualRanksLayout");
+    expect(gridLayout).toContain("export const gridCellRect");
+    expect(gridGraphic).toContain("gridCellRect");
+    expect(gridCanvas).toContain("gridCellRect");
     expect(dualCss).toContain("text-overflow: clip");
     expect(takeawaysState).toContain("filter(takeawaysCardOccupied)");
     expect(takeawaysState).not.toContain("exporting ? slots.filter");

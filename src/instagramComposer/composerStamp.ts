@@ -22,6 +22,8 @@ export const COMPOSER_STAMP_MODES = new Set<ComposerMode>([
   "leader-split",
   "poster-news",
   "dual-ranks",
+  "quad",
+  "scratch",
 ]);
 
 export interface ComposerStamp {

@@ -26,7 +26,9 @@ export type ComposerMode =
   | "leader-bars"
   | "leader-split"
   | "poster-news"
-  | "dual-ranks";
+  | "dual-ranks"
+  | "quad"
+  | "scratch";
 
 const TIER_PATHS = new Set(["/tier-list", "/tiers", "/tierlist"]);
 const TIER_QUERY = new Set(["tier", "tiers", "tier-list", "tierlist"]);
@@ -172,6 +174,20 @@ const POSTER_NEWS_QUERY = new Set([
 ]);
 const DUAL_RANKS_PATHS = new Set(["/dual-ranks", "/dual-rank"]);
 const DUAL_RANKS_QUERY = new Set(["dual-ranks", "dual-rank"]);
+const QUAD_PATHS = new Set(["/quad", "/2x2", "/four-pack"]);
+const QUAD_QUERY = new Set(["quad", "2x2", "four-pack", "fourpack"]);
+const SCRATCH_PATHS = new Set([
+  "/scratch",
+  "/from-scratch",
+  "/custom-grid",
+  "/grid",
+]);
+const SCRATCH_QUERY = new Set([
+  "scratch",
+  "from-scratch",
+  "custom-grid",
+  "grid",
+]);
 
 const normalizePath = (pathname: string) => pathname.replace(/\/+$/, "") || "/";
 
@@ -424,6 +440,17 @@ export const isDualRanksPath = (pathname: string) =>
 export const isDualRanksQuery = (search: string) =>
   DUAL_RANKS_QUERY.has(queryToken(search));
 
+export const isQuadPath = (pathname: string) =>
+  QUAD_PATHS.has(normalizePath(pathname));
+
+export const isQuadQuery = (search: string) => QUAD_QUERY.has(queryToken(search));
+
+export const isScratchPath = (pathname: string) =>
+  SCRATCH_PATHS.has(normalizePath(pathname));
+
+export const isScratchQuery = (search: string) =>
+  SCRATCH_QUERY.has(queryToken(search));
+
 export const isMockTradeQuery = (search: string) =>
   MOCK_TRADE_QUERY.has(queryToken(search));
 
@@ -448,6 +475,12 @@ export const readComposerMode = (
   }
   if (isDualRanksPath(pathname)) {
     return "dual-ranks";
+  }
+  if (isQuadPath(pathname)) {
+    return "quad";
+  }
+  if (isScratchPath(pathname)) {
+    return "scratch";
   }
   if (isPicksPath(pathname)) {
     return "picks";
@@ -529,6 +562,12 @@ export const readComposerMode = (
   }
   if (isDualRanksQuery(search)) {
     return "dual-ranks";
+  }
+  if (isQuadQuery(search)) {
+    return "quad";
+  }
+  if (isScratchQuery(search)) {
+    return "scratch";
   }
   if (isPicksQuery(search)) {
     return "picks";
@@ -656,6 +695,12 @@ export const composerHref = (mode: ComposerMode) => {
   }
   if (mode === "dual-ranks") {
     return "/dual-ranks";
+  }
+  if (mode === "quad") {
+    return "/quad";
+  }
+  if (mode === "scratch") {
+    return "/from-scratch";
   }
   if (mode === "mock-trade") {
     return "/mock-trade";

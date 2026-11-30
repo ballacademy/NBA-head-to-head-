@@ -41,6 +41,8 @@ export const COMPOSER_LIBRARY_KEYS = [
   "ddgm:leader-split-composer:saves",
   "ddgm:poster-news-composer:saves",
   "ddgm:dual-ranks-composer:saves",
+  "ddgm:quad-composer:saves",
+  "ddgm:scratch-composer:saves",
 ] as const;
 
 export interface ComposerLibraryFile {

@@ -1056,7 +1056,8 @@ main.sc-stage {
 .ls-board.is-none,
 .pn-board.is-none,
 .dr-board.is-none,
-.plt-board.is-none {
+.plt-board.is-none,
+.gp-board.is-none {
   --frame-w: 0px;
   --frame-color: transparent;
 }
