@@ -2305,6 +2305,10 @@ describe("composer chrome", () => {
       join(root, "gridComposer/renderGridCanvas.ts"),
       "utf8",
     );
+    const gridCss = readFileSync(
+      join(root, "gridComposer/gridComposer.css"),
+      "utf8",
+    );
     const dualCss = readFileSync(
       join(root, "dualRanksComposer/dualRanksComposer.css"),
       "utf8",
@@ -2350,7 +2354,15 @@ describe("composer chrome", () => {
     expect(dualCanvas).toContain("dualRanksLayout");
     expect(gridLayout).toContain("export const gridCellRect");
     expect(gridGraphic).toContain("gridCellRect");
+    expect(gridGraphic).toContain("gp-cell__accent");
+    expect(gridGraphic).toContain("gp-cell__copy");
     expect(gridCanvas).toContain("gridCellRect");
+    expect(gridCanvas).not.toContain("globalAlpha = 0.22");
+    expect(gridCss).toContain(
+      ".gp-cell:hover .pod-photo:not(.is-empty) .pod-photo__tools",
+    );
+    expect(gridCss).toContain(".gp-cell:hover .gp-cell__add-line");
+    expect(gridCss).toContain("calc(1 * var(--u)) calc(1.2 * var(--u)) 0 rgba(0, 0, 0, 0.92)");
     expect(dualCss).toContain("text-overflow: clip");
     expect(takeawaysState).toContain("filter(takeawaysCardOccupied)");
     expect(takeawaysState).not.toContain("exporting ? slots.filter");

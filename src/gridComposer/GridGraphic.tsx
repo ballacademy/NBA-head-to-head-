@@ -221,7 +221,11 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
             const cell = draft.cells[place.index] ?? emptyGridCell();
             const player = getPlayer(cell.playerId);
             const team = player ? getTeam(player.team) : null;
-            const wash = draft.showTeamColor && team ? getTeamColors(player!.team).primary : "";
+            const teamColor =
+              draft.showTeamColor && team
+                ? getTeamColors(player!.team).primary
+                : "";
+            const showLogo = Boolean(draft.showLogos && team);
             const rect = gridCellRect(draft, place, story, square);
             const name = cellName(cell, nameStyle);
             const showName = draft.showNames && (Boolean(name.trim()) || !exporting);
@@ -249,21 +253,13 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
                     w: rect.w,
                     h: rect.h,
                   }),
-                  ["--team-color" as string]: wash || "#d4af37",
+                  ["--team-color" as string]: teamColor || "#d4af37",
                 }}
                 onPointerDown={(event: ReactPointerEvent) => {
                   onActivate?.(place.index);
                   slotSwap.startDrag(place.index, event);
                 }}
               >
-                {draft.showTeamColor && wash ? (
-                  <span className="gp-cell__wash" aria-hidden="true" />
-                ) : null}
-                {draft.showLogos && team ? (
-                  <div className="gp-cell__logo" aria-hidden="true">
-                    <TeamLogo src={team.logoSrc} label={team.name} shadow={0} />
-                  </div>
-                ) : null}
                 <PhotoFrame
                   src={cell.photoSrc}
                   label={name || `Pick photo ${place.index + 1}`}
@@ -299,98 +295,115 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
                       draft.showStats && (cell.statValue || cell.playerId)
                         ? "has-stat"
                         : "",
+                      teamColor ? "has-team-color" : "",
+                      showLogo ? "has-logo" : "",
                     ]
                       .filter(Boolean)
                       .join(" ")}
                   >
-                    {showName ? (
-                      <input
-                        className="gp-cell__name"
-                        value={name}
-                        maxLength={GRID_NAME_MAX}
-                        placeholder="NAME"
-                        spellCheck={false}
-                        aria-label={`Name ${place.index + 1}`}
-                        onPointerDown={(event) => event.stopPropagation()}
-                        onChange={(event) =>
-                          onCellPatch(place.index, {
-                            nameLabel: event.target.value.slice(0, GRID_NAME_MAX),
-                          })
-                        }
-                        onKeyDown={(event) => {
-                          if (event.key !== "Enter") {
-                            return;
-                          }
-                          event.preventDefault();
-                          if (cell.lines.length >= GRID_LINE_MAX) {
-                            return;
-                          }
-                          onCellPatch(place.index, {
-                            lines: [...cell.lines, ""],
-                          });
-                        }}
-                      />
+                    {teamColor ? (
+                      <span className="gp-cell__accent" aria-hidden="true" />
                     ) : null}
-                    {showLines
-                      ? cell.lines.map((line, lineIndex) =>
-                          exporting && !line.trim() ? null : (
-                            <input
-                              key={`gp-line-${place.index}-${lineIndex}`}
-                              className="gp-cell__line"
-                              value={line}
-                              maxLength={GRID_LINE_LEN}
-                              placeholder="LINE"
-                              spellCheck={false}
-                              aria-label={`Caption line ${lineIndex + 1} for photo ${place.index + 1}`}
-                              onPointerDown={(event) => event.stopPropagation()}
-                              onChange={(event) => {
-                                const lines = cell.lines.slice();
-                                lines[lineIndex] = event.target.value.slice(
-                                  0,
-                                  GRID_LINE_LEN,
-                                );
-                                onCellPatch(place.index, { lines });
-                              }}
-                              onKeyDown={(event) => {
-                                if (event.key === "Enter") {
-                                  event.preventDefault();
-                                  if (cell.lines.length >= GRID_LINE_MAX) {
-                                    return;
+                    {showLogo && team ? (
+                      <div className="gp-cell__logo" aria-hidden="true">
+                        <TeamLogo src={team.logoSrc} label={team.name} shadow={0} />
+                      </div>
+                    ) : null}
+                    <div className="gp-cell__copy">
+                      {showName ? (
+                        <input
+                          className="gp-cell__name"
+                          value={name}
+                          maxLength={GRID_NAME_MAX}
+                          placeholder="NAME"
+                          spellCheck={false}
+                          aria-label={`Name ${place.index + 1}`}
+                          onPointerDown={(event) => event.stopPropagation()}
+                          onChange={(event) =>
+                            onCellPatch(place.index, {
+                              nameLabel: event.target.value.slice(
+                                0,
+                                GRID_NAME_MAX,
+                              ),
+                            })
+                          }
+                          onKeyDown={(event) => {
+                            if (event.key !== "Enter") {
+                              return;
+                            }
+                            event.preventDefault();
+                            if (cell.lines.length >= GRID_LINE_MAX) {
+                              return;
+                            }
+                            onCellPatch(place.index, {
+                              lines: [...cell.lines, ""],
+                            });
+                          }}
+                        />
+                      ) : null}
+                      {showLines
+                        ? cell.lines.map((line, lineIndex) =>
+                            exporting && !line.trim() ? null : (
+                              <input
+                                key={`gp-line-${place.index}-${lineIndex}`}
+                                className="gp-cell__line"
+                                value={line}
+                                maxLength={GRID_LINE_LEN}
+                                placeholder="LINE"
+                                spellCheck={false}
+                                aria-label={`Caption line ${lineIndex + 1} for photo ${place.index + 1}`}
+                                onPointerDown={(event) =>
+                                  event.stopPropagation()
+                                }
+                                onChange={(event) => {
+                                  const lines = cell.lines.slice();
+                                  lines[lineIndex] = event.target.value.slice(
+                                    0,
+                                    GRID_LINE_LEN,
+                                  );
+                                  onCellPatch(place.index, { lines });
+                                }}
+                                onKeyDown={(event) => {
+                                  if (event.key === "Enter") {
+                                    event.preventDefault();
+                                    if (cell.lines.length >= GRID_LINE_MAX) {
+                                      return;
+                                    }
+                                    onCellPatch(place.index, {
+                                      lines: [...cell.lines, ""],
+                                    });
                                   }
-                                  onCellPatch(place.index, {
-                                    lines: [...cell.lines, ""],
-                                  });
-                                }
-                                if (event.key === "Backspace" && !line) {
-                                  event.preventDefault();
-                                  onCellPatch(place.index, {
-                                    lines: cell.lines.filter(
-                                      (_, index) => index !== lineIndex,
-                                    ),
-                                  });
-                                }
-                              }}
-                            />
-                          ),
-                        )
-                      : null}
-                    {draft.showNames &&
-                    !exporting &&
-                    cell.lines.length < GRID_LINE_MAX ? (
-                      <button
-                        type="button"
-                        className="gp-cell__add-line"
-                        onPointerDown={(event) => event.stopPropagation()}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onCellPatch(place.index, {
-                            lines: [...cell.lines, ""],
-                          });
-                        }}
-                      >
-                        Add line
-                      </button>
-                    ) : null}
+                                  if (event.key === "Backspace" && !line) {
+                                    event.preventDefault();
+                                    onCellPatch(place.index, {
+                                      lines: cell.lines.filter(
+                                        (_, index) => index !== lineIndex,
+                                      ),
+                                    });
+                                  }
+                                }}
+                              />
+                            ),
+                          )
+                        : null}
+                      {draft.showNames &&
+                      !exporting &&
+                      cell.lines.length < GRID_LINE_MAX ? (
+                        <button
+                          type="button"
+                          className="gp-cell__add-line"
+                          onPointerDown={(event) => event.stopPropagation()}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            onCellPatch(place.index, {
+                              lines: [...cell.lines, ""],
+                            });
+                          }}
+                        >
+                          Add line
+                        </button>
+                      ) : null}
+                    </div>
                   </div>
                 ) : null}
                 {draft.showStats && (cell.statValue || cell.playerId) ? (

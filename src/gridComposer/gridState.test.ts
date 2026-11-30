@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { getPlayer } from "../tierListComposer/nbaActivePlayers";
 import {
   gridCellRect,
   gridHeaderStack,
@@ -172,6 +173,18 @@ describe("grid poster layouts", () => {
     expect(filled.playerId).toBe("blank-custom1");
     expect(filled.photoSrc).toBe("");
     expect(filled.nameLabel).toBe("");
+  });
+
+  it("keeps team marks on a custom photo so logos can sit next to the name", () => {
+    const picked = fillGridCellFromPlayer(emptyGridCell(), "coach-592");
+    const custom = {
+      ...picked,
+      photoSrc: "data:image/png;base64,abc",
+      customPhoto: true,
+    };
+    expect(custom.playerId).toBe("coach-592");
+    expect(custom.customPhoto).toBe(true);
+    expect(getPlayer(custom.playerId)?.team).toBe("BKN");
   });
 
   it("fills a coach and keeps extra caption lines under the name", () => {

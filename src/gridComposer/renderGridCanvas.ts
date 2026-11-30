@@ -170,24 +170,6 @@ export const renderGridCanvas = async (input: GridRenderInput, scale = 2) => {
     context.clip();
     context.fillStyle = "#101010";
     context.fillRect(x, y, w, h);
-    if (input.showTeamColor && player) {
-      const wash = getTeamColors(player.team).primary;
-      const gradient = context.createLinearGradient(x, y, x, y + h);
-      gradient.addColorStop(0, `${wash}44`);
-      gradient.addColorStop(0.45, "#00000000");
-      gradient.addColorStop(1, `${wash}99`);
-      context.fillStyle = gradient;
-      context.fillRect(x, y, w, h);
-    }
-    if (input.showLogos && team) {
-      const logo = await loadCorsImage(team.logoSrc);
-      if (logo) {
-        context.globalAlpha = 0.22;
-        const pad = Math.min(w, h) * 0.1;
-        context.drawImage(logo, x + pad, y + pad, w - pad * 2, h - pad * 2);
-        context.globalAlpha = 1;
-      }
-    }
     if (cell?.photoSrc) {
       await paintLeaderPhoto(
         context,
@@ -223,32 +205,77 @@ export const renderGridCanvas = async (input: GridRenderInput, scale = 2) => {
     const extraLines = (cell?.lines ?? []).filter((line) => line.trim());
     if (input.showNames && (name || extraLines.length)) {
       const hasStat = Boolean(input.showStats && (cell?.statValue || cell?.playerId));
-      let textY = y + h - (hasStat ? 42 : 14) * s;
-      context.fillStyle = "rgba(255,255,255,0.92)";
-      context.font = `900 ${14 * s}px ${POSTER_FONT}`;
+      const pad = 12 * s;
+      const accentW = input.showTeamColor && team ? 4 * s : 0;
+      const logoSize = 34 * s;
+      const showLogo = Boolean(input.showLogos && team);
+      const textX =
+        x +
+        pad +
+        accentW +
+        (accentW ? 8 * s : 0) +
+        (showLogo ? logoSize + 8 * s : 0);
+      const textMax = Math.max(24 * s, x + w - pad - textX);
+      const lineH = 18 * s;
+      const nameH = name ? 22 * s : 0;
+      const stackH = nameH + extraLines.length * lineH + 8 * s;
+      const baseY = y + h - (hasStat ? 42 : 14) * s;
+      const fadeH = Math.min(h * 0.5, Math.max(72 * s, stackH + 28 * s));
+      const fade = context.createLinearGradient(x, y + h - fadeH, x, y + h);
+      if (input.showTeamColor && team && player) {
+        const wash = getTeamColors(player.team).primary;
+        fade.addColorStop(0, "#00000000");
+        fade.addColorStop(0.42, `${wash}33`);
+        fade.addColorStop(1, `${wash}99`);
+      } else {
+        fade.addColorStop(0, "#00000000");
+        fade.addColorStop(0.4, "#00000088");
+        fade.addColorStop(1, "#000000e8");
+      }
+      context.fillStyle = fade;
+      context.fillRect(x, y + h - fadeH, w, fadeH);
+      if (accentW) {
+        context.fillStyle = getTeamColors(player!.team).primary;
+        context.fillRect(x + pad, baseY - stackH, accentW, stackH);
+      }
+      if (showLogo && team) {
+        const logo = await loadCorsImage(team.logoSrc);
+        if (logo) {
+          const logoX = x + pad + accentW + (accentW ? 8 * s : 0);
+          const logoY = baseY - nameH - (logoSize - nameH) / 2;
+          context.drawImage(logo, logoX, logoY, logoSize, logoSize);
+        }
+      }
+      let textY = baseY;
       context.textAlign = "left";
       context.textBaseline = "bottom";
-      context.shadowColor = "#000";
-      context.shadowBlur = 8 * s;
+      context.shadowColor = "rgba(0,0,0,0.92)";
+      context.shadowBlur = 6 * s;
+      context.shadowOffsetX = 1 * s;
+      context.shadowOffsetY = 1.2 * s;
+      context.fillStyle = "rgba(255,255,255,0.92)";
+      context.font = `900 ${14 * s}px ${POSTER_FONT}`;
       setTracking(context, 0.08 * 14 * s);
       for (let index = extraLines.length - 1; index >= 0; index -= 1) {
         context.fillText(
           extraLines[index]!.toUpperCase(),
-          x + 12 * s,
+          textX,
           textY,
-          w - 24 * s,
+          textMax,
         );
-        textY -= 18 * s;
+        textY -= lineH;
       }
       setTracking(context, 0);
       if (name) {
         context.fillStyle = "#fff";
         context.font = `900 ${22 * s}px ${POSTER_FONT}`;
         setTracking(context, 1 * s);
-        context.fillText(name.toUpperCase(), x + 12 * s, textY, w - 24 * s);
+        context.fillText(name.toUpperCase(), textX, textY, textMax);
         setTracking(context, 0);
       }
       context.shadowBlur = 0;
+      context.shadowOffsetX = 0;
+      context.shadowOffsetY = 0;
     }
     if (input.showStats && cell?.statValue) {
       context.fillStyle = GOLD;

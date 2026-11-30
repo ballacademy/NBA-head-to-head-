@@ -123,27 +123,6 @@
   border-color: transparent;
 }
 
-.gp-cell__wash {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--team-color) 28%, transparent) 0%,
-    transparent 42%,
-    color-mix(in srgb, var(--team-color) 55%, #000) 100%
-  );
-}
-
-.gp-cell__logo {
-  position: absolute;
-  inset: 8% 8% 18%;
-  z-index: 1;
-  opacity: 0.22;
-  pointer-events: none;
-}
-
 .gp-cell .pod-photo {
   position: absolute;
   inset: 0;
@@ -151,6 +130,26 @@
   border: none;
   touch-action: none;
   cursor: grab;
+}
+
+.gp-cell .pod-photo__tools {
+  top: calc(8 * var(--u));
+  right: calc(8 * var(--u));
+  left: auto;
+  bottom: auto;
+  align-items: flex-end;
+  max-width: 52%;
+}
+
+.gp-cell .pod-photo:not(.is-empty) .pod-photo__tools {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.gp-cell:hover .pod-photo:not(.is-empty) .pod-photo__tools,
+.gp-cell:focus-within .pod-photo:not(.is-empty) .pod-photo__tools {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .gp-cell__rank {
@@ -184,19 +183,63 @@
 
 .gp-cell__caption {
   position: absolute;
-  left: calc(12 * var(--u));
-  right: calc(12 * var(--u));
-  bottom: calc(12 * var(--u));
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 4;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-end;
+  gap: calc(8 * var(--u));
+  padding: calc(36 * var(--u)) calc(12 * var(--u)) calc(12 * var(--u));
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.9) 0%,
+    rgba(0, 0, 0, 0.58) 46%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.gp-cell__caption.has-team-color {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--team-color) 32%, #000) 0%,
+    color-mix(in srgb, var(--team-color) 10%, rgba(0, 0, 0, 0.45)) 48%,
+    transparent 100%
+  );
+}
+
+.gp-cell__caption.has-stat {
+  padding-bottom: calc(42 * var(--u));
+}
+
+.gp-cell__accent {
+  flex: 0 0 calc(4 * var(--u));
+  width: calc(4 * var(--u));
+  align-self: stretch;
+  min-height: calc(28 * var(--u));
+  border-radius: calc(2 * var(--u));
+  background: var(--team-color);
+  box-shadow: 0 calc(1 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.45);
+}
+
+.gp-cell__logo {
+  flex: 0 0 calc(34 * var(--u));
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  opacity: 1;
+  pointer-events: none;
+  filter: drop-shadow(0 calc(1 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.7));
+}
+
+.gp-cell__copy {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: calc(4 * var(--u));
-  pointer-events: none;
-}
-
-.gp-cell__caption.has-stat {
-  bottom: calc(42 * var(--u));
 }
 
 .gp-cell__name,
@@ -210,7 +253,10 @@
   font-family: var(--ig-poster);
   font-weight: 900;
   text-transform: uppercase;
-  text-shadow: 0 calc(2 * var(--u)) calc(8 * var(--u)) #000;
+  text-shadow:
+    calc(1 * var(--u)) calc(1.2 * var(--u)) 0 rgba(0, 0, 0, 0.92),
+    calc(2 * var(--u)) calc(2.4 * var(--u)) 0 rgba(0, 0, 0, 0.5),
+    0 0 calc(10 * var(--u)) rgba(0, 0, 0, 0.7);
   pointer-events: auto;
 }
 
@@ -228,9 +274,10 @@
 }
 
 .gp-cell__add-line {
-  margin: 0;
+  margin: calc(2 * var(--u)) 0 0;
+  margin-left: calc(-8 * var(--u));
   border: 0;
-  padding: 0;
+  padding: calc(6 * var(--u)) calc(8 * var(--u));
   background: transparent;
   color: var(--gold);
   font-family: var(--ig-poster);
@@ -238,8 +285,17 @@
   font-size: calc(11 * var(--u));
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  text-shadow:
+    calc(1 * var(--u)) calc(1 * var(--u)) 0 rgba(0, 0, 0, 0.85),
+    0 0 calc(8 * var(--u)) rgba(0, 0, 0, 0.55);
   pointer-events: auto;
   cursor: pointer;
+  opacity: 0;
+}
+
+.gp-cell:hover .gp-cell__add-line,
+.gp-cell:focus-within .gp-cell__add-line {
+  opacity: 1;
 }
 
 .gp-cell__stat {
