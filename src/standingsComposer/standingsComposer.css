@@ -919,6 +919,7 @@ main.sc-stage {
   container-type: inline-size;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, max-content);
+  justify-items: center;
   align-items: start;
 }
 
@@ -936,11 +937,18 @@ main.sc-stage {
 
 .sc-stage__board.is-zoomed {
   grid-column: 1;
+  justify-self: center;
+  margin-inline: auto;
   overflow: visible;
   max-width: none;
   max-height: none;
   width: auto;
   height: auto;
+}
+
+.sc-composer > .sc-stage__board {
+  align-self: center;
+  margin-inline: auto;
 }
 
 .sc-stage__board-inner {

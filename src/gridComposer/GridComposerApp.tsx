@@ -710,59 +710,63 @@ export function GridComposerApp({ kind }: { kind: GridKind }) {
           </>
         }
       />
-      <ComposerBoard height={storyCrop ? STORY_DESIGN_HEIGHT : GRAPHIC_HEIGHT}>
-        <GridGraphic
-          ref={boardRef}
-          draft={draft}
-          look={look}
-          purpleFlair={purpleFlair}
-          photoGrade={photoGrade}
-          exporting={exporting}
-          story={storyCrop}
-          onTitleChange={(title) =>
-            setDraft((current) => ({
-              ...current,
-              title: title.slice(0, GRID_TITLE_MAX),
-            }))
-          }
-          onBrandChange={(brand) =>
-            setDraft((current) => ({
-              ...current,
-              brand: brand.slice(0, GRID_BRAND_MAX),
-            }))
-          }
-          onKickerChange={(kicker) =>
-            setDraft((current) => ({
-              ...current,
-              kicker: kicker.slice(0, GRID_KICKER_MAX),
-            }))
-          }
-          onPan={(index, pan) =>
-            setDraft((current) => patchGridCell(current, index, { pan }))
-          }
-          onUpload={(index, dataUrl) => {
-            push(draft);
-            setDraft((current) =>
-              patchGridCell(current, index, setGridPhoto(current.cells[index]!, dataUrl)),
-            );
-          }}
-          onPick={(index) => setPicker(index)}
-          onSwap={(from, to) => {
-            push(draft);
-            setDraft(swapGridCells(draft, from, to));
-          }}
-          onActivate={setPhotoTarget}
-          onCellPatch={(index, patch) =>
-            setDraft((current) => patchGridCell(current, index, patch))
-          }
-        />
-        <StoryCropGuide on={storyCrop} />
-      </ComposerBoard>
-      <p className="sc-hint">
-        {kind === "quad"
-          ? "BALLACADEMY sits above the title. Click a photo to pick a player or coach, edit any name, and add extra lines under it."
-          : "BALLACADEMY sits above the title. Pick a layout — 2×2, 1+3, or set columns — then pick players or coaches and edit every line of copy."}
-      </p>
+      <main className="sc-stage">
+        <div className={storyCrop ? "sc-stage__frame is-story" : "sc-stage__frame"}>
+          <ComposerBoard height={storyCrop ? STORY_DESIGN_HEIGHT : GRAPHIC_HEIGHT}>
+            <GridGraphic
+              ref={boardRef}
+              draft={draft}
+              look={look}
+              purpleFlair={purpleFlair}
+              photoGrade={photoGrade}
+              exporting={exporting}
+              story={storyCrop}
+              onTitleChange={(title) =>
+                setDraft((current) => ({
+                  ...current,
+                  title: title.slice(0, GRID_TITLE_MAX),
+                }))
+              }
+              onBrandChange={(brand) =>
+                setDraft((current) => ({
+                  ...current,
+                  brand: brand.slice(0, GRID_BRAND_MAX),
+                }))
+              }
+              onKickerChange={(kicker) =>
+                setDraft((current) => ({
+                  ...current,
+                  kicker: kicker.slice(0, GRID_KICKER_MAX),
+                }))
+              }
+              onPan={(index, pan) =>
+                setDraft((current) => patchGridCell(current, index, { pan }))
+              }
+              onUpload={(index, dataUrl) => {
+                push(draft);
+                setDraft((current) =>
+                  patchGridCell(current, index, setGridPhoto(current.cells[index]!, dataUrl)),
+                );
+              }}
+              onPick={(index) => setPicker(index)}
+              onSwap={(from, to) => {
+                push(draft);
+                setDraft(swapGridCells(draft, from, to));
+              }}
+              onActivate={setPhotoTarget}
+              onCellPatch={(index, patch) =>
+                setDraft((current) => patchGridCell(current, index, patch))
+              }
+            />
+            <StoryCropGuide on={storyCrop} />
+          </ComposerBoard>
+          <p className="sc-hint">
+            {kind === "quad"
+              ? "BALLACADEMY sits above the title. Click a photo to pick a player or coach, edit any name, and add extra lines under it."
+              : "BALLACADEMY sits above the title. Pick a layout — 2×2, 1+3, or set columns — then pick players or coaches and edit every line of copy."}
+          </p>
+        </div>
+      </main>
       {picker != null ? (
         <PlayerPicker
           heading={`Pick photo ${picker + 1}`}

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
@@ -2354,6 +2354,23 @@ describe("composer chrome", () => {
     expect(dualCanvas).toContain("dualRanksLayout");
     expect(gridLayout).toContain("export const gridCellRect");
     expect(gridGraphic).toContain("gridCellRect");
+    const gridApp = readFileSync(
+      join(root, "gridComposer/GridComposerApp.tsx"),
+      "utf8",
+    );
+    expect(gridApp).toContain('main className="sc-stage"');
+    expect(gridApp).toContain("sc-stage__frame");
+    expect(sheet).toContain("justify-self: center");
+    expect(sheet).toContain(".sc-composer > .sc-stage__board");
+    const composerApps = readdirSync(root, { recursive: true })
+      .map(String)
+      .filter((path) => path.endsWith("ComposerApp.tsx"));
+    expect(composerApps.length).toBeGreaterThan(20);
+    for (const path of composerApps) {
+      const source = readFileSync(join(root, path), "utf8");
+      expect(source, path).toContain('main className="sc-stage"');
+      expect(source, path).toContain("sc-stage__frame");
+    }
     expect(gridGraphic).toContain("gp-cell__accent");
     expect(gridGraphic).toContain("gp-cell__copy");
     expect(gridCanvas).toContain("gridCellRect");
