@@ -2379,7 +2379,13 @@ describe("composer chrome", () => {
       ".gp-cell:hover .pod-photo:not(.is-empty) .pod-photo__tools",
     );
     expect(gridCss).toContain(".gp-cell:hover .gp-cell__add-line");
+    expect(gridCss).toContain("--gp-name-fade");
+    expect(gridCss).toContain("rgba(0, 0, 0, 0.98) 0%");
+    expect(gridCss).toContain("min-height: calc(148 * var(--u))");
     expect(gridCss).toContain("calc(1 * var(--u)) calc(1.2 * var(--u)) 0 rgba(0, 0, 0, 0.92)");
+    expect(gridCanvas).toContain("paintNameFadeRect");
+    expect(gridCanvas).toContain("strokeText");
+    expect(gridCanvas).toContain("148 * s");
     expect(dualCss).toContain("text-overflow: clip");
     expect(takeawaysState).toContain("filter(takeawaysCardOccupied)");
     expect(takeawaysState).not.toContain("exporting ? slots.filter");

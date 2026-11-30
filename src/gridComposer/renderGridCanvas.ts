@@ -11,6 +11,7 @@ import {
   formatComposerPersonName,
   readComposerNameStyle,
 } from "../instagramComposer/composerNameStyle";
+import { paintNameFadeRect } from "../instagramComposer/drawPlayerNameFade";
 import { splitBalancedTitle } from "../instagramComposer/titleLayout";
 import { loadCorsImage } from "../lib/playerHeadshots";
 import { getTeamColors } from "../lib/teamColors";
@@ -220,20 +221,16 @@ export const renderGridCanvas = async (input: GridRenderInput, scale = 2) => {
       const nameH = name ? 22 * s : 0;
       const stackH = nameH + extraLines.length * lineH + 8 * s;
       const baseY = y + h - (hasStat ? 42 : 14) * s;
-      const fadeH = Math.min(h * 0.5, Math.max(72 * s, stackH + 28 * s));
-      const fade = context.createLinearGradient(x, y + h - fadeH, x, y + h);
+      const fadeH = Math.min(h * 0.55, Math.max(148 * s, stackH + 72 * s));
+      paintNameFadeRect(context, x, y + h - fadeH, w, fadeH);
       if (input.showTeamColor && team && player) {
         const wash = getTeamColors(player.team).primary;
-        fade.addColorStop(0, "#00000000");
-        fade.addColorStop(0.42, `${wash}33`);
-        fade.addColorStop(1, `${wash}99`);
-      } else {
-        fade.addColorStop(0, "#00000000");
-        fade.addColorStop(0.4, "#00000088");
-        fade.addColorStop(1, "#000000e8");
+        const tint = context.createLinearGradient(x, y + h - fadeH, x, y + h);
+        tint.addColorStop(0, `${wash}00`);
+        tint.addColorStop(1, `${wash}6e`);
+        context.fillStyle = tint;
+        context.fillRect(x, y + h - fadeH, w, fadeH);
       }
-      context.fillStyle = fade;
-      context.fillRect(x, y + h - fadeH, w, fadeH);
       if (accentW) {
         context.fillStyle = getTeamColors(player!.team).primary;
         context.fillRect(x + pad, baseY - stackH, accentW, stackH);
@@ -249,31 +246,32 @@ export const renderGridCanvas = async (input: GridRenderInput, scale = 2) => {
       let textY = baseY;
       context.textAlign = "left";
       context.textBaseline = "bottom";
+      context.lineJoin = "round";
+      context.miterLimit = 2;
+      context.strokeStyle = "rgba(0,0,0,0.88)";
       context.shadowColor = "rgba(0,0,0,0.92)";
-      context.shadowBlur = 6 * s;
+      context.shadowBlur = 0;
       context.shadowOffsetX = 1 * s;
       context.shadowOffsetY = 1.2 * s;
-      context.fillStyle = "rgba(255,255,255,0.92)";
+      const paintCaption = (value: string, size: number, fill: string) => {
+        context.lineWidth = Math.max(2 * s, size * 0.14);
+        context.strokeText(value, textX, textY, textMax);
+        context.fillStyle = fill;
+        context.fillText(value, textX, textY, textMax);
+      };
       context.font = `900 ${14 * s}px ${POSTER_FONT}`;
       setTracking(context, 0.08 * 14 * s);
       for (let index = extraLines.length - 1; index >= 0; index -= 1) {
-        context.fillText(
-          extraLines[index]!.toUpperCase(),
-          textX,
-          textY,
-          textMax,
-        );
+        paintCaption(extraLines[index]!.toUpperCase(), 14 * s, "rgba(255,255,255,0.92)");
         textY -= lineH;
       }
       setTracking(context, 0);
       if (name) {
-        context.fillStyle = "#fff";
         context.font = `900 ${22 * s}px ${POSTER_FONT}`;
         setTracking(context, 1 * s);
-        context.fillText(name.toUpperCase(), textX, textY, textMax);
+        paintCaption(name.toUpperCase(), 22 * s, "#fff");
         setTracking(context, 0);
       }
-      context.shadowBlur = 0;
       context.shadowOffsetX = 0;
       context.shadowOffsetY = 0;
     }
