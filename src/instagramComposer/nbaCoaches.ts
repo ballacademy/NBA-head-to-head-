@@ -76,7 +76,7 @@ const FORMER_COACH_SEEDS: CoachSeed[] = [
   { id: "coach-2613448", name: "Stephen Silas", team: "HOU", teams: ["HOU"], coach65Id: "2613448" },
   { id: "coach-2679", name: "Nate McMillan", team: "ATL", teams: ["ATL", "IND"], playerId: "310" },
   { id: "coach-nate-bjorkgren", name: "Nate Bjorkgren", team: "IND", teams: ["IND"] },
-  { id: "coach-1579", name: "Doc Rivers", team: "PHI", teams: ["LAC", "PHI", "MIL"], playerId: "241" },
+  { id: "coach-1579", name: "Doc Rivers", team: "MIL", teams: ["MIL", "PHI", "LAC"], playerId: "241" },
   { id: "coach-2613483", name: "Frank Vogel", team: "LAL", teams: ["LAL", "PHX"], coach65Id: "2613483" },
   { id: "coach-291", name: "Darvin Ham", team: "LAL", teams: ["LAL"], playerId: "291" },
   { id: "coach-2027", name: "Luke Walton", team: "SAC", teams: ["LAL", "SAC"], playerId: "1015" },

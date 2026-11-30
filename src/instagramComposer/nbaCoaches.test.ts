@@ -51,6 +51,10 @@ describe("nba coaches catalog", () => {
     expect(coaches.every((row) => row.role === "coach")).toBe(true);
     expect(getPlayer("coach-52083")?.name).toMatch(/stevens/i);
     expect(getPlayer("coach-1579")?.name).toMatch(/rivers/i);
+    expect(getPlayer("coach-1579")?.team).toBe("MIL");
+    expect(getPlayer("coach-1579")?.coachTeams).toEqual(
+      expect.arrayContaining(["MIL", "PHI", "LAC"]),
+    );
     expect(searchPlayers("popovich", {}, withCoaches([])).some((row) =>
       /popovich/i.test(row.name),
     )).toBe(true);
