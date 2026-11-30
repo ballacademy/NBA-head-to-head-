@@ -2454,6 +2454,11 @@ describe("composer chrome", () => {
     expect(plbState).toContain("withLeaderboardPage");
     expect(plbApp).toContain('aria-label="Leaderboard page"');
     expect(plbApp).toContain("sc-hud-simple-keep");
+    expect(plbApp).toContain("Clear blanks");
+    expect(plbApp).toContain("clearBlankLeaderboardEntries");
+    expect(plbGraphic).toContain("is-unnamed");
+    expect(plbCss).toContain(".plb-row.is-unnamed .plb-remove");
+    expect(plbCss).not.toContain("translate(100%, -50%)");
     expect(plbApp).toContain("exportPotdLeaderboardPack");
     expect(plbGraphic).toContain("packLeaderboardPages");
     expect(plbGraphic).toContain("plb-swipe");

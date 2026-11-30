@@ -31,6 +31,7 @@ import {
   addLeaderboardEntry,
   addNamedLeaderboardEntries,
   clampLeaderboardPage,
+  clearBlankLeaderboardEntries,
   defaultLeaderboardDraft,
   LEADERBOARD_MAX_ROWS,
   leaderboardPageCount,
@@ -232,6 +233,27 @@ export function PotdLeaderboardComposerApp() {
             disabled={entries.length >= LEADERBOARD_MAX_ROWS}
           >
             Add player
+          </button>
+          <button
+            type="button"
+            className="sc-chip sc-hud-simple-keep"
+            aria-label="Remove blank leaderboard rows"
+            onClick={() => {
+              const blanks = entries.filter((entry) => !entry.name.trim());
+              if (!blanks.length) {
+                return;
+              }
+              push(entries);
+              setEntries((current) => clearBlankLeaderboardEntries(current));
+              setStatus(
+                blanks.length === 1
+                  ? "Removed blank row."
+                  : `Removed ${blanks.length} blank rows.`,
+              );
+            }}
+            disabled={!entries.some((entry) => !entry.name.trim())}
+          >
+            Clear blanks
           </button>
           {pageCount > 1 ? (
             <div

@@ -25,6 +25,7 @@ import { applyPlayerPick, createEmptyCards } from "../playerOfTheDayComposer/pla
 import { getPlayer } from "../tierListComposer/nbaActivePlayers";
 import {
   addNamedLeaderboardEntries,
+  clearBlankLeaderboardEntries,
   createLeaderboardEntry,
   defaultLeaderboardDraft,
   fitLeaderboardName,
@@ -153,9 +154,20 @@ describe("POTD leaderboard ranks", () => {
     expect(teamForLeaderboardName("Gilgeous-Alexander")).toBe("OKC");
     expect(teamForLeaderboardName("Jalen Williams")).toBe("OKC");
     expect(teamForLeaderboardName("Williams")).toBeNull();
-    expect(teamForLeaderboardName("Payton")).toBeNull();
+    expect(teamForLeaderboardName("Payton")).toBe("GSW");
     expect(teamForLeaderboardName("Gary Payton II")).toBe("GSW");
     expect(teamForLeaderboardName("Tim Hardaway Jr.")).toBe("MIA");
+  });
+
+  it("drops unnamed leftover rows without touching named wins", () => {
+    const named = entry("Luka Doncic", 12);
+    const leftover = createLeaderboardEntry("", 1);
+    const typed = createLeaderboardEntry("", 0);
+    expect(clearBlankLeaderboardEntries([named, leftover, typed])).toEqual([
+      named,
+    ]);
+    expect(clearBlankLeaderboardEntries([named])).toEqual([named]);
+    expect(clearBlankLeaderboardEntries([leftover, typed])).toEqual([]);
   });
 
   it("keeps real names and at most two blank hairlines, never a dummy spreadsheet", () => {

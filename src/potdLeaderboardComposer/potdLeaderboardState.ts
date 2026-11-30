@@ -466,6 +466,13 @@ export const removeLeaderboardEntry = (
   id: string,
 ): LeaderboardEntry[] => entries.filter((entry) => entry.id !== id);
 
+export const isBlankLeaderboardEntry = (entry: LeaderboardEntry) =>
+  !entry.name.trim();
+
+export const clearBlankLeaderboardEntries = (
+  entries: LeaderboardEntry[],
+): LeaderboardEntry[] => entries.filter((entry) => entry.name.trim());
+
 const slugify = (value: string) =>
   value
     .trim()

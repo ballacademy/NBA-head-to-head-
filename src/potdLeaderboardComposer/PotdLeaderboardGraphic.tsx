@@ -176,6 +176,7 @@ export const PotdLeaderboardGraphic = forwardRef<
                   index % 2 === 1 ? "is-alt" : "",
                   highlighted ? "is-potd" : "",
                   wrap ? "is-wrap" : "",
+                  entry.name.trim() ? "" : "is-unnamed",
                 ]
                   .filter(Boolean)
                   .join(" ")}

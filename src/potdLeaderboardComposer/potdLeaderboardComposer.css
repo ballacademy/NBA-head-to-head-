@@ -298,18 +298,31 @@
 
 .plb-remove {
   position: absolute;
-  right: calc(-8 * var(--u));
+  z-index: 4;
+  right: calc(6 * var(--u));
   top: 50%;
-  transform: translate(100%, -50%);
-  width: calc(28 * var(--u));
-  height: calc(28 * var(--u));
+  transform: translateY(-50%);
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
   border: 0;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.55);
+  background: rgba(0, 0, 0, 0.7);
   color: #fff;
-  font-size: calc(18 * var(--u));
+  font-size: calc(26 * var(--u));
   line-height: 1;
   cursor: pointer;
+  pointer-events: auto;
+}
+
+.plb-row.is-unnamed .plb-remove {
+  right: auto;
+  left: calc(12 * var(--u));
+  width: calc(56 * var(--u));
+  height: calc(56 * var(--u));
+  border: calc(2 * var(--u)) solid var(--plb-yellow);
+  background: rgba(0, 0, 0, 0.78);
+  color: var(--plb-yellow);
+  font-size: calc(32 * var(--u));
 }
 
 .plb-board.is-exporting .plb-remove,
