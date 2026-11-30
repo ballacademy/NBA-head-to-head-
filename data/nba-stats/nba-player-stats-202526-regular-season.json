@@ -2,15 +2,15 @@
   "season": "2025-26",
   "seasonType": "Regular Season",
   "source": "basketball-reference",
-  "generatedAt": "2026-09-19T21:18:55.025467+00:00",
-  "rosterAsOf": "2026-09-19",
+  "generatedAt": "2026-11-30T01:21:41.119140+00:00",
+  "rosterAsOf": "2026-11-29",
   "playerCount": 603,
   "uniquePlayerCount": 603,
   "players": [
     {
       "id": "doncilu01-lal",
       "bbrPlayerId": "doncilu01",
-      "name": "Luka Don\u010di\u0107",
+      "name": "Luka Dončić",
       "team": "LAL",
       "position": "PG",
       "positions": [
@@ -303,7 +303,7 @@
     {
       "id": "jokicni01-den",
       "bbrPlayerId": "jokicni01",
-      "name": "Nikola Joki\u0107",
+      "name": "Nikola Jokić",
       "team": "DEN",
       "position": "C",
       "positions": [
@@ -1679,7 +1679,7 @@
     {
       "id": "sengual01-hou",
       "bbrPlayerId": "sengual01",
-      "name": "Alperen \u015eeng\u00fcn",
+      "name": "Alperen Şengün",
       "team": "HOU",
       "position": "C",
       "positions": [
@@ -2923,10 +2923,10 @@
       "heightInches": 76
     },
     {
-      "id": "porteke02-mil",
+      "id": "porteke02-orl",
       "bbrPlayerId": "porteke02",
       "name": "Kevin Porter Jr.",
-      "team": "MIL",
+      "team": "ORL",
       "position": "PG",
       "positions": [
         "PG",
@@ -3343,7 +3343,7 @@
     {
       "id": "porzikr01-gsw",
       "bbrPlayerId": "porzikr01",
-      "name": "Kristaps Porzi\u0146\u0123is",
+      "name": "Kristaps Porziņģis",
       "team": "GSW",
       "position": "C",
       "positions": [
@@ -4259,7 +4259,7 @@
     {
       "id": "vucevni01-orl",
       "bbrPlayerId": "vucevni01",
-      "name": "Nikola Vu\u010devi\u0107",
+      "name": "Nikola Vučević",
       "team": "ORL",
       "position": "C",
       "positions": [
@@ -5626,10 +5626,10 @@
       "heightInches": 87
     },
     {
-      "id": "thomaca02-fa",
+      "id": "thomaca02-uta",
       "bbrPlayerId": "thomaca02",
       "name": "Cam Thomas",
-      "team": "FA",
+      "team": "UTA",
       "position": "SG",
       "positions": [
         "SG"
@@ -5665,7 +5665,8 @@
       "trueShooting": 0.529,
       "lastTeam": "MIL",
       "statsTeam": "BRK",
-      "heightInches": 75
+      "heightInches": 75,
+      "espnId": "4432174"
     },
     {
       "id": "sheppre01-hou",
@@ -6369,10 +6370,10 @@
       "heightInches": 85
     },
     {
-      "id": "walkelo01-den",
+      "id": "walkelo01-fa",
       "bbrPlayerId": "walkelo01",
       "name": "Lonnie Walker IV",
-      "team": "DEN",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -6406,7 +6407,7 @@
       "personalFouls": 1.4,
       "effectiveFieldGoalPct": 0.5330188679245284,
       "trueShooting": 0.551,
-      "lastTeam": "CHA",
+      "lastTeam": "DEN",
       "statsTeam": "CHA",
       "heightInches": 76
     },
@@ -6949,10 +6950,10 @@
       "heightInches": 74
     },
     {
-      "id": "newtotr01-hou",
+      "id": "newtotr01-fa",
       "bbrPlayerId": "newtotr01",
       "name": "Tristen Newton",
-      "team": "HOU",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -6987,13 +6988,14 @@
       "effectiveFieldGoalPct": 0.5555555555555556,
       "trueShooting": 0.581,
       "statsTeam": "HOU",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "HOU"
     },
     {
-      "id": "hinsobl01-uta",
+      "id": "hinsobl01-fa",
       "bbrPlayerId": "hinsobl01",
       "name": "Blake Hinson",
-      "team": "UTA",
+      "team": "FA",
       "position": "SF",
       "positions": [
         "SF"
@@ -7028,7 +7030,8 @@
       "effectiveFieldGoalPct": 0.6707317073170732,
       "trueShooting": 0.685,
       "statsTeam": "UTA",
-      "heightInches": 80
+      "heightInches": 80,
+      "lastTeam": "UTA"
     },
     {
       "id": "daniedy01-atl",
@@ -7156,10 +7159,10 @@
       "heightInches": 77
     },
     {
-      "id": "reeseju01-was",
+      "id": "reeseju01-nop",
       "bbrPlayerId": "reeseju01",
       "name": "Julian Reese",
-      "team": "WAS",
+      "team": "NOP",
       "position": "PF",
       "positions": [
         "PF",
@@ -8030,7 +8033,7 @@
     {
       "id": "nurkiju01-uta",
       "bbrPlayerId": "nurkiju01",
-      "name": "Jusuf Nurki\u0107",
+      "name": "Jusuf Nurkić",
       "team": "UTA",
       "position": "C",
       "positions": [
@@ -8195,7 +8198,7 @@
     {
       "id": "schrode01-cho",
       "bbrPlayerId": "schrode01",
-      "name": "Dennis Schr\u00f6der",
+      "name": "Dennis Schröder",
       "team": "CHO",
       "position": "PG",
       "positions": [
@@ -8734,10 +8737,10 @@
       "heightInches": 81
     },
     {
-      "id": "russeda01-mem",
+      "id": "russeda01-fa",
       "bbrPlayerId": "russeda01",
       "name": "D'Angelo Russell",
-      "team": "MEM",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG",
@@ -8773,7 +8776,8 @@
       "effectiveFieldGoalPct": 0.4775280898876405,
       "trueShooting": 0.515,
       "statsTeam": "DAL",
-      "heightInches": 75
+      "heightInches": 75,
+      "lastTeam": "MEM"
     },
     {
       "id": "middlkh01-was",
@@ -10427,10 +10431,10 @@
       "heightInches": 83
     },
     {
-      "id": "cartede02-atl",
+      "id": "cartede02-bos",
       "bbrPlayerId": "cartede02",
       "name": "Devin Carter",
-      "team": "ATL",
+      "team": "BOS",
       "position": "PG",
       "positions": [
         "PG"
@@ -10511,7 +10515,7 @@
     {
       "id": "traorno01-brk",
       "bbrPlayerId": "traorno01",
-      "name": "Nolan Traor\u00e9",
+      "name": "Nolan Traoré",
       "team": "BRK",
       "position": "PG",
       "positions": [
@@ -10591,10 +10595,10 @@
       "heightInches": 80
     },
     {
-      "id": "poulajo01-dal",
+      "id": "poulajo01-fa",
       "bbrPlayerId": "poulajo01",
       "name": "John Poulakidas",
-      "team": "DAL",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -10629,7 +10633,8 @@
       "effectiveFieldGoalPct": 0.6,
       "trueShooting": 0.609,
       "statsTeam": "DAL",
-      "heightInches": 78
+      "heightInches": 78,
+      "lastTeam": "DAL"
     },
     {
       "id": "sandfpa01-fa",
@@ -10718,7 +10723,7 @@
     {
       "id": "valanjo01-fa",
       "bbrPlayerId": "valanjo01",
-      "name": "Jonas Valan\u010di\u016bnas",
+      "name": "Jonas Valančiūnas",
       "team": "FA",
       "position": "C",
       "positions": [
@@ -10923,10 +10928,10 @@
       "heightInches": 77
     },
     {
-      "id": "cliffni01-sac",
+      "id": "cliffni01-okc",
       "bbrPlayerId": "cliffni01",
       "name": "Nique Clifford",
-      "team": "SAC",
+      "team": "OKC",
       "position": "SG",
       "positions": [
         "SG"
@@ -11172,7 +11177,7 @@
     {
       "id": "krejcvi01-por",
       "bbrPlayerId": "krejcvi01",
-      "name": "V\u00edt Krej\u010d\u00ed",
+      "name": "Vít Krejčí",
       "team": "POR",
       "position": "PG",
       "positions": [
@@ -11416,10 +11421,10 @@
       "heightInches": 75
     },
     {
-      "id": "odurojo01-nop",
+      "id": "odurojo01-fa",
       "bbrPlayerId": "odurojo01",
       "name": "Josh Oduro",
-      "team": "NOP",
+      "team": "FA",
       "position": "PF",
       "positions": [
         "PF",
@@ -11455,7 +11460,8 @@
       "effectiveFieldGoalPct": 0.649122807017544,
       "trueShooting": 0.631,
       "statsTeam": "NOP",
-      "heightInches": 81
+      "heightInches": 81,
+      "lastTeam": "NOP"
     },
     {
       "id": "richmka01-fa",
@@ -11541,10 +11547,10 @@
       "heightInches": 76
     },
     {
-      "id": "smithma02-fa",
+      "id": "smithma02-tor",
       "bbrPlayerId": "smithma02",
       "name": "Malachi Smith",
-      "team": "FA",
+      "team": "TOR",
       "position": "SG",
       "positions": [
         "SG"
@@ -11831,10 +11837,10 @@
       "heightInches": 80
     },
     {
-      "id": "mbengbe01-uta",
+      "id": "mbengbe01-fa",
       "bbrPlayerId": "mbengbe01",
       "name": "Bez Mbeng",
-      "team": "UTA",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG",
@@ -11870,7 +11876,8 @@
       "effectiveFieldGoalPct": 0.5223880597014925,
       "trueShooting": 0.544,
       "statsTeam": "UTA",
-      "heightInches": 76
+      "heightInches": 76,
+      "lastTeam": "UTA"
     },
     {
       "id": "mcgowbr01-nop",
@@ -11997,10 +12004,10 @@
       "heightInches": 82
     },
     {
-      "id": "coopesh01-was",
+      "id": "coopesh01-fa",
       "bbrPlayerId": "coopesh01",
       "name": "Sharife Cooper",
-      "team": "WAS",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG"
@@ -12035,13 +12042,14 @@
       "effectiveFieldGoalPct": 0.5750000000000001,
       "trueShooting": 0.608,
       "statsTeam": "WAS",
-      "heightInches": 72
+      "heightInches": 72,
+      "lastTeam": "WAS"
     },
     {
-      "id": "roddyda01-den",
+      "id": "roddyda01-fa",
       "bbrPlayerId": "roddyda01",
       "name": "David Roddy",
-      "team": "DEN",
+      "team": "FA",
       "position": "PF",
       "positions": [
         "PF"
@@ -12076,7 +12084,8 @@
       "effectiveFieldGoalPct": 0.5499999999999999,
       "trueShooting": 0.605,
       "statsTeam": "DEN",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "DEN"
     },
     {
       "id": "jarrede01-fa",
@@ -12122,10 +12131,10 @@
       "heightInches": 77
     },
     {
-      "id": "gueyemo01-cho",
+      "id": "gueyemo01-fa",
       "bbrPlayerId": "gueyemo01",
       "name": "Mouhamadou Gueye",
-      "team": "CHO",
+      "team": "FA",
       "position": "PF",
       "positions": [
         "PF"
@@ -12160,13 +12169,14 @@
       "effectiveFieldGoalPct": 0.5909090909090909,
       "trueShooting": 0.627,
       "statsTeam": "CHI",
-      "heightInches": 81
+      "heightInches": 81,
+      "lastTeam": "CHO"
     },
     {
-      "id": "willije02-gsw",
+      "id": "willije02-fa",
       "bbrPlayerId": "willije02",
       "name": "Nate Williams",
-      "team": "GSW",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -12201,7 +12211,8 @@
       "effectiveFieldGoalPct": 0.5634920634920636,
       "trueShooting": 0.59,
       "statsTeam": "GSW",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "GSW"
     },
     {
       "id": "scotttr01-fa",
@@ -12288,10 +12299,10 @@
       "heightInches": 76
     },
     {
-      "id": "etienty01-brk",
+      "id": "etienty01-fa",
       "bbrPlayerId": "etienty01",
       "name": "Tyson Etienne",
-      "team": "BRK",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG"
@@ -12326,12 +12337,13 @@
       "effectiveFieldGoalPct": 0.5499999999999999,
       "trueShooting": 0.593,
       "statsTeam": "BRK",
-      "heightInches": 72
+      "heightInches": 72,
+      "lastTeam": "BRK"
     },
     {
       "id": "diabamo01-cho",
       "bbrPlayerId": "diabamo01",
-      "name": "Moussa Diabat\u00e9",
+      "name": "Moussa Diabaté",
       "team": "CHO",
       "position": "C",
       "positions": [
@@ -12411,10 +12423,10 @@
       "heightInches": 82
     },
     {
-      "id": "tshieos01-uta",
+      "id": "tshieos01-hou",
       "bbrPlayerId": "tshieos01",
       "name": "Oscar Tshiebwe",
-      "team": "UTA",
+      "team": "HOU",
       "position": "C",
       "positions": [
         "C",
@@ -12495,10 +12507,10 @@
       "heightInches": 81
     },
     {
-      "id": "claytwa01-mem",
+      "id": "claytwa01-dal",
       "bbrPlayerId": "claytwa01",
       "name": "Walter Clayton",
-      "team": "MEM",
+      "team": "DAL",
       "position": "PG",
       "positions": [
         "PG",
@@ -12619,10 +12631,10 @@
       "heightInches": 84
     },
     {
-      "id": "hieldbu01-atl",
+      "id": "hieldbu01-chi",
       "bbrPlayerId": "hieldbu01",
       "name": "Buddy Hield",
-      "team": "ATL",
+      "team": "CHI",
       "position": "SG",
       "positions": [
         "SG"
@@ -12954,7 +12966,7 @@
     {
       "id": "bogdabo01-hou",
       "bbrPlayerId": "bogdabo01",
-      "name": "Bogdan Bogdanovi\u0107",
+      "name": "Bogdan Bogdanović",
       "team": "HOU",
       "position": "SG",
       "positions": [
@@ -13409,7 +13421,7 @@
     {
       "id": "jovicni01-mia",
       "bbrPlayerId": "jovicni01",
-      "name": "Nikola Jovi\u0107",
+      "name": "Nikola Jović",
       "team": "MIA",
       "position": "PF",
       "positions": [
@@ -13653,10 +13665,10 @@
       "heightInches": 78
     },
     {
-      "id": "blackle01-fa",
+      "id": "blackle01-sac",
       "bbrPlayerId": "blackle01",
       "name": "Leaky Black",
-      "team": "FA",
+      "team": "SAC",
       "position": "SF",
       "positions": [
         "SF"
@@ -13737,10 +13749,10 @@
       "heightInches": 73
     },
     {
-      "id": "thompet01-ind",
+      "id": "thompet01-fa",
       "bbrPlayerId": "thompet01",
       "name": "Ethan Thompson",
-      "team": "IND",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -13775,7 +13787,8 @@
       "effectiveFieldGoalPct": 0.4754098360655738,
       "trueShooting": 0.518,
       "statsTeam": "IND",
-      "heightInches": 76
+      "heightInches": 76,
+      "lastTeam": "IND"
     },
     {
       "id": "willigr01-cho",
@@ -13819,10 +13832,10 @@
       "heightInches": 79
     },
     {
-      "id": "loverla01-fa",
+      "id": "loverla01-mem",
       "bbrPlayerId": "loverla01",
       "name": "Lawson Lovering",
-      "team": "FA",
+      "team": "MEM",
       "position": "C",
       "positions": [
         "C",
@@ -14361,10 +14374,10 @@
       "heightInches": 74
     },
     {
-      "id": "nembhry01-atl",
+      "id": "nembhry01-den",
       "bbrPlayerId": "nembhry01",
       "name": "Ryan Nembhard",
-      "team": "ATL",
+      "team": "DEN",
       "position": "PG",
       "positions": [
         "PG",
@@ -14815,10 +14828,10 @@
       "heightInches": 75
     },
     {
-      "id": "dilliro01-chi",
+      "id": "dilliro01-fa",
       "bbrPlayerId": "dilliro01",
       "name": "Rob Dillingham",
-      "team": "CHI",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG"
@@ -14853,7 +14866,8 @@
       "effectiveFieldGoalPct": 0.447,
       "trueShooting": 0.474,
       "statsTeam": "MIN",
-      "heightInches": 74
+      "heightInches": 74,
+      "lastTeam": "CHI"
     },
     {
       "id": "martity01-fa",
@@ -14982,7 +14996,7 @@
     {
       "id": "jakucka01-mil",
       "bbrPlayerId": "jakucka01",
-      "name": "Kasparas Jaku\u010dionis",
+      "name": "Kasparas Jakučionis",
       "team": "MIL",
       "position": "PG",
       "positions": [
@@ -15146,10 +15160,10 @@
       "heightInches": 81
     },
     {
-      "id": "mccluma01-chi",
+      "id": "mccluma01-fa",
       "bbrPlayerId": "mccluma01",
       "name": "Mac McClung",
-      "team": "CHI",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -15184,7 +15198,8 @@
       "effectiveFieldGoalPct": 0.449,
       "trueShooting": 0.5,
       "statsTeam": "CHI",
-      "heightInches": 74
+      "heightInches": 74,
+      "lastTeam": "CHI"
     },
     {
       "id": "dickgr01-lac",
@@ -15313,7 +15328,7 @@
     {
       "id": "salauti01-cho",
       "bbrPlayerId": "salauti01",
-      "name": "Tidjane Sala\u00fcn",
+      "name": "Tidjane Salaün",
       "team": "CHO",
       "position": "PF",
       "positions": [
@@ -15849,10 +15864,10 @@
       "heightInches": 83
     },
     {
-      "id": "liddeej01-brk",
+      "id": "liddeej01-fa",
       "bbrPlayerId": "liddeej01",
       "name": "E.J. Liddell",
-      "team": "BRK",
+      "team": "FA",
       "position": "PF",
       "positions": [
         "PF"
@@ -15887,7 +15902,8 @@
       "effectiveFieldGoalPct": 0.5697674418604651,
       "trueShooting": 0.601,
       "statsTeam": "BRK",
-      "heightInches": 78
+      "heightInches": 78,
+      "lastTeam": "BRK"
     },
     {
       "id": "mcderdo01-fa",
@@ -15975,7 +15991,7 @@
     {
       "id": "matkoka01-nop",
       "bbrPlayerId": "matkoka01",
-      "name": "Karlo Matkovi\u0107",
+      "name": "Karlo Matković",
       "team": "NOP",
       "position": "PF",
       "positions": [
@@ -16137,10 +16153,10 @@
       "heightInches": 74
     },
     {
-      "id": "yabusgu01-chi",
+      "id": "yabusgu01-fa",
       "bbrPlayerId": "yabusgu01",
       "name": "Guerschon Yabusele",
-      "team": "CHI",
+      "team": "FA",
       "position": "C",
       "positions": [
         "C",
@@ -16176,7 +16192,8 @@
       "effectiveFieldGoalPct": 0.511,
       "trueShooting": 0.54,
       "statsTeam": "NYK",
-      "heightInches": 79
+      "heightInches": 79,
+      "lastTeam": "CHI"
     },
     {
       "id": "shannte01-min",
@@ -16551,10 +16568,10 @@
       "heightInches": 82
     },
     {
-      "id": "highsha01-pho",
+      "id": "highsha01-fa",
       "bbrPlayerId": "highsha01",
       "name": "Haywood Highsmith",
-      "team": "PHO",
+      "team": "FA",
       "position": "SF",
       "positions": [
         "SF"
@@ -16589,7 +16606,8 @@
       "effectiveFieldGoalPct": 0.6818181818181819,
       "trueShooting": 0.722,
       "statsTeam": "PHO",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "PHO"
     },
     {
       "id": "cainja01-orl",
@@ -17050,7 +17068,7 @@
     {
       "id": "topicni01-okc",
       "bbrPlayerId": "topicni01",
-      "name": "Nikola Topi\u0107",
+      "name": "Nikola Topić",
       "team": "OKC",
       "position": "PG",
       "positions": [
@@ -17131,10 +17149,10 @@
       "heightInches": 79
     },
     {
-      "id": "alexatr01-uta",
+      "id": "alexatr01-fa",
       "bbrPlayerId": "alexatr01",
       "name": "Trey Alexander",
-      "team": "UTA",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -17169,7 +17187,8 @@
       "effectiveFieldGoalPct": 0.5975609756097562,
       "trueShooting": 0.596,
       "statsTeam": "NOP",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "UTA"
     },
     {
       "id": "furphjo01-ind",
@@ -17213,10 +17232,10 @@
       "heightInches": 80
     },
     {
-      "id": "hawkijo01-mem",
+      "id": "hawkijo01-chi",
       "bbrPlayerId": "hawkijo01",
       "name": "Jordan Hawkins",
-      "team": "MEM",
+      "team": "CHI",
       "position": "SG",
       "positions": [
         "SG"
@@ -17463,10 +17482,10 @@
       "heightInches": 82
     },
     {
-      "id": "weslebl01-fa",
+      "id": "weslebl01-lac",
       "bbrPlayerId": "weslebl01",
       "name": "Blake Wesley",
-      "team": "FA",
+      "team": "LAC",
       "position": "SG",
       "positions": [
         "SG"
@@ -17589,10 +17608,10 @@
       "heightInches": 81
     },
     {
-      "id": "simpskj01-den",
+      "id": "simpskj01-fa",
       "bbrPlayerId": "simpskj01",
       "name": "KJ Simpson",
-      "team": "DEN",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG"
@@ -17627,7 +17646,8 @@
       "effectiveFieldGoalPct": 0.404,
       "trueShooting": 0.426,
       "statsTeam": "CHO",
-      "heightInches": 74
+      "heightInches": 74,
+      "lastTeam": "DEN"
     },
     {
       "id": "balllo01-fa",
@@ -17672,10 +17692,10 @@
       "heightInches": 77
     },
     {
-      "id": "branhma01-orl",
+      "id": "branhma01-fa",
       "bbrPlayerId": "branhma01",
       "name": "Malaki Branham",
-      "team": "ORL",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -17709,7 +17729,7 @@
       "personalFouls": 0.8,
       "effectiveFieldGoalPct": 0.5303030303030303,
       "trueShooting": 0.601,
-      "lastTeam": "WAS",
+      "lastTeam": "ORL",
       "statsTeam": "WAS",
       "heightInches": 76
     },
@@ -18045,10 +18065,10 @@
       "heightInches": 83
     },
     {
-      "id": "vincega01-fa",
+      "id": "vincega01-sac",
       "bbrPlayerId": "vincega01",
       "name": "Gabe Vincent",
-      "team": "FA",
+      "team": "SAC",
       "position": "PG",
       "positions": [
         "PG"
@@ -18169,10 +18189,10 @@
       "heightInches": 73
     },
     {
-      "id": "konchjo01-min",
+      "id": "konchjo01-fa",
       "bbrPlayerId": "konchjo01",
       "name": "John Konchar",
-      "team": "MIN",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -18207,7 +18227,8 @@
       "effectiveFieldGoalPct": 0.543,
       "trueShooting": 0.557,
       "statsTeam": "MEM",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "MIN"
     },
     {
       "id": "joneska03-mil",
@@ -18457,10 +18478,10 @@
       "heightInches": 85
     },
     {
-      "id": "nelsogr02-fa",
+      "id": "nelsogr02-brk",
       "bbrPlayerId": "nelsogr02",
       "name": "Grant Nelson",
-      "team": "FA",
+      "team": "BRK",
       "position": "PF",
       "positions": [
         "PF"
@@ -18623,10 +18644,10 @@
       "heightInches": 78
     },
     {
-      "id": "gilbeke01-atl",
+      "id": "gilbeke01-fa",
       "bbrPlayerId": "gilbeke01",
       "name": "Keshon Gilbert",
-      "team": "ATL",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG",
@@ -18662,7 +18683,8 @@
       "effectiveFieldGoalPct": 0.417,
       "trueShooting": 0.567,
       "statsTeam": "WAS",
-      "heightInches": 76
+      "heightInches": 76,
+      "lastTeam": "ATL"
     },
     {
       "id": "mcneeli01-cho",
@@ -18706,10 +18728,10 @@
       "heightInches": 79
     },
     {
-      "id": "peavymi01-mem",
+      "id": "peavymi01-okc",
       "bbrPlayerId": "peavymi01",
       "name": "Micah Peavy",
-      "team": "MEM",
+      "team": "OKC",
       "position": "SG",
       "positions": [
         "SG"
@@ -18790,7 +18812,7 @@
     {
       "id": "labissk01-fa",
       "bbrPlayerId": "labissk01",
-      "name": "Skal Labissi\u00e8re",
+      "name": "Skal Labissière",
       "team": "FA",
       "position": "PF",
       "positions": [
@@ -18832,7 +18854,7 @@
     {
       "id": "konanya01-lac",
       "bbrPlayerId": "konanya01",
-      "name": "Yanic Konan Niederh\u00e4user",
+      "name": "Yanic Konan Niederhäuser",
       "team": "LAC",
       "position": "C",
       "positions": [
@@ -18872,10 +18894,10 @@
       "heightInches": 83
     },
     {
-      "id": "lawsoaj01-tor",
+      "id": "lawsoaj01-fa",
       "bbrPlayerId": "lawsoaj01",
       "name": "A.J. Lawson",
-      "team": "TOR",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -18910,7 +18932,8 @@
       "effectiveFieldGoalPct": 0.5454545454545455,
       "trueShooting": 0.575,
       "statsTeam": "TOR",
-      "heightInches": 78
+      "heightInches": 78,
+      "lastTeam": "TOR"
     },
     {
       "id": "bryanca01-sas",
@@ -18954,10 +18977,10 @@
       "heightInches": 78
     },
     {
-      "id": "knechda01-lal",
+      "id": "knechda01-nyk",
       "bbrPlayerId": "knechda01",
       "name": "Dalton Knecht",
-      "team": "LAL",
+      "team": "NYK",
       "position": "SF",
       "positions": [
         "SF"
@@ -19078,10 +19101,10 @@
       "heightInches": 77
     },
     {
-      "id": "enarutr01-cle",
+      "id": "enarutr01-fa",
       "bbrPlayerId": "enarutr01",
       "name": "Tristan Enaruna",
-      "team": "CLE",
+      "team": "FA",
       "position": "SF",
       "positions": [
         "SF"
@@ -19116,7 +19139,8 @@
       "effectiveFieldGoalPct": 0.564516129032258,
       "trueShooting": 0.586,
       "statsTeam": "CLE",
-      "heightInches": 79
+      "heightInches": 79,
+      "lastTeam": "CLE"
     },
     {
       "id": "clarkbr01-fa",
@@ -19286,10 +19310,10 @@
       "heightInches": 79
     },
     {
-      "id": "bradlto01-fa",
+      "id": "bradlto01-uta",
       "bbrPlayerId": "bradlto01",
       "name": "Tony Bradley",
-      "team": "FA",
+      "team": "UTA",
       "position": "C",
       "positions": [
         "C",
@@ -19454,7 +19478,7 @@
     {
       "id": "gonzahu01-bos",
       "bbrPlayerId": "gonzahu01",
-      "name": "Hugo Gonz\u00e1lez",
+      "name": "Hugo González",
       "team": "BOS",
       "position": "SF",
       "positions": [
@@ -19618,10 +19642,10 @@
       "heightInches": 74
     },
     {
-      "id": "breako01-pho",
+      "id": "breako01-fa",
       "bbrPlayerId": "breako01",
       "name": "Koby Brea",
-      "team": "PHO",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -19656,7 +19680,8 @@
       "effectiveFieldGoalPct": 0.6166666666666667,
       "trueShooting": 0.615,
       "statsTeam": "PHO",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "PHO"
     },
     {
       "id": "yurtsom01-fa",
@@ -19950,10 +19975,10 @@
       "heightInches": 82
     },
     {
-      "id": "sochaje01-por",
+      "id": "sochaje01-fa",
       "bbrPlayerId": "sochaje01",
       "name": "Jeremy Sochan",
-      "team": "POR",
+      "team": "FA",
       "position": "PF",
       "positions": [
         "PF"
@@ -19988,7 +20013,7 @@
       "effectiveFieldGoalPct": 0.539,
       "trueShooting": 0.569,
       "statsTeam": "SAS",
-      "lastTeam": "NYK",
+      "lastTeam": "POR",
       "heightInches": 80
     },
     {
@@ -20074,10 +20099,10 @@
       "heightInches": 77
     },
     {
-      "id": "wallake01-atl",
+      "id": "wallake01-fa",
       "bbrPlayerId": "wallake01",
       "name": "Keaton Wallace",
-      "team": "ATL",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG"
@@ -20112,13 +20137,14 @@
       "effectiveFieldGoalPct": 0.5156249999999999,
       "trueShooting": 0.525,
       "statsTeam": "ATL",
-      "heightInches": 75
+      "heightInches": 75,
+      "lastTeam": "ATL"
     },
     {
-      "id": "sarrol01-cle",
+      "id": "sarrol01-fa",
       "bbrPlayerId": "sarrol01",
       "name": "Olivier Sarr",
-      "team": "CLE",
+      "team": "FA",
       "position": "C",
       "positions": [
         "C",
@@ -20154,13 +20180,14 @@
       "effectiveFieldGoalPct": 0.8611111111111112,
       "trueShooting": 0.738,
       "statsTeam": "CLE",
-      "heightInches": 82
+      "heightInches": 82,
+      "lastTeam": "CLE"
     },
     {
-      "id": "timmedr01-fa",
+      "id": "timmedr01-pho",
       "bbrPlayerId": "timmedr01",
       "name": "Drew Timme",
-      "team": "FA",
+      "team": "PHO",
       "position": "PF",
       "positions": [
         "PF"
@@ -20199,10 +20226,10 @@
       "heightInches": 81
     },
     {
-      "id": "gibsota01-mem",
+      "id": "gibsota01-fa",
       "bbrPlayerId": "gibsota01",
       "name": "Taj Gibson",
-      "team": "MEM",
+      "team": "FA",
       "position": "C",
       "positions": [
         "C",
@@ -20238,7 +20265,8 @@
       "effectiveFieldGoalPct": 0.5192307692307692,
       "trueShooting": 0.576,
       "statsTeam": "MEM",
-      "heightInches": 81
+      "heightInches": 81,
+      "lastTeam": "MEM"
     },
     {
       "id": "jackstr02-tor",
@@ -20366,10 +20394,10 @@
       "heightInches": 77
     },
     {
-      "id": "finnedo01-cho",
+      "id": "finnedo01-atl",
       "bbrPlayerId": "finnedo01",
       "name": "Dorian Finney-Smith",
-      "team": "CHO",
+      "team": "ATL",
       "position": "PF",
       "positions": [
         "PF"
@@ -20450,10 +20478,10 @@
       "heightInches": 82
     },
     {
-      "id": "freemen01-min",
+      "id": "freemen01-fa",
       "bbrPlayerId": "freemen01",
       "name": "Enrique Freeman",
-      "team": "MIN",
+      "team": "FA",
       "position": "PF",
       "positions": [
         "PF"
@@ -20488,13 +20516,14 @@
       "effectiveFieldGoalPct": 0.625,
       "trueShooting": 0.676,
       "statsTeam": "MIN",
-      "heightInches": 81
+      "heightInches": 81,
+      "lastTeam": "MIN"
     },
     {
-      "id": "wisemja01-fa",
+      "id": "wisemja01-nyk",
       "bbrPlayerId": "wisemja01",
       "name": "James Wiseman",
-      "team": "FA",
+      "team": "NYK",
       "position": "C",
       "positions": [
         "C",
@@ -20953,10 +20982,10 @@
       "heightInches": 76
     },
     {
-      "id": "huntlcj01-pho",
+      "id": "huntlcj01-fa",
       "bbrPlayerId": "huntlcj01",
       "name": "CJ Huntley",
-      "team": "PHO",
+      "team": "FA",
       "position": "SF",
       "positions": [
         "SF"
@@ -20991,7 +21020,8 @@
       "effectiveFieldGoalPct": 0.5357142857142857,
       "trueShooting": 0.536,
       "statsTeam": "PHO",
-      "heightInches": 81
+      "heightInches": 81,
+      "lastTeam": "PHO"
     },
     {
       "id": "livinch01-fa",
@@ -21036,10 +21066,10 @@
       "heightInches": 78
     },
     {
-      "id": "milleem01-sas",
+      "id": "milleem01-fa",
       "bbrPlayerId": "milleem01",
       "name": "Emanuel Miller",
-      "team": "SAS",
+      "team": "FA",
       "position": "PF",
       "positions": [
         "PF"
@@ -21074,7 +21104,8 @@
       "effectiveFieldGoalPct": 0.5384615384615384,
       "trueShooting": 0.54,
       "statsTeam": "CHI",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "SAS"
     },
     {
       "id": "maluakh01-pho",
@@ -21329,7 +21360,7 @@
     {
       "id": "jonesda06-sas",
       "bbrPlayerId": "jonesda06",
-      "name": "David Jones Garc\u00eda",
+      "name": "David Jones García",
       "team": "SAS",
       "position": "SF",
       "positions": [
@@ -21411,10 +21442,10 @@
       "heightInches": 81
     },
     {
-      "id": "phillju01-min",
+      "id": "phillju01-hou",
       "bbrPlayerId": "phillju01",
       "name": "Julian Phillips",
-      "team": "MIN",
+      "team": "HOU",
       "position": "SF",
       "positions": [
         "SF"
@@ -21452,10 +21483,10 @@
       "heightInches": 78
     },
     {
-      "id": "bufkiko01-fa",
+      "id": "bufkiko01-uta",
       "bbrPlayerId": "bufkiko01",
       "name": "Kobe Bufkin",
-      "team": "FA",
+      "team": "UTA",
       "position": "SG",
       "positions": [
         "SG"
@@ -21659,10 +21690,10 @@
       "heightInches": 87
     },
     {
-      "id": "omierno01-fa",
+      "id": "omierno01-cle",
       "bbrPlayerId": "omierno01",
       "name": "Norchad Omier",
-      "team": "FA",
+      "team": "CLE",
       "position": "PF",
       "positions": [
         "PF"
@@ -21701,10 +21732,10 @@
       "heightInches": 77
     },
     {
-      "id": "harriga01-det",
+      "id": "harriga01-fa",
       "bbrPlayerId": "harriga01",
       "name": "Gary Harris",
-      "team": "DET",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -21739,7 +21770,8 @@
       "effectiveFieldGoalPct": 0.5909090909090908,
       "trueShooting": 0.59,
       "statsTeam": "MIL",
-      "heightInches": 76
+      "heightInches": 76,
+      "lastTeam": "DET"
     },
     {
       "id": "reevean01-fa",
@@ -21784,10 +21816,10 @@
       "heightInches": 77
     },
     {
-      "id": "kolokch01-atl",
+      "id": "kolokch01-fa",
       "bbrPlayerId": "kolokch01",
       "name": "Christian Koloko",
-      "team": "ATL",
+      "team": "FA",
       "position": "C",
       "positions": [
         "C",
@@ -21823,7 +21855,8 @@
       "effectiveFieldGoalPct": 0.426,
       "trueShooting": 0.455,
       "statsTeam": "ATL",
-      "heightInches": 83
+      "heightInches": 83,
+      "lastTeam": "ATL"
     },
     {
       "id": "isaacjo01-orl",
@@ -21952,10 +21985,10 @@
       "heightInches": 80
     },
     {
-      "id": "connapa01-cho",
+      "id": "connapa01-fa",
       "bbrPlayerId": "connapa01",
       "name": "Pat Connaughton",
-      "team": "CHO",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -21990,13 +22023,14 @@
       "effectiveFieldGoalPct": 0.5750000000000001,
       "trueShooting": 0.586,
       "statsTeam": "CHO",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "CHO"
     },
     {
-      "id": "davisjd01-orl",
+      "id": "davisjd01-fa",
       "bbrPlayerId": "davisjd01",
       "name": "JD Davison",
-      "team": "ORL",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG"
@@ -22031,7 +22065,8 @@
       "effectiveFieldGoalPct": 0.4565217391304348,
       "trueShooting": 0.479,
       "statsTeam": "HOU",
-      "heightInches": 73
+      "heightInches": 73,
+      "lastTeam": "ORL"
     },
     {
       "id": "tonjejo01-por",
@@ -22118,10 +22153,10 @@
       "heightInches": 84
     },
     {
-      "id": "jacksan01-tor",
+      "id": "jacksan01-fa",
       "bbrPlayerId": "jacksan01",
       "name": "Andre Jackson Jr.",
-      "team": "TOR",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -22156,7 +22191,7 @@
       "effectiveFieldGoalPct": 0.38000000000000006,
       "trueShooting": 0.427,
       "statsTeam": "MIL",
-      "lastTeam": "MIL",
+      "lastTeam": "TOR",
       "heightInches": 78
     },
     {
@@ -22201,10 +22236,10 @@
       "heightInches": 75
     },
     {
-      "id": "dickihu01-nop",
+      "id": "dickihu01-fa",
       "bbrPlayerId": "dickihu01",
       "name": "Hunter Dickinson",
-      "team": "NOP",
+      "team": "FA",
       "position": "C",
       "positions": [
         "C",
@@ -22240,13 +22275,14 @@
       "effectiveFieldGoalPct": 0.35714285714285715,
       "trueShooting": 0.403,
       "statsTeam": "NOP",
-      "heightInches": 85
+      "heightInches": 85,
+      "lastTeam": "NOP"
     },
     {
-      "id": "mcculke01-nyk",
+      "id": "mcculke01-tor",
       "bbrPlayerId": "mcculke01",
       "name": "Kevin McCullar Jr.",
-      "team": "NYK",
+      "team": "TOR",
       "position": "SF",
       "positions": [
         "SF"
@@ -22369,10 +22405,10 @@
       "heightInches": 77
     },
     {
-      "id": "houstca01-nop",
+      "id": "houstca01-fa",
       "bbrPlayerId": "houstca01",
       "name": "Caleb Houstan",
-      "team": "NOP",
+      "team": "FA",
       "position": "SF",
       "positions": [
         "SF"
@@ -22407,7 +22443,7 @@
       "effectiveFieldGoalPct": 0.7857142857142858,
       "trueShooting": 0.773,
       "statsTeam": "ATL",
-      "lastTeam": "ATL",
+      "lastTeam": "NOP",
       "heightInches": 80
     },
     {
@@ -23160,10 +23196,10 @@
       "heightInches": 79
     },
     {
-      "id": "pedulse01-hou",
+      "id": "pedulse01-sac",
       "bbrPlayerId": "pedulse01",
       "name": "Sean Pedulla",
-      "team": "HOU",
+      "team": "SAC",
       "position": "PG",
       "positions": [
         "PG"
@@ -23285,10 +23321,10 @@
       "heightInches": 78
     },
     {
-      "id": "youngja05-mia",
+      "id": "youngja05-fa",
       "bbrPlayerId": "youngja05",
       "name": "Jahmir Young",
-      "team": "MIA",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG"
@@ -23323,13 +23359,14 @@
       "effectiveFieldGoalPct": 0.4444444444444444,
       "trueShooting": 0.488,
       "statsTeam": "MIA",
-      "heightInches": 72
+      "heightInches": 72,
+      "lastTeam": "MIA"
     },
     {
-      "id": "robinor01-fa",
+      "id": "robinor01-chi",
       "bbrPlayerId": "robinor01",
       "name": "Orlando Robinson",
-      "team": "FA",
+      "team": "CHI",
       "position": "C",
       "positions": [
         "C",
@@ -23369,10 +23406,10 @@
       "heightInches": 82
     },
     {
-      "id": "liveris01-pho",
+      "id": "liveris01-fa",
       "bbrPlayerId": "liveris01",
       "name": "Isaiah Livers",
-      "team": "PHO",
+      "team": "FA",
       "position": "PF",
       "positions": [
         "PF"
@@ -23407,7 +23444,8 @@
       "effectiveFieldGoalPct": 0.4166666666666667,
       "trueShooting": 0.466,
       "statsTeam": "PHO",
-      "heightInches": 78
+      "heightInches": 78,
+      "lastTeam": "PHO"
     },
     {
       "id": "barnhbr01-okc",
@@ -23453,7 +23491,7 @@
     {
       "id": "dadiepa01-nyk",
       "bbrPlayerId": "dadiepa01",
-      "name": "Pac\u00f4me Dadiet",
+      "name": "Pacôme Dadiet",
       "team": "NYK",
       "position": "SG",
       "positions": [
@@ -23534,10 +23572,10 @@
       "heightInches": 81
     },
     {
-      "id": "moorewe01-det",
+      "id": "moorewe01-fa",
       "bbrPlayerId": "moorewe01",
       "name": "Wendell Moore Jr.",
-      "team": "DET",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -23572,13 +23610,14 @@
       "effectiveFieldGoalPct": 0.5833333333333333,
       "trueShooting": 0.638,
       "statsTeam": "DET",
-      "heightInches": 77
+      "heightInches": 77,
+      "lastTeam": "DET"
     },
     {
-      "id": "ingraha01-sas",
+      "id": "ingraha01-uta",
       "bbrPlayerId": "ingraha01",
       "name": "Harrison Ingram",
-      "team": "SAS",
+      "team": "UTA",
       "position": "SF",
       "positions": [
         "SF"
@@ -23658,10 +23697,10 @@
       "heightInches": 81
     },
     {
-      "id": "plumlma01-fa",
+      "id": "plumlma01-sac",
       "bbrPlayerId": "plumlma01",
       "name": "Mason Plumlee",
-      "team": "FA",
+      "team": "SAC",
       "position": "C",
       "positions": [
         "C",
@@ -23994,10 +24033,10 @@
       "heightInches": 82
     },
     {
-      "id": "jonesdi01-phi",
+      "id": "jonesdi01-fa",
       "bbrPlayerId": "jonesdi01",
       "name": "Dillon Jones",
-      "team": "PHI",
+      "team": "FA",
       "position": "SF",
       "positions": [
         "SF"
@@ -24032,7 +24071,7 @@
       "effectiveFieldGoalPct": 0.2692307692307692,
       "trueShooting": 0.416,
       "statsTeam": "NYK",
-      "lastTeam": "NYK",
+      "lastTeam": "PHI",
       "heightInches": 77
     },
     {
@@ -24119,10 +24158,10 @@
       "heightInches": 79
     },
     {
-      "id": "washity02-lac",
+      "id": "washity02-fa",
       "bbrPlayerId": "washity02",
       "name": "TyTy Washington Jr.",
-      "team": "LAC",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG"
@@ -24157,7 +24196,8 @@
       "effectiveFieldGoalPct": 0.5833333333333334,
       "trueShooting": 0.542,
       "statsTeam": "LAC",
-      "heightInches": 75
+      "heightInches": 75,
+      "lastTeam": "LAC"
     },
     {
       "id": "cookeja01-fa",
@@ -24246,7 +24286,7 @@
     {
       "id": "saricda01-fa",
       "bbrPlayerId": "saricda01",
-      "name": "Dario \u0160ari\u0107",
+      "name": "Dario Šarić",
       "team": "FA",
       "position": "C",
       "positions": [
@@ -24371,10 +24411,10 @@
       "heightInches": 78
     },
     {
-      "id": "keelstr01-mia",
+      "id": "keelstr01-fa",
       "bbrPlayerId": "keelstr01",
       "name": "Trevor Keels",
-      "team": "MIA",
+      "team": "FA",
       "position": "SG",
       "positions": [
         "SG"
@@ -24409,13 +24449,14 @@
       "effectiveFieldGoalPct": 0.3666666666666667,
       "trueShooting": 0.333,
       "statsTeam": "MIA",
-      "heightInches": 75
+      "heightInches": 75,
+      "lastTeam": "MIA"
     },
     {
-      "id": "jemistr01-tor",
+      "id": "jemistr01-fa",
       "bbrPlayerId": "jemistr01",
       "name": "Trey Jemison",
-      "team": "TOR",
+      "team": "FA",
       "position": "C",
       "positions": [
         "C",
@@ -24451,7 +24492,8 @@
       "effectiveFieldGoalPct": 0.625,
       "trueShooting": 0.592,
       "statsTeam": "NYK",
-      "heightInches": 82
+      "heightInches": 82,
+      "lastTeam": "TOR"
     },
     {
       "id": "biyombi01-fa",
@@ -24497,10 +24539,10 @@
       "heightInches": 80
     },
     {
-      "id": "broomjo01-lac",
+      "id": "broomjo01-min",
       "bbrPlayerId": "broomjo01",
       "name": "Johni Broome",
-      "team": "LAC",
+      "team": "MIN",
       "position": "C",
       "positions": [
         "C",
@@ -24583,7 +24625,7 @@
     {
       "id": "manonch01-lal",
       "bbrPlayerId": "manonch01",
-      "name": "Chris Ma\u00f1on",
+      "name": "Chris Mañon",
       "team": "LAL",
       "position": "SG",
       "positions": [
@@ -24875,10 +24917,10 @@
       "heightInches": 79
     },
     {
-      "id": "hepbuch01-tor",
+      "id": "hepbuch01-fa",
       "bbrPlayerId": "hepbuch01",
       "name": "Chucky Hepburn",
-      "team": "TOR",
+      "team": "FA",
       "position": "PG",
       "positions": [
         "PG"
@@ -24913,7 +24955,8 @@
       "effectiveFieldGoalPct": 0,
       "trueShooting": 0,
       "statsTeam": "TOR",
-      "heightInches": 72
+      "heightInches": 72,
+      "lastTeam": "TOR"
     },
     {
       "id": "brownda04-fa",
@@ -25048,6 +25091,6 @@
     "Fred VanVleet"
   ],
   "rosterSource": "espn-roster-api",
-  "freeAgentCount": 134,
-  "freeAgentSyncedAt": "2026-07-31T00:56:05.170669+00:00"
+  "freeAgentCount": 151,
+  "freeAgentSyncedAt": "2026-11-30T01:21:48.367880+00:00"
 }

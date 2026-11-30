@@ -306,6 +306,7 @@ export const ROLE_FILTERS: ReadonlyArray<{ id: string; label: string }> = [
 export const TEAM_FILTERS: ReadonlyArray<{ id: string; label: string }> = [
   { id: ALL_PLAYER_FILTER, label: "All teams" },
   ...NBA_TEAMS.map((team) => ({ id: team.id, label: team.name })),
+  { id: "FA", label: "Free agents" },
 ];
 
 export const DIVISION_FILTERS: ReadonlyArray<{ id: string; label: string }> = [
@@ -541,7 +542,7 @@ export const searchPlayers = (
       return true;
     }
     const teamCode = needle.toUpperCase();
-    if (NBA_TEAMS_BY_ID[teamCode]) {
+    if (teamCode === "FA" || NBA_TEAMS_BY_ID[teamCode]) {
       return player.team === teamCode;
     }
     return playerNicknameHaystack(player).includes(needle);

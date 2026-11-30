@@ -35,6 +35,7 @@ import {
   parsePlayerSearchFilters,
   searchPlayers,
   sortPlayers,
+  TEAM_FILTERS,
 } from "./nbaActivePlayers";
 
 const POSITIONS = new Set(["PG", "SG", "SF", "PF", "C", "G", "F"]);
@@ -44,7 +45,22 @@ describe("active NBA player catalog", () => {
     expect(NBA_ACTIVE_PLAYER_COUNT).toBeGreaterThanOrEqual(450);
     expect(NBA_ACTIVE_PLAYERS).toHaveLength(NBA_ACTIVE_PLAYER_COUNT);
     const teams = new Set(NBA_ACTIVE_PLAYERS.map((player) => player.team));
-    expect(teams.size).toBe(NBA_TEAMS.length);
+    expect(
+      [...teams].filter((team) => team !== "FA").sort(),
+    ).toEqual([...NBA_TEAMS.map((team) => team.id)].sort());
+    const freeAgents = NBA_ACTIVE_PLAYERS.filter((player) => player.team === "FA");
+    expect(freeAgents.length).toBeGreaterThanOrEqual(20);
+    expect(freeAgents.length).toBeLessThanOrEqual(36);
+    const camThomas = NBA_ACTIVE_PLAYERS.find(
+      (player) => player.name === "Cam Thomas",
+    );
+    expect(camThomas?.team).toBe("UTA");
+    expect(camThomas?.id).toBe("4432174");
+    expect(TEAM_FILTERS.some((team) => team.id === "FA")).toBe(true);
+    expect(
+      searchPlayers("", { team: "FA" }).every((player) => player.team === "FA"),
+    ).toBe(true);
+    expect(searchPlayers("", { team: "FA" }).length).toBe(freeAgents.length);
     expect(
       NBA_ACTIVE_PLAYERS.every(
         (player) =>
@@ -77,16 +93,11 @@ describe("active NBA player catalog", () => {
       "https://a.espncdn.com/i/headshots/nba/players/full/4066354.png",
     );
 
-    const corhen = getPlayer("4712902");
-    expect(corhen?.name).toBe("Cameron Corhen");
-    expect(corhen?.headshotUrl).toContain("mens-college-basketball");
-
-    const anthony = getPlayer("4897155");
-    expect(anthony?.name).toBe("Anthony Pritchard");
-    expect(anthony?.headshotUrl).toContain("mens-college-basketball");
+    const rafael = getPlayer("4684443");
+    expect(rafael?.name).toBe("Rafael Castro");
+    expect(rafael?.headshotUrl).toContain("mens-college-basketball");
 
     expect(getPlayer("4997530")?.headshotUrl).toBe("/composer-headshots/4997530.png");
-    expect(getPlayer("4684737")?.headshotUrl).toBe("/composer-headshots/4684737.png");
 
     const solved = NBA_HEADSHOT_FALLBACKS.filter(
       (row) => row.source !== "nba-espn-missing",

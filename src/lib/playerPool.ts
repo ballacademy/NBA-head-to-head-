@@ -83,8 +83,8 @@ const normalizeName = (name: string) =>
 
 export const statsFile = seasonStats as SeasonStatsFile;
 
-export const ACTIVE_ROSTER_AS_OF = "2026-09-19";
-export const ACTIVE_ROSTER_AS_OF_LABEL = "September 19, 2026";
+export const ACTIVE_ROSTER_AS_OF = "2026-11-29";
+export const ACTIVE_ROSTER_AS_OF_LABEL = "November 29, 2026";
 
 export { formatPlayerPositions, normalizePosition } from "./positions";
 

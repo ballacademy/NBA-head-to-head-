@@ -58,6 +58,11 @@ CANONICAL_NAMES: dict[str, str] = {
     "demineg01": "Egor Demin",
 }
 
+# Confirmed roster spots ESPN has not published yet (BBR id -> BBR team).
+KEEP_ROSTERED: dict[str, str] = {
+    "thomaca02": "UTA",  # Cam Thomas on Jazz as of 2026-11-29
+}
+
 # New free agents to add (BBR id -> source season JSON for stats)
 NEW_FREE_AGENT_BBRS = [
     "simmobe01",
@@ -206,6 +211,15 @@ def main() -> None:
 
     retagged: list[str] = []
     for index, player in enumerate(players):
+        bbr = str(player.get("bbrPlayerId") or "")
+        keep_team = KEEP_ROSTERED.get(bbr)
+        if keep_team:
+            if str(player.get("team") or "") != keep_team:
+                if str(player.get("team") or "") not in {"", FREE_AGENT_TEAM}:
+                    player["lastTeam"] = str(player["team"])
+                player["team"] = keep_team
+                player["id"] = f"{bbr}-{keep_team.lower()}"
+            continue
         if int(player.get("gamesPlayed") or 0) <= 0:
             continue
         if player.get("team") == FREE_AGENT_TEAM:

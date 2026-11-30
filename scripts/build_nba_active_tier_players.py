@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import unicodedata
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
@@ -44,6 +46,31 @@ ESPN_TO_APP = {
     "UTAH": "UTA",
     "WSH": "WAS",
 }
+BBR_TO_APP = {
+    "BRK": "BKN",
+    "CHO": "CHA",
+    "PHO": "PHX",
+    "NO": "NOP",
+    "SA": "SAS",
+    "GS": "GSW",
+    "NY": "NYK",
+    "WSH": "WAS",
+    "UTAH": "UTA",
+}
+# Confirmed roster spots ESPN has not published yet.
+EXTRA_ROSTER_PLAYERS = [
+    {
+        "espnId": "4432174",
+        "name": "Cam Thomas",
+        "team": "UTA",
+        "position": "SG",
+    },
+]
+FA_MIN_GAMES = 40
+FA_MAX_PLAYERS = 32
+ESPN_SEARCH_URL = (
+    "https://site.web.api.espn.com/apis/common/v3/search?query={query}&limit=8&type=player"
+)
 
 DIVISION_TEAMS = {
     "Atlantic": ["BOS", "BKN", "NYK", "PHI", "TOR"],
@@ -67,8 +94,15 @@ SUFFIX_PATTERN = re.compile(r"\b(jr|sr|ii|iii|iv|v)\b", re.I)
 
 def fetch_json(url: str) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 NBA-tier-list"})
-    with urllib.request.urlopen(req, timeout=30) as response:
-        return json.loads(response.read().decode("utf-8"))
+    last_error: Exception | None = None
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as response:
+                return json.loads(response.read().decode("utf-8"))
+        except Exception as error:
+            last_error = error
+            time.sleep(1.5 * (attempt + 1))
+    raise last_error if last_error else RuntimeError(f"Failed to fetch {url}")
 
 
 def head_ok(url: str, min_bytes: int = MIN_REAL_HEADSHOT_BYTES) -> bool:
@@ -124,6 +158,180 @@ def normalize_name(name: str) -> str:
 
 def app_team_id(espn_abbr: str) -> str:
     return ESPN_TO_APP.get(espn_abbr, espn_abbr)
+
+
+def app_team_from_bbr(team: str) -> str | None:
+    code = (team or "").strip().upper()
+    if not code or code == "FA":
+        return None
+    mapped = BBR_TO_APP.get(code, code)
+    return mapped if mapped in TEAM_TO_DIVISION else None
+
+
+def reuse_catalog_meta(players: list[dict]) -> None:
+    if not OUT_PATH.exists():
+        return
+    previous = {
+        str(row.get("id")): row
+        for row in json.loads(OUT_PATH.read_text(encoding="utf-8")).get("players", [])
+        if row.get("id")
+    }
+    for player in players:
+        prior = previous.get(str(player["id"]))
+        if not prior:
+            continue
+        for key in (
+            "draftYear",
+            "draftRound",
+            "draftPick",
+            "country",
+            "experienceYears",
+            "allStar",
+        ):
+            if player.get(key) in (None, False) and prior.get(key) not in (None, False):
+                player[key] = prior[key]
+
+
+def espn_search_id(name: str) -> str | None:
+    url = ESPN_SEARCH_URL.format(query=urllib.parse.quote(name))
+    try:
+        payload = fetch_json(url)
+    except Exception:
+        return None
+    needle = normalize_name(name)
+    nba_ids: list[str] = []
+    other_ids: list[str] = []
+    for item in payload.get("items") or []:
+        display = str(item.get("displayName") or "")
+        if normalize_name(display) != needle:
+            continue
+        espn_id = str(item.get("id") or "").strip()
+        if not espn_id:
+            continue
+        league = str(item.get("league") or "").lower()
+        if league == "nba":
+            nba_ids.append(espn_id)
+        else:
+            other_ids.append(espn_id)
+    return (nba_ids or other_ids or [None])[0]
+
+
+def catalog_row(
+    *,
+    espn_id: str,
+    name: str,
+    team: str,
+    position: str,
+    age: int | None,
+    height_inches: int | None,
+    display_height: str | None,
+    division: str,
+) -> dict:
+    group = "G" if position in {"PG", "SG", "G"} else "C" if position == "C" else "F"
+    headshot_url, _source = resolve_headshot(espn_id)
+    conference = (
+        "East" if division in {"Atlantic", "Central", "Southeast"} else "West"
+    )
+    return {
+        "id": espn_id,
+        "name": name,
+        "team": team,
+        "headshotUrl": headshot_url,
+        "age": age,
+        "heightInches": height_inches,
+        "displayHeight": display_height,
+        "position": position if position in DETAIL_POSITIONS else group,
+        "positionGroup": group,
+        "division": division,
+        "conference": conference,
+        "draftYear": None,
+        "draftRound": None,
+        "draftPick": None,
+        "country": None,
+        "experienceYears": None,
+        "allStar": False,
+    }
+
+
+def append_extra_roster_players(players: list[dict], seen: set[str]) -> int:
+    added = 0
+    for extra in EXTRA_ROSTER_PLAYERS:
+        espn_id = str(extra["espnId"])
+        if espn_id in seen:
+            continue
+        team = str(extra["team"])
+        position = str(extra.get("position") or "G")
+        players.append(
+            catalog_row(
+                espn_id=espn_id,
+                name=str(extra["name"]),
+                team=team,
+                position=position,
+                age=24,
+                height_inches=75,
+                display_height="6' 3\"",
+                division=TEAM_TO_DIVISION[team],
+            )
+        )
+        seen.add(espn_id)
+        added += 1
+    return added
+
+
+def append_recent_free_agents(players: list[dict], seen: set[str]) -> int:
+    if not STATS_PATH.exists():
+        return 0
+    stats = json.loads(STATS_PATH.read_text(encoding="utf-8"))
+    headshots = {}
+    if HEADSHOTS_PATH.exists():
+        headshots = (
+            json.loads(HEADSHOTS_PATH.read_text(encoding="utf-8")).get("byBbrPlayerId")
+            or {}
+        )
+    seen_names = {normalize_name(str(row["name"])) for row in players}
+    candidates = [
+        row
+        for row in stats.get("players") or []
+        if str(row.get("team") or "") == "FA"
+        and int(row.get("gamesPlayed") or 0) >= FA_MIN_GAMES
+    ]
+    candidates.sort(
+        key=lambda row: (-int(row.get("gamesPlayed") or 0), str(row.get("name") or ""))
+    )
+    added = 0
+    for row in candidates:
+        if added >= FA_MAX_PLAYERS:
+            break
+        name = str(row.get("name") or "").strip()
+        if not name or normalize_name(name) in seen_names:
+            continue
+        bbr = str(row.get("bbrPlayerId") or "")
+        espn_id = str((headshots.get(bbr) or {}).get("espnId") or "").strip()
+        if not espn_id:
+            espn_id = espn_search_id(name) or ""
+        if not espn_id or espn_id in seen:
+            continue
+        last_team = app_team_from_bbr(str(row.get("lastTeam") or ""))
+        division = TEAM_TO_DIVISION.get(last_team or "", "Atlantic")
+        position = str((row.get("position") or "G")).upper()
+        height = parse_height_inches(row.get("heightInches"))
+        age = parse_age(row.get("age"))
+        players.append(
+            catalog_row(
+                espn_id=espn_id,
+                name=name,
+                team="FA",
+                position=position,
+                age=age,
+                height_inches=height,
+                display_height=None,
+                division=division,
+            )
+        )
+        seen.add(espn_id)
+        seen_names.add(normalize_name(name))
+        added += 1
+    return added
 
 
 def parse_height_inches(raw) -> int | None:
@@ -437,28 +645,50 @@ def main() -> None:
                 }
             )
 
-    missing = attach_athlete_meta(players)
+    extra_roster = append_extra_roster_players(players, seen)
+    extra_fa = append_recent_free_agents(players, seen)
+    reuse_catalog_meta(players)
+    missing = attach_athlete_meta(
+        [
+            player
+            for player in players
+            if player.get("draftYear") is None
+            or not player.get("country")
+            or player.get("experienceYears") is None
+        ]
+    )
     all_star_ids = load_all_star_espn_ids()
     all_star_hits = 0
     for player in players:
         player["allStar"] = player["id"] in all_star_ids
         if player["allStar"]:
             all_star_hits += 1
+    for player in players:
+        if player.get("experienceYears") is None:
+            player["experienceYears"] = 0
+    previous_fallbacks: list[dict] = []
+    if OUT_PATH.exists():
+        previous_fallbacks = (
+            json.loads(OUT_PATH.read_text(encoding="utf-8")).get("headshotFallbacks")
+            or []
+        )
     players.sort(key=lambda row: (row["name"].lower(), row["id"]))
     payload = {
         "description": (
             "Currently active NBA roster players for the Instagram player tier-list "
-            "composer. Metadata only — headshots load from ESPN CDN on demand. "
-            "Age/height/positionGroup from ESPN site roster API; five-spot position "
-            "filled from Basketball-Reference when an ESPN id matches. Draft, "
-            "country, and experience from ESPN core athlete; All-Star from BBR "
-            "career/recent/2026 lists mapped through ESPN ids."
+            "composer, plus a short list of recent free agents (team FA). Metadata "
+            "only — headshots load from ESPN CDN on demand. Age/height/positionGroup "
+            "from ESPN site roster API; five-spot position filled from "
+            "Basketball-Reference when an ESPN id matches. Draft, country, and "
+            "experience from ESPN core athlete; All-Star from BBR career/recent/2026 "
+            "lists mapped through ESPN ids."
         ),
         "source": ROSTER_SOURCE,
         "headshotCdn": HEADSHOT_CDN,
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "playerCount": len(players),
         "players": players,
+        "headshotFallbacks": previous_fallbacks,
     }
     OUT_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     teams = sorted({row["team"] for row in players})
@@ -466,6 +696,7 @@ def main() -> None:
     countries = sorted({row["country"] for row in players if row.get("country")})
     print(
         f"Wrote {len(players)} players, {len(teams)} teams, "
+        f"extra roster {extra_roster}, free agents {extra_fa}, "
         f"detail positions {detail_hits}, missing age {missing_age}, "
         f"missing height {missing_height}, missing draft {missing['draft']}, "
         f"missing country {missing['country']}, missing experience "

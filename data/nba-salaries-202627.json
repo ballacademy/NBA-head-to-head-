@@ -5,8 +5,8 @@
   "supplementsFile": "data/manual/nba-salary-supplements.csv",
   "voidedContractsFile": "data/manual/nba-voided-contracts.csv",
   "voidedPlayerCount": 6,
-  "generatedAt": "2026-09-19T21:37:45.852062+00:00",
-  "playerCount": 491,
+  "generatedAt": "2026-11-30T01:23:50.833423+00:00",
+  "playerCount": 492,
   "salaries": {
     "achiupr01": 5477000,
     "adamsst01": 13000000,
@@ -498,6 +498,7 @@
     "youngja05": 2411090,
     "youngtr01": 49488300,
     "zikarro01": 1361969,
-    "zubaciv01": 20342140
+    "zubaciv01": 20342140,
+    "thomaca02": 6837779
   }
 }
