@@ -24,6 +24,7 @@ const APPS = [
   "statCardCoverComposer/StatCardCoverComposerApp.tsx",
   "mockTradeComposer/MockTradeComposerApp.tsx",
   "plotComposer/PlotComposerApp.tsx",
+  "gridComposer/GridComposerApp.tsx",
 ];
 
 describe("composer toolbar chrome", () => {

@@ -38,6 +38,10 @@ import { LeaderSplitComposerApp } from "../leaderSplitComposer/LeaderSplitCompos
 import { PosterNewsComposerApp } from "../posterNewsComposer/PosterNewsComposerApp";
 import { DualRanksComposerApp } from "../dualRanksComposer/DualRanksComposerApp";
 import {
+  QuadComposerApp,
+  ScratchComposerApp,
+} from "../gridComposer/GridComposerApp";
+import {
   composerHref,
   readComposerMode,
   type ComposerMode,
@@ -88,6 +92,7 @@ import "../leaderBarsComposer/leaderBarsComposer.css";
 import "../leaderSplitComposer/leaderSplitComposer.css";
 import "../posterNewsComposer/posterNewsComposer.css";
 import "../dualRanksComposer/dualRanksComposer.css";
+import "../gridComposer/gridComposer.css";
 
 export function ComposerHub() {
   const [mode, setMode] = useState<ComposerMode>(() => readComposerMode());
@@ -301,6 +306,10 @@ export function ComposerHub() {
         <PosterNewsComposerApp />
       ) : mode === "dual-ranks" ? (
         <DualRanksComposerApp />
+      ) : mode === "quad" ? (
+        <QuadComposerApp />
+      ) : mode === "scratch" ? (
+        <ScratchComposerApp />
       ) : (
         <StandingsComposerApp />
       )}

@@ -101,7 +101,14 @@ export const isStandingsComposerPath = (pathname: string): boolean => {
     path === "/poster" ||
     path === "/breaking-poster" ||
     path === "/dual-ranks" ||
-    path === "/dual-rank"
+    path === "/dual-rank" ||
+    path === "/quad" ||
+    path === "/2x2" ||
+    path === "/four-pack" ||
+    path === "/scratch" ||
+    path === "/from-scratch" ||
+    path === "/custom-grid" ||
+    path === "/grid"
   );
 };
 

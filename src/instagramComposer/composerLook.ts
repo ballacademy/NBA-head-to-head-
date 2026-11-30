@@ -34,6 +34,8 @@ export const LEADER_BARS_LOOK_KEY = "ddgm:leader-bars-composer-look";
 export const LEADER_SPLIT_LOOK_KEY = "ddgm:leader-split-composer-look";
 export const POSTER_NEWS_LOOK_KEY = "ddgm:poster-news-composer-look";
 export const DUAL_RANKS_LOOK_KEY = "ddgm:dual-ranks-composer-look";
+export const QUAD_LOOK_KEY = "ddgm:quad-composer-look";
+export const SCRATCH_LOOK_KEY = "ddgm:scratch-composer-look";
 export const PURPLE_FLAIR_KEY = "ddgm:composer-purple-flair";
 
 export const FRAME_WHITE = "#ffffff";

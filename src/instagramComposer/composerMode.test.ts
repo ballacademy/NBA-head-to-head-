@@ -97,6 +97,8 @@ describe("composer mode", () => {
       "takeaways-cover",
       "takeaways-card",
       "compare",
+      "quad",
+      "scratch",
       "player-of-the-day",
       "potd-leaderboard",
       "team-of-the-week",
@@ -117,7 +119,7 @@ describe("composer mode", () => {
       group.tabs.map((tab) => tab.mode),
     );
     expect(new Set(modes).size).toBe(modes.length);
-    expect(modes).toHaveLength(28);
+    expect(modes).toHaveLength(30);
   });
 
   it("opens pyramid and headline from path or query", () => {
@@ -195,6 +197,17 @@ describe("composer mode", () => {
     expect(readComposerMode("", "/dual-ranks")).toBe("dual-ranks");
     expect(readComposerMode("", "/dual-rank")).toBe("dual-ranks");
     expect(composerHref("dual-ranks")).toBe("/dual-ranks");
+    expect(readComposerMode("", "/quad")).toBe("quad");
+    expect(readComposerMode("", "/2x2")).toBe("quad");
+    expect(readComposerMode("", "/four-pack")).toBe("quad");
+    expect(readComposerMode("?composer=quad", "/")).toBe("quad");
+    expect(composerHref("quad")).toBe("/quad");
+    expect(readComposerMode("", "/from-scratch")).toBe("scratch");
+    expect(readComposerMode("", "/scratch")).toBe("scratch");
+    expect(readComposerMode("", "/custom-grid")).toBe("scratch");
+    expect(readComposerMode("", "/grid")).toBe("scratch");
+    expect(readComposerMode("?composer=from-scratch", "/")).toBe("scratch");
+    expect(composerHref("scratch")).toBe("/from-scratch");
     expect(readComposerMode("", "/leaderboard")).toBe("potd-leaderboard");
   });
 
