@@ -4,7 +4,8 @@ import {
   getConferenceForTeam,
   getDivisionForTeam,
 } from "../lib/divisions";
-import { getCoach, isCoachId } from "../instagramComposer/nbaCoaches";
+import { getBlankPerson, isBlankPersonId } from "../instagramComposer/blankPerson";
+import { coachMatchesTeam, getCoach, isCoachId } from "../instagramComposer/nbaCoaches";
 import { NBA_TEAMS, NBA_TEAMS_BY_ID } from "../standingsComposer/teams";
 import type { TierPlayer } from "../tierListComposer/nbaActivePlayers";
 
@@ -582,11 +583,26 @@ export const getRosterPlayer = (
   if (fromRoster) {
     return fromRoster;
   }
+  if (isBlankPersonId(playerId)) {
+    const blank = getBlankPerson(playerId);
+    return {
+      id: playerId,
+      name: blank?.name || "Blank",
+      position: "G",
+      depth: 99,
+      headshotUrl: blank?.headshotUrl ?? "",
+      pts: null,
+      reb: null,
+      ast: null,
+      stl: null,
+      blk: null,
+    };
+  }
   if (!isCoachId(playerId)) {
     return null;
   }
   const coach = getCoach(playerId);
-  if (!coach || coach.team !== teamId) {
+  if (!coach || !coachMatchesTeam(coach, teamId)) {
     return null;
   }
   return {

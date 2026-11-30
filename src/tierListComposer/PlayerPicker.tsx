@@ -8,6 +8,10 @@ import {
   filterSuggestedPickerRows,
   type SuggestedPickerSort,
 } from "../instagramComposer/pickerSuggested";
+import {
+  BLANK_PERSON_LABEL,
+  newBlankPersonId,
+} from "../instagramComposer/blankPerson";
 import { withCoaches } from "../instagramComposer/nbaCoaches";
 import { readJson, writeJson } from "../lib/browserStorage";
 import {
@@ -56,7 +60,7 @@ interface PlayerPickerProps {
   lockedFilters?: PlayerSearchFilters;
   /** Season roster instead of the current NBA catalog. */
   rosterPlayers?: TierPlayer[];
-  /** Include 2026-27 head coaches as picker rows. */
+  /** Include current and former (since 2019-20) head coaches. */
   includeCoaches?: boolean;
   /** Hide age/draft filters; keep search, position, and sort. */
   simple?: boolean;
@@ -94,14 +98,14 @@ interface PlayerPickerProps {
 
 export function PlayerPicker({
   heading,
-  hint = "Search a player, then pick them for this slot.",
+  hint = "Search a player or coach, pick Blank person to upload a photo and type a name.",
   currentId = null,
   usedLabels,
   clearLabel = "Clear slot",
   lockedTeam,
   lockedFilters,
   rosterPlayers,
-  includeCoaches = false,
+  includeCoaches = true,
   simple = false,
   sortStorageKey = PLAYER_SORT_KEY,
   defaultSort,
@@ -265,6 +269,10 @@ export function PlayerPicker({
     onPick(playerId, recs);
   };
 
+  const pickBlankPerson = () => {
+    handlePick(newBlankPersonId());
+  };
+
   const players = useMemo(() => {
     const catalog = includeCoaches
       ? withCoaches(rosterPlayers ?? NBA_ACTIVE_PLAYERS)
@@ -294,6 +302,7 @@ export function PlayerPicker({
   const restPlayers = players.filter((player) => !recIds.has(player.id));
   const visibleIds = useMemo(
     () => [
+      "blank",
       ...(showSuggested ? recRows.map((row) => row.id) : []),
       ...restPlayers.map((player) => player.id),
     ],
@@ -318,18 +327,27 @@ export function PlayerPicker({
     }
     if (event.key === "Enter") {
       const id = visibleIds[Math.max(0, activeIndex)];
-      if (id) {
-        event.preventDefault();
-        const fromRecs = showSuggested && activeIndex < recRows.length;
-        handlePick(
-          id,
-          fromRecs
-            ? showDudRecs
-              ? "rough-night"
-              : "standouts"
-            : undefined,
-        );
+      if (!id) {
+        return;
       }
+      event.preventDefault();
+      if (id === "blank") {
+        pickBlankPerson();
+        return;
+      }
+      const recOffset = 1;
+      const fromSuggested =
+        showSuggested &&
+        activeIndex >= recOffset &&
+        activeIndex < recOffset + recRows.length;
+      handlePick(
+        id,
+        fromSuggested
+          ? showDudRecs
+            ? "rough-night"
+            : "standouts"
+          : undefined,
+      );
     }
   };
 
@@ -437,6 +455,14 @@ export function PlayerPicker({
                 ? "Night PTS"
                 : (scoringLabel ?? `${scoringSeasonLabel} PPG`)}
             </span>
+            <button
+              type="button"
+              className={activeIndex === 0 ? "sc-chip is-on" : "sc-chip"}
+              aria-label={BLANK_PERSON_LABEL}
+              onClick={pickBlankPerson}
+            >
+              Blank person
+            </button>
             {hideBoardFilters ? null : (
               <button
                 type="button"
@@ -556,7 +582,7 @@ export function PlayerPicker({
                     live={row.live}
                     deserving={!showDudRecs}
                     dud={showDudRecs}
-                    highlighted={activeIndex === index}
+                    highlighted={activeIndex === index + 1}
                     onPick={(id) =>
                       handlePick(id, showDudRecs ? "rough-night" : "standouts")
                     }
@@ -722,7 +748,7 @@ export function PlayerPicker({
               ppgEmptyLabel={simple ? "No stats" : undefined}
               highlighted={
                 activeIndex ===
-                (showSuggested ? recRows.length : 0) + index
+                1 + (showSuggested ? recRows.length : 0) + index
               }
               onPick={handlePick}
             />

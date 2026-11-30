@@ -21,7 +21,10 @@ export const playerNicknameHaystack = (player: {
   id: string;
   name: string;
   team: string;
+  coachTeams?: string[];
 }) => {
   const extra = PLAYER_NICKNAMES[player.id] ?? [];
-  return [player.name, player.team, ...extra].join(" ").toLowerCase();
+  return [player.name, player.team, ...(player.coachTeams ?? []), ...extra]
+    .join(" ")
+    .toLowerCase();
 };

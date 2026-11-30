@@ -181,7 +181,9 @@
   right: 0;
   bottom: 0;
   z-index: 3;
-  pointer-events: none;
+  pointer-events: auto;
+  border: 0;
+  appearance: none;
   margin: 0;
   padding: calc(48 * var(--u)) calc(10 * var(--u)) calc(16 * var(--u))
     calc(52 * var(--u));

@@ -91,6 +91,7 @@ import {
   removeCompareStat,
   resetCompareKeepPhotos,
   setComparePhoto,
+  setCompareSideName,
   setCompareStatKey,
   statsFromLastGame,
   statsFromSeason,
@@ -986,6 +987,13 @@ export function CompareComposerApp() {
                 setDraft((current) => {
                   const sides = [...current.sides] as CompareDraft["sides"];
                   sides[side] = setComparePhoto(current.sides[side]!, dataUrl);
+                  return { ...current, sides };
+                })
+              }
+              onNameChange={(side, value) =>
+                setDraft((current) => {
+                  const sides = [...current.sides] as CompareDraft["sides"];
+                  sides[side] = setCompareSideName(current.sides[side]!, value);
                   return { ...current, sides };
                 })
               }

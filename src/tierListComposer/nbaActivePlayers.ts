@@ -1,5 +1,6 @@
 import scoring from "../../data/nba-active-tier-player-scoring.json";
 import catalog from "../../data/nba-active-tier-players.json";
+import { getBlankPerson } from "../instagramComposer/blankPerson";
 import { getCoach } from "../instagramComposer/nbaCoaches";
 import {
   CONFERENCES,
@@ -40,6 +41,8 @@ export interface TierPlayer {
   depth?: number;
   /** Head coaches in the pyramid / player-tier pickers. */
   role?: "coach";
+  /** Franchises a coach has led since 2019-20. */
+  coachTeams?: string[];
 }
 
 type HeadshotFallback = {
@@ -105,7 +108,7 @@ export const NBA_ACTIVE_PLAYERS_BY_ID: Record<string, TierPlayer> =
   Object.fromEntries(NBA_ACTIVE_PLAYERS.map((player) => [player.id, player]));
 
 export const getPlayer = (id: string | null | undefined): TierPlayer | null =>
-  (id && NBA_ACTIVE_PLAYERS_BY_ID[id]) || getCoach(id);
+  (id && NBA_ACTIVE_PLAYERS_BY_ID[id]) || getCoach(id) || getBlankPerson(id);
 
 export const ALL_PLAYER_FILTER = "all";
 export const UNDRAFTED_FILTER = "undrafted";
@@ -484,7 +487,11 @@ export const searchPlayers = (
   const minutesOpen = isFullRange(minutes, MINUTES_SPAN);
 
   return (catalog ?? NBA_ACTIVE_PLAYERS).filter((player) => {
-    if (team && player.team !== team) {
+    if (
+      team &&
+      player.team !== team &&
+      !(player.coachTeams ?? []).includes(team)
+    ) {
       return false;
     }
     if (division && player.division !== division) {

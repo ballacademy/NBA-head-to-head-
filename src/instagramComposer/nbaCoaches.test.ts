@@ -6,6 +6,8 @@ import {
 } from "../tierListComposer/nbaActivePlayers";
 import {
   NBA_COACHES,
+  NBA_CURRENT_COACHES,
+  NBA_FORMER_COACHES,
   coachHasPortrait,
   getCoach,
   isCoachId,
@@ -13,10 +15,10 @@ import {
 } from "./nbaCoaches";
 
 describe("nba coaches catalog", () => {
-  it("lists 30 head coaches as picker rows", () => {
-    expect(NBA_COACHES).toHaveLength(30);
-    expect(new Set(NBA_COACHES.map((coach) => coach.team)).size).toBe(30);
-    const kerr = NBA_COACHES.find((coach) => coach.team === "GSW");
+  it("lists 30 current head coaches as picker rows", () => {
+    expect(NBA_CURRENT_COACHES).toHaveLength(30);
+    expect(new Set(NBA_CURRENT_COACHES.map((coach) => coach.team)).size).toBe(30);
+    const kerr = NBA_CURRENT_COACHES.find((coach) => coach.team === "GSW");
     expect(kerr?.name).toMatch(/kerr/i);
     expect(kerr?.role).toBe("coach");
     expect(kerr?.position).toBe("HC");
@@ -24,16 +26,16 @@ describe("nba coaches catalog", () => {
     expect(isCoachId(kerr?.id)).toBe(true);
     expect(getCoach(kerr?.id)?.name).toBe(kerr?.name);
     expect(getPlayer(kerr!.id)?.role).toBe("coach");
-    const finch = NBA_COACHES.find((coach) => coach.team === "MIN");
+    const finch = NBA_CURRENT_COACHES.find((coach) => coach.team === "MIN");
     expect(finch?.headshotUrl).toMatch(/nba-logos\/MIN/);
     expect(coachHasPortrait(finch!)).toBe(false);
     expect(coachHasPortrait(kerr!)).toBe(true);
-    const snyder = NBA_COACHES.find((coach) => coach.team === "ATL");
+    const snyder = NBA_CURRENT_COACHES.find((coach) => coach.team === "ATL");
     expect(snyder?.headshotUrl).toMatch(/coaches\/65\/52081/);
     expect(coachHasPortrait(snyder!)).toBe(true);
-    const mazzulla = NBA_COACHES.find((coach) => coach.team === "BOS");
+    const mazzulla = NBA_CURRENT_COACHES.find((coach) => coach.team === "BOS");
     expect(mazzulla?.headshotUrl).toMatch(/coaches\/65\/2232684/);
-    const brown = NBA_COACHES.find((coach) => coach.team === "NYK");
+    const brown = NBA_CURRENT_COACHES.find((coach) => coach.team === "NYK");
     expect(brown?.headshotUrl).toMatch(/coaches\/65\/3612/);
     expect(brown?.headshotUrl).not.toMatch(/1977/);
     expect(
@@ -44,9 +46,26 @@ describe("nba coaches catalog", () => {
     );
     expect(POSITION_FILTERS.some((option) => option.id === "Coach")).toBe(true);
     const coaches = searchPlayers("", { position: "Coach" }, withCoaches([]));
-    expect(coaches).toHaveLength(30);
+    expect(coaches.length).toBeGreaterThan(30);
+    expect(NBA_FORMER_COACHES.length).toBeGreaterThan(20);
     expect(coaches.every((row) => row.role === "coach")).toBe(true);
+    expect(getPlayer("coach-52083")?.name).toMatch(/stevens/i);
+    expect(getPlayer("coach-1579")?.name).toMatch(/rivers/i);
+    expect(searchPlayers("popovich", {}, withCoaches([])).some((row) =>
+      /popovich/i.test(row.name),
+    )).toBe(true);
+    expect(NBA_COACHES).toHaveLength(
+      NBA_CURRENT_COACHES.length + NBA_FORMER_COACHES.length,
+    );
     const guards = searchPlayers("", { position: "G" }, withCoaches([]));
     expect(guards.every((row) => row.role !== "coach")).toBe(true);
+  });
+
+  it("resolves a blank person id so every graphic can take a photo and name", () => {
+    const blank = getPlayer("blank-abc123");
+    expect(blank?.id).toBe("blank-abc123");
+    expect(blank?.name).toBe("");
+    expect(blank?.headshotUrl).toBe("");
+    expect(getPlayer("coach-BOS")?.name).toMatch(/mazzulla/i);
   });
 });

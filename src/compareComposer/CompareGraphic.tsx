@@ -62,6 +62,7 @@ interface CompareGraphicProps {
   onActivate?: (side: 0 | 1) => void;
   onPan: (side: 0 | 1, pan: PhotoPan) => void;
   onUpload: (side: 0 | 1, dataUrl: string) => void;
+  onNameChange?: (side: 0 | 1, value: string) => void;
   onRemoveStat?: (index: number) => void;
   onMoveStat?: (fromIndex: number, toIndex: number) => void;
   onSwap?: (from: number, to: number) => void;
@@ -89,6 +90,7 @@ export const CompareGraphic = forwardRef<HTMLElement, CompareGraphicProps>(
       onActivate,
       onPan,
       onUpload,
+      onNameChange,
       onRemoveStat,
       onMoveStat,
       onSwap,
@@ -358,8 +360,22 @@ export const CompareGraphic = forwardRef<HTMLElement, CompareGraphicProps>(
                     W
                   </span>
                 ) : null}
-                {caption ? (
-                  <p className="cmp-photo-name">{caption}</p>
+                {person.playerId || caption ? (
+                  <input
+                    className="cmp-photo-name"
+                    value={[person.firstName, person.lastName]
+                      .filter(Boolean)
+                      .join(" ")}
+                    placeholder="NAME"
+                    spellCheck={false}
+                    aria-label={
+                      side === 0 ? "Left player name" : "Right player name"
+                    }
+                    onPointerDown={(event) => event.stopPropagation()}
+                    onChange={(event) =>
+                      onNameChange?.(side, event.target.value)
+                    }
+                  />
                 ) : null}
               </section>
             );

@@ -1115,6 +1115,9 @@ describe("composer chrome", () => {
       "utf8",
     );
     expect(picker).toContain("onJumpLastNight");
+    expect(picker).toContain("Blank person");
+    expect(picker).toContain("newBlankPersonId");
+    expect(picker).toContain("includeCoaches = true");
     expect(picker).toContain("filterSuggestedPickerRows");
     expect(picker).toContain("Filter recs by name");
     expect(picker).toContain("Filter recs by points");

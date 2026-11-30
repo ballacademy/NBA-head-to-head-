@@ -396,6 +396,11 @@ export const compareCaptionFor = (draft: CompareDraft) =>
     isAutoCompareSubtitle(draft.subtitle) ? [] : [draft.subtitle],
   );
 
+export const setCompareSideName = (side: CompareSide, value: string): CompareSide => {
+  const names = splitPlayerName(value);
+  return { ...side, firstName: names.firstName, lastName: names.lastName };
+};
+
 export const compareSideCaption = (
   side: CompareSide,
   style?: Parameters<typeof formatComposerName>[2],

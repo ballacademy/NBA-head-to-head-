@@ -167,6 +167,13 @@ describe("grid poster layouts", () => {
     expect(stack.title).not.toBeNull();
   });
 
+  it("fills a blank person so a custom photo and name can be posted", () => {
+    const filled = fillGridCellFromPlayer(emptyGridCell(), "blank-custom1");
+    expect(filled.playerId).toBe("blank-custom1");
+    expect(filled.photoSrc).toBe("");
+    expect(filled.nameLabel).toBe("");
+  });
+
   it("fills a coach and keeps extra caption lines under the name", () => {
     const withLine = { ...emptyGridCell(), lines: ["Last night"] };
     const filled = fillGridCellFromPlayer(withLine, "coach-BOS");
