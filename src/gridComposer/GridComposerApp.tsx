@@ -36,6 +36,8 @@ import { exportGridPng } from "./exportGridPng";
 import { renderGridCanvas } from "./renderGridCanvas";
 import { GRAPHIC_HEIGHT, STORY_DESIGN_HEIGHT } from "./gridLayout";
 import {
+  GRID_BRAND_DEFAULT,
+  GRID_BRAND_MAX,
   GRID_COL_MAX,
   GRID_COL_MIN,
   GRID_KICKER_MAX,
@@ -45,7 +47,6 @@ import {
   GRID_ROW_MIN,
   GRID_STAT_KEYS,
   GRID_STAT_LABEL,
-  GRID_STAT_MAX,
   GRID_TITLE_MAX,
   QUAD_LOOK_KEY,
   QUAD_SAVES_KEY,
@@ -337,6 +338,24 @@ export function GridComposerApp({ kind }: { kind: GridKind }) {
                 }
               />
             </label>
+            {draft.showBrand ? (
+              <label className="sc-field">
+                Brand
+                <input
+                  value={draft.brand}
+                  maxLength={GRID_BRAND_MAX}
+                  title={draft.brand || GRID_BRAND_DEFAULT}
+                  onChange={(event) =>
+                    onComposerTextChange(event, (brand) => {
+                      setDraft((current) => ({
+                        ...current,
+                        brand: brand.slice(0, GRID_BRAND_MAX),
+                      }));
+                    }, GRID_BRAND_MAX)
+                  }
+                />
+              </label>
+            ) : null}
             {draft.showKicker ? (
               <label className="sc-field">
                 Kicker
@@ -386,6 +405,22 @@ export function GridComposerApp({ kind }: { kind: GridKind }) {
                 }
               >
                 {draft.showTitle ? "On" : "Off"}
+              </button>
+            </label>
+            <label className="sc-field sc-hud-simple-keep">
+              <span className="sc-toolbar__eyebrow">Brand</span>
+              <button
+                type="button"
+                className={draft.showBrand ? "sc-chip is-on" : "sc-chip"}
+                aria-pressed={draft.showBrand}
+                onClick={() =>
+                  setDraft((current) => ({
+                    ...current,
+                    showBrand: !current.showBrand,
+                  }))
+                }
+              >
+                {draft.showBrand ? "On" : "Off"}
               </button>
             </label>
             <label className="sc-field sc-hud-simple-keep">
@@ -690,6 +725,12 @@ export function GridComposerApp({ kind }: { kind: GridKind }) {
               title: title.slice(0, GRID_TITLE_MAX),
             }))
           }
+          onBrandChange={(brand) =>
+            setDraft((current) => ({
+              ...current,
+              brand: brand.slice(0, GRID_BRAND_MAX),
+            }))
+          }
           onKickerChange={(kicker) =>
             setDraft((current) => ({
               ...current,
@@ -711,24 +752,22 @@ export function GridComposerApp({ kind }: { kind: GridKind }) {
             setDraft(swapGridCells(draft, from, to));
           }}
           onActivate={setPhotoTarget}
-          onStatChange={(index, statValue) =>
-            setDraft((current) =>
-              patchGridCell(current, index, {
-                statValue: statValue.slice(0, GRID_STAT_MAX),
-              }),
-            )
+          onCellPatch={(index, patch) =>
+            setDraft((current) => patchGridCell(current, index, patch))
           }
         />
         <StoryCropGuide on={storyCrop} />
       </ComposerBoard>
       <p className="sc-hint">
         {kind === "quad"
-          ? "Title up top, four square photos below. Toggle logos, names, team color, and last-game stats. Click a photo to pick a player, or paste / upload your own."
-          : "Pick a layout — 2×2, 1+3 (one tall photo + three stacked), or set columns and photos per column. Turn the title off if you want a pure photo grid."}
+          ? "BALLACADEMY sits above the title. Click a photo to pick a player or coach, edit any name, and add extra lines under it."
+          : "BALLACADEMY sits above the title. Pick a layout — 2×2, 1+3, or set columns — then pick players or coaches and edit every line of copy."}
       </p>
       {picker != null ? (
         <PlayerPicker
           heading={`Pick photo ${picker + 1}`}
+          hint="Players and head coaches. Click a name or extra line on the graphic to edit copy."
+          includeCoaches
           currentId={draft.cells[picker]?.playerId}
           usedLabels={Object.fromEntries(
             draft.cells

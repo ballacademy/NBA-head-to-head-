@@ -16,7 +16,12 @@ export const GRID_ROW_MAX = 4;
 export const GRID_CELL_MAX = 12;
 export const GRID_TITLE_MAX = 72;
 export const GRID_KICKER_MAX = 48;
+export const GRID_BRAND_MAX = 24;
+export const GRID_NAME_MAX = 48;
+export const GRID_LINE_MAX = 4;
+export const GRID_LINE_LEN = 42;
 export const GRID_STAT_MAX = 12;
+export const GRID_BRAND_DEFAULT = "BALLACADEMY";
 
 export const GRID_STAT_KEYS = [
   "pts",
@@ -85,12 +90,18 @@ export interface GridCell {
   photoSrc: string | null;
   customPhoto: boolean;
   pan: PhotoPan;
+  nameLabel: string;
+  lines: string[];
+  rankLabel: string;
   statValue: string;
+  statLabel: string;
 }
 
 export interface GridDraft {
   title: string;
   showTitle: boolean;
+  brand: string;
+  showBrand: boolean;
   kicker: string;
   showKicker: boolean;
   preset: GridPreset;
@@ -148,12 +159,26 @@ export const parseGridPan = (value: unknown, custom: boolean): PhotoPan => {
   };
 };
 
+export const parseGridLines = (value: unknown): string[] => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .map((line) => String(line ?? "").slice(0, GRID_LINE_LEN))
+    .filter((line) => line.trim())
+    .slice(0, GRID_LINE_MAX);
+};
+
 export const emptyGridCell = (): GridCell => ({
   playerId: null,
   photoSrc: null,
   customPhoto: false,
   pan: { ...DEFAULT_HEADSHOT_PAN },
+  nameLabel: "",
+  lines: [],
+  rankLabel: "",
   statValue: "",
+  statLabel: "",
 });
 
 export const gridCellCount = (columnRows: readonly number[]) =>
@@ -241,6 +266,8 @@ export const defaultGridDraft = (kind: GridKind): GridDraft => {
   return {
     title: kind === "quad" ? DEFAULT_QUAD_TITLE : DEFAULT_SCRATCH_TITLE,
     showTitle: true,
+    brand: GRID_BRAND_DEFAULT,
+    showBrand: true,
     kicker: "",
     showKicker: false,
     preset: "2x2",
@@ -304,12 +331,18 @@ export const normalizeGridDraft = (
       photoSrc: raw.photoSrc ? String(raw.photoSrc) : null,
       customPhoto: custom,
       pan: parseGridPan(raw.pan, custom),
+      nameLabel: String(raw.nameLabel ?? "").slice(0, GRID_NAME_MAX),
+      lines: parseGridLines(raw.lines),
+      rankLabel: String(raw.rankLabel ?? "").slice(0, 8),
       statValue: String(raw.statValue ?? "").slice(0, GRID_STAT_MAX),
+      statLabel: String(raw.statLabel ?? "").slice(0, 8),
     };
   });
   return {
     title: String(value.title ?? blank.title).slice(0, GRID_TITLE_MAX),
     showTitle: value.showTitle !== false,
+    brand: String(value.brand ?? blank.brand).slice(0, GRID_BRAND_MAX),
+    showBrand: value.showBrand !== false,
     kicker: String(value.kicker ?? "").slice(0, GRID_KICKER_MAX),
     showKicker: value.showKicker === true,
     preset: kind === "quad" ? "2x2" : presetForShape(shape.cols, columnRows),
@@ -338,10 +371,12 @@ export const fillGridCellFromPlayer = (
   }
   const keep = keepCustomPhoto && cell.customPhoto && cell.photoSrc;
   return {
+    ...cell,
     playerId,
     photoSrc: keep ? cell.photoSrc : player.headshotUrl,
     customPhoto: Boolean(keep),
     pan: keep ? { ...cell.pan } : { ...DEFAULT_HEADSHOT_PAN },
+    nameLabel: "",
     statValue: String(statValue).slice(0, GRID_STAT_MAX),
   };
 };
@@ -413,7 +448,12 @@ export const gridHasCustomPhoto = (draft: GridDraft) =>
 
 export const gridCaptionNames = (draft: GridDraft) =>
   draft.cells
-    .map((cell) => (cell.playerId ? getPlayer(cell.playerId)?.name : ""))
+    .map((cell) => {
+      if (cell.nameLabel.trim()) {
+        return cell.nameLabel.trim();
+      }
+      return cell.playerId ? getPlayer(cell.playerId)?.name ?? "" : "";
+    })
     .filter((name): name is string => Boolean(name));
 
 export const statFromStandout = (

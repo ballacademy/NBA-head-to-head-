@@ -30,15 +30,21 @@ import { getPlayer } from "../tierListComposer/nbaActivePlayers";
 import type { PhotoPan } from "../playerOfTheDayComposer/playerOfTheDayState";
 import {
   GRID_GAP,
-  GRID_PAD,
   gridBoardHeight,
   gridCellRect,
-  gridHeaderHeight,
+  gridHeaderStack,
   gridInnerRect,
   gridPlacements,
   GRAPHIC_WIDTH,
 } from "./gridLayout";
 import {
+  emptyGridCell,
+  GRID_BRAND_DEFAULT,
+  GRID_BRAND_MAX,
+  GRID_KICKER_MAX,
+  GRID_LINE_LEN,
+  GRID_LINE_MAX,
+  GRID_NAME_MAX,
   GRID_STAT_LABEL,
   GRID_STAT_MAX,
   GRID_TITLE_MAX,
@@ -55,13 +61,14 @@ interface GridGraphicProps {
   story?: boolean;
   square?: boolean;
   onTitleChange: (value: string) => void;
+  onBrandChange: (value: string) => void;
   onKickerChange: (value: string) => void;
   onPan: (index: number, pan: PhotoPan) => void;
   onUpload: (index: number, dataUrl: string) => void;
   onPick: (index: number) => void;
   onSwap: (from: number, to: number) => void;
   onActivate?: (index: number) => void;
-  onStatChange?: (index: number, statValue: string) => void;
+  onCellPatch: (index: number, patch: Partial<GridCell>) => void;
 }
 
 const u = (value: number) => `calc(${value} * var(--u))`;
@@ -75,6 +82,9 @@ const boxStyle = (rect: { x: number; y: number; w: number; h: number }) =>
   }) as CSSProperties;
 
 const cellName = (cell: GridCell, style: "full" | "last" | "initial") => {
+  if (cell.nameLabel.trim()) {
+    return cell.nameLabel;
+  }
   const player = getPlayer(cell.playerId);
   return player ? formatComposerPersonName(player.name, style) : "";
 };
@@ -90,13 +100,14 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
       story = false,
       square = false,
       onTitleChange,
+      onBrandChange,
       onKickerChange,
       onPan,
       onUpload,
       onPick,
       onSwap,
       onActivate,
-      onStatChange,
+      onCellPatch,
     },
     ref,
   ) {
@@ -108,7 +119,7 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
       onSwap,
     });
     const height = gridBoardHeight(story, square);
-    const headerH = gridHeaderHeight(draft);
+    const stack = gridHeaderStack(draft);
     const inner = gridInnerRect(draft, story, square);
     const placements = gridPlacements(draft);
     const titleLines = splitBalancedTitle(draft.title || "TITLE");
@@ -159,32 +170,32 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
           } as CSSProperties
         }
       >
-        {draft.showKicker ? (
+        {stack.brand ? (
+          <input
+            className="gp-brand"
+            value={draft.brand}
+            maxLength={GRID_BRAND_MAX}
+            spellCheck={false}
+            aria-label="Brand watermark"
+            placeholder={GRID_BRAND_DEFAULT}
+            style={boxStyle(stack.brand)}
+            onChange={(event) => onBrandChange(event.target.value)}
+          />
+        ) : null}
+        {stack.kicker ? (
           <input
             className="gp-kicker"
             value={draft.kicker}
-            maxLength={48}
+            maxLength={GRID_KICKER_MAX}
             spellCheck={false}
             aria-label="Kicker"
             placeholder="KICKER"
-            style={{
-              top: u(GRID_PAD / 2),
-              left: u(GRID_PAD),
-              right: u(GRID_PAD),
-            }}
+            style={boxStyle(stack.kicker)}
             onChange={(event) => onKickerChange(event.target.value)}
           />
         ) : null}
-        {draft.showTitle ? (
-          <header
-            className="gp-title-plate"
-            style={{
-              top: u(draft.showKicker ? GRID_PAD + 22 : GRID_PAD / 2),
-              left: u(GRID_PAD),
-              right: u(GRID_PAD),
-              height: u(headerH - (draft.showKicker ? GRID_PAD + 22 : GRID_PAD / 2) - 8),
-            }}
-          >
+        {stack.title ? (
+          <header className="gp-title-plate" style={boxStyle(stack.title)}>
             <ComposerTitleField
               value={draft.title}
               lines={titleLines}
@@ -207,18 +218,14 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
           }}
         >
           {placements.map((place) => {
-            const cell = draft.cells[place.index] ?? {
-              playerId: null,
-              photoSrc: null,
-              customPhoto: false,
-              pan: { x: 0.5, y: 0.22, zoom: 1, rotate: 0 },
-              statValue: "",
-            };
+            const cell = draft.cells[place.index] ?? emptyGridCell();
             const player = getPlayer(cell.playerId);
             const team = player ? getTeam(player.team) : null;
             const wash = draft.showTeamColor && team ? getTeamColors(player!.team).primary : "";
             const rect = gridCellRect(draft, place, story, square);
             const name = cellName(cell, nameStyle);
+            const showName = draft.showNames && (Boolean(name.trim()) || !exporting);
+            const showLines = draft.showNames && (cell.lines.length > 0 || !exporting);
             return (
               <section
                 key={`gp-cell-${place.index}`}
@@ -259,7 +266,7 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
                 ) : null}
                 <PhotoFrame
                   src={cell.photoSrc}
-                  label={name || `Pick player ${place.index + 1}`}
+                  label={name || `Pick photo ${place.index + 1}`}
                   pan={cell.pan}
                   custom={cell.customPhoto}
                   empty={!cell.photoSrc}
@@ -271,12 +278,120 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
                   onPick={() => onPick(place.index)}
                 />
                 {draft.showRanks ? (
-                  <span className="gp-cell__rank" aria-hidden="true">
-                    {place.index + 1}
-                  </span>
+                  <label className="gp-cell__rank">
+                    <input
+                      value={cell.rankLabel || String(place.index + 1)}
+                      maxLength={8}
+                      aria-label={`Rank ${place.index + 1}`}
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onChange={(event) =>
+                        onCellPatch(place.index, {
+                          rankLabel: event.target.value.slice(0, 8),
+                        })
+                      }
+                    />
+                  </label>
                 ) : null}
-                {draft.showNames && name ? (
-                  <p className="gp-cell__name">{name}</p>
+                {showName || showLines ? (
+                  <div
+                    className={[
+                      "gp-cell__caption",
+                      draft.showStats && (cell.statValue || cell.playerId)
+                        ? "has-stat"
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
+                    {showName ? (
+                      <input
+                        className="gp-cell__name"
+                        value={name}
+                        maxLength={GRID_NAME_MAX}
+                        placeholder="NAME"
+                        spellCheck={false}
+                        aria-label={`Name ${place.index + 1}`}
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onChange={(event) =>
+                          onCellPatch(place.index, {
+                            nameLabel: event.target.value.slice(0, GRID_NAME_MAX),
+                          })
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key !== "Enter") {
+                            return;
+                          }
+                          event.preventDefault();
+                          if (cell.lines.length >= GRID_LINE_MAX) {
+                            return;
+                          }
+                          onCellPatch(place.index, {
+                            lines: [...cell.lines, ""],
+                          });
+                        }}
+                      />
+                    ) : null}
+                    {showLines
+                      ? cell.lines.map((line, lineIndex) =>
+                          exporting && !line.trim() ? null : (
+                            <input
+                              key={`gp-line-${place.index}-${lineIndex}`}
+                              className="gp-cell__line"
+                              value={line}
+                              maxLength={GRID_LINE_LEN}
+                              placeholder="LINE"
+                              spellCheck={false}
+                              aria-label={`Caption line ${lineIndex + 1} for photo ${place.index + 1}`}
+                              onPointerDown={(event) => event.stopPropagation()}
+                              onChange={(event) => {
+                                const lines = cell.lines.slice();
+                                lines[lineIndex] = event.target.value.slice(
+                                  0,
+                                  GRID_LINE_LEN,
+                                );
+                                onCellPatch(place.index, { lines });
+                              }}
+                              onKeyDown={(event) => {
+                                if (event.key === "Enter") {
+                                  event.preventDefault();
+                                  if (cell.lines.length >= GRID_LINE_MAX) {
+                                    return;
+                                  }
+                                  onCellPatch(place.index, {
+                                    lines: [...cell.lines, ""],
+                                  });
+                                }
+                                if (event.key === "Backspace" && !line) {
+                                  event.preventDefault();
+                                  onCellPatch(place.index, {
+                                    lines: cell.lines.filter(
+                                      (_, index) => index !== lineIndex,
+                                    ),
+                                  });
+                                }
+                              }}
+                            />
+                          ),
+                        )
+                      : null}
+                    {draft.showNames &&
+                    !exporting &&
+                    cell.lines.length < GRID_LINE_MAX ? (
+                      <button
+                        type="button"
+                        className="gp-cell__add-line"
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          onCellPatch(place.index, {
+                            lines: [...cell.lines, ""],
+                          });
+                        }}
+                      >
+                        Add line
+                      </button>
+                    ) : null}
+                  </div>
                 ) : null}
                 {draft.showStats && (cell.statValue || cell.playerId) ? (
                   <label className="gp-cell__stat">
@@ -287,10 +402,24 @@ export const GridGraphic = forwardRef<HTMLElement, GridGraphicProps>(
                       aria-label={`Stat ${place.index + 1}`}
                       onPointerDown={(event) => event.stopPropagation()}
                       onChange={(event) =>
-                        onStatChange?.(place.index, event.target.value)
+                        onCellPatch(place.index, {
+                          statValue: event.target.value.slice(0, GRID_STAT_MAX),
+                        })
                       }
                     />
-                    <small>{GRID_STAT_LABEL[draft.statKey]}</small>
+                    <small>
+                      <input
+                        value={cell.statLabel || GRID_STAT_LABEL[draft.statKey]}
+                        maxLength={8}
+                        aria-label={`Stat label ${place.index + 1}`}
+                        onPointerDown={(event) => event.stopPropagation()}
+                        onChange={(event) =>
+                          onCellPatch(place.index, {
+                            statLabel: event.target.value.slice(0, 8),
+                          })
+                        }
+                      />
+                    </small>
                   </label>
                 ) : null}
               </section>

@@ -25,14 +25,13 @@ import {
 import { getTeam } from "../standingsComposer/teams";
 import { getPlayer } from "../tierListComposer/nbaActivePlayers";
 import {
-  GRID_PAD,
   gridBoardHeight,
   gridCellRect,
-  gridHeaderHeight,
+  gridHeaderStack,
   gridPlacements,
   GRAPHIC_WIDTH,
 } from "./gridLayout";
-import { GRID_STAT_LABEL, type GridDraft } from "./gridState";
+import { GRID_BRAND_DEFAULT, GRID_STAT_LABEL, type GridDraft } from "./gridState";
 
 export type GridRenderInput = GridDraft & {
   look?: ComposerLook;
@@ -75,29 +74,49 @@ export const renderGridCanvas = async (input: GridRenderInput, scale = 2) => {
   }
   const nameStyle = readComposerNameStyle();
   const look = input.look ?? "white";
-  const headerH = gridHeaderHeight(input);
-  if (input.showKicker) {
+  const stack = gridHeaderStack(input);
+  if (stack.brand) {
+    context.save();
+    context.font = `900 ${26 * s}px ${POSTER_FONT}`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    setTracking(context, 0.18 * 26 * s);
+    context.fillStyle = "#fff";
+    context.shadowColor = "rgba(0,0,0,0.82)";
+    context.shadowBlur = 0;
+    context.shadowOffsetX = 1 * s;
+    context.shadowOffsetY = 1.2 * s;
+    context.fillText(
+      (input.brand.trim() || GRID_BRAND_DEFAULT).toUpperCase(),
+      width / 2,
+      (stack.brand.y + stack.brand.h / 2) * s,
+      stack.brand.w * s,
+    );
+    context.shadowOffsetX = 0;
+    context.shadowOffsetY = 0;
+    setTracking(context, 0);
+    context.restore();
+  }
+  if (stack.kicker) {
     context.save();
     context.fillStyle = GOLD;
     context.font = `900 ${18 * s}px ${POSTER_FONT}`;
     context.textAlign = "center";
-    context.textBaseline = "top";
+    context.textBaseline = "middle";
     setTracking(context, 5 * s);
     context.fillText(
       (input.kicker || "KICKER").toUpperCase(),
       width / 2,
-      (GRID_PAD / 2) * s,
+      (stack.kicker.y + stack.kicker.h / 2) * s,
     );
     setTracking(context, 0);
     context.restore();
   }
-  if (input.showTitle) {
-    const plateY =
-      (input.showKicker ? GRID_PAD + 22 : GRID_PAD / 2) * s;
-    const plateH =
-      (headerH - (input.showKicker ? GRID_PAD + 22 : GRID_PAD / 2) - 8) * s;
-    const plateX = GRID_PAD * s;
-    const plateW = width - GRID_PAD * 2 * s;
+  if (stack.title) {
+    const plateY = stack.title.y * s;
+    const plateH = stack.title.h * s;
+    const plateX = stack.title.x * s;
+    const plateW = stack.title.w * s;
     const plateFill = context.createLinearGradient(
       plateX,
       plateY,
@@ -190,23 +209,45 @@ export const renderGridCanvas = async (input: GridRenderInput, scale = 2) => {
       context.font = `900 ${18 * s}px ${POSTER_FONT}`;
       context.textAlign = "center";
       context.textBaseline = "middle";
-      context.fillText(String(place.index + 1), x + 28 * s, y + 28 * s);
+      context.fillText(
+        (cell?.rankLabel?.trim() || String(place.index + 1)).toUpperCase(),
+        x + 28 * s,
+        y + 28 * s,
+      );
     }
-    if (input.showNames && player) {
-      context.fillStyle = "#fff";
-      context.font = `900 ${22 * s}px ${POSTER_FONT}`;
+    const name = cell?.nameLabel?.trim()
+      ? cell.nameLabel
+      : player
+        ? formatComposerPersonName(player.name, nameStyle)
+        : "";
+    const extraLines = (cell?.lines ?? []).filter((line) => line.trim());
+    if (input.showNames && (name || extraLines.length)) {
+      const hasStat = Boolean(input.showStats && (cell?.statValue || cell?.playerId));
+      let textY = y + h - (hasStat ? 42 : 14) * s;
+      context.fillStyle = "rgba(255,255,255,0.92)";
+      context.font = `900 ${14 * s}px ${POSTER_FONT}`;
       context.textAlign = "left";
       context.textBaseline = "bottom";
       context.shadowColor = "#000";
       context.shadowBlur = 8 * s;
-      setTracking(context, 1 * s);
-      context.fillText(
-        formatComposerPersonName(player.name, nameStyle).toUpperCase(),
-        x + 12 * s,
-        y + h - 36 * s,
-        w - 24 * s,
-      );
+      setTracking(context, 0.08 * 14 * s);
+      for (let index = extraLines.length - 1; index >= 0; index -= 1) {
+        context.fillText(
+          extraLines[index]!.toUpperCase(),
+          x + 12 * s,
+          textY,
+          w - 24 * s,
+        );
+        textY -= 18 * s;
+      }
       setTracking(context, 0);
+      if (name) {
+        context.fillStyle = "#fff";
+        context.font = `900 ${22 * s}px ${POSTER_FONT}`;
+        setTracking(context, 1 * s);
+        context.fillText(name.toUpperCase(), x + 12 * s, textY, w - 24 * s);
+        setTracking(context, 0);
+      }
       context.shadowBlur = 0;
     }
     if (input.showStats && cell?.statValue) {
@@ -215,7 +256,7 @@ export const renderGridCanvas = async (input: GridRenderInput, scale = 2) => {
       context.textAlign = "right";
       context.textBaseline = "bottom";
       context.fillText(
-        `${cell.statValue}  ${GRID_STAT_LABEL[input.statKey]}`,
+        `${cell.statValue}  ${(cell.statLabel?.trim() || GRID_STAT_LABEL[input.statKey]).toUpperCase()}`,
         x + w - 12 * s,
         y + h - 10 * s,
       );

@@ -12,9 +12,18 @@ export { GRAPHIC_HEIGHT, GRAPHIC_WIDTH, STORY_DESIGN_HEIGHT };
 
 export const GRID_PAD = 28;
 export const GRID_GAP = 12;
-export const GRID_TITLE_H = 148;
+export const GRID_BRAND_H = 32;
+export const GRID_TITLE_H = 176;
 export const GRID_KICKER_H = 36;
-export const GRID_TITLE_ONLY_H = 118;
+export const GRID_TITLE_ONLY_H = 150;
+export const GRID_TITLE_PLATE_H = 96;
+
+export interface GridHeaderStack {
+  brand: GridRect | null;
+  kicker: GridRect | null;
+  title: GridRect | null;
+  headerH: number;
+}
 
 export interface GridPlacement {
   index: number;
@@ -41,18 +50,35 @@ export const gridBoardHeight = (story: boolean, square: boolean) => {
   return GRAPHIC_HEIGHT;
 };
 
-export const gridHeaderHeight = (draft: Pick<GridDraft, "showTitle" | "showKicker">) => {
-  if (draft.showTitle && draft.showKicker) {
-    return GRID_TITLE_H;
+export const gridHeaderStack = (
+  draft: Pick<GridDraft, "showTitle" | "showKicker" | "showBrand">,
+): GridHeaderStack => {
+  const x = GRID_PAD;
+  const w = GRAPHIC_WIDTH - GRID_PAD * 2;
+  let y = GRID_PAD / 2;
+  const brand =
+    draft.showBrand !== false
+      ? { x, y, w, h: GRID_BRAND_H }
+      : null;
+  if (brand) {
+    y += GRID_BRAND_H + 6;
   }
-  if (draft.showTitle) {
-    return GRID_TITLE_ONLY_H;
+  const kicker = draft.showKicker ? { x, y, w, h: 22 } : null;
+  if (kicker) {
+    y += 28;
   }
-  if (draft.showKicker) {
-    return GRID_PAD + GRID_KICKER_H;
-  }
-  return GRID_PAD;
+  const title = draft.showTitle
+    ? { x, y, w, h: GRID_TITLE_PLATE_H }
+    : null;
+  const headerH = title
+    ? title.y + title.h + 8
+    : Math.max(GRID_PAD, y + 4);
+  return { brand, kicker, title, headerH };
 };
+
+export const gridHeaderHeight = (
+  draft: Pick<GridDraft, "showTitle" | "showKicker" | "showBrand">,
+) => gridHeaderStack(draft).headerH;
 
 export const gridPlacements = (draft: Pick<GridDraft, "cols" | "columnRows">): GridPlacement[] => {
   const cols = Math.max(1, draft.cols);
@@ -104,7 +130,10 @@ const squareGrid = (draft: Pick<GridDraft, "cols" | "columnRows" | "preset">) =>
 };
 
 export const gridInnerRect = (
-  draft: Pick<GridDraft, "showTitle" | "showKicker" | "cols" | "columnRows" | "preset">,
+  draft: Pick<
+    GridDraft,
+    "showTitle" | "showKicker" | "showBrand" | "cols" | "columnRows" | "preset"
+  >,
   story = false,
   square = false,
 ): GridRect => {
@@ -133,7 +162,10 @@ export const gridInnerRect = (
 };
 
 export const gridCellRect = (
-  draft: Pick<GridDraft, "showTitle" | "showKicker" | "cols" | "columnRows" | "preset">,
+  draft: Pick<
+    GridDraft,
+    "showTitle" | "showKicker" | "showBrand" | "cols" | "columnRows" | "preset"
+  >,
   placement: GridPlacement,
   story = false,
   square = false,

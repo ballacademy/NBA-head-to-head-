@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { gridCellRect, gridPlacements, gridTemplate } from "./gridLayout";
+import {
+  gridCellRect,
+  gridHeaderStack,
+  gridPlacements,
+  gridTemplate,
+} from "./gridLayout";
 import {
   applyGridPreset,
   defaultGridDraft,
   emptyGridCell,
   fillGridCellFromPlayer,
   fillGridFromStandouts,
+  GRID_BRAND_DEFAULT,
   gridCellCount,
   normalizeGridDraft,
   presetForShape,
@@ -140,5 +146,40 @@ describe("grid poster layouts", () => {
     ]);
     expect(occupied.cells[0]?.playerId).toBe(first.playerId);
     expect(occupied.cells[1]?.playerId).toBeNull();
+  });
+
+  it("puts the BALLACADEMY wordmark above the title by default", () => {
+    const draft = defaultGridDraft("quad");
+    expect(draft.showBrand).toBe(true);
+    expect(draft.brand).toBe(GRID_BRAND_DEFAULT);
+    const stack = gridHeaderStack(draft);
+    expect(stack.brand).not.toBeNull();
+    expect(stack.title).not.toBeNull();
+    expect(stack.brand!.y).toBeLessThan(stack.title!.y);
+  });
+
+  it("keeps the title plate when the wordmark is turned off", () => {
+    const stack = gridHeaderStack({
+      ...defaultGridDraft("scratch"),
+      showBrand: false,
+    });
+    expect(stack.brand).toBeNull();
+    expect(stack.title).not.toBeNull();
+  });
+
+  it("fills a coach and keeps extra caption lines under the name", () => {
+    const withLine = { ...emptyGridCell(), lines: ["Last night"] };
+    const filled = fillGridCellFromPlayer(withLine, "coach-BOS");
+    expect(filled.playerId).toBe("coach-BOS");
+    expect(filled.photoSrc).toBeTruthy();
+    expect(filled.lines).toEqual(["Last night"]);
+    expect(filled.nameLabel).toBe("");
+  });
+
+  it("restores the wordmark on older drafts that omit brand fields", () => {
+    const draft = normalizeGridDraft({ title: "Four", cells: [] }, "quad");
+    expect(draft.showBrand).toBe(true);
+    expect(draft.brand).toBe(GRID_BRAND_DEFAULT);
+    expect(draft.cells[0]?.lines).toEqual([]);
   });
 });
