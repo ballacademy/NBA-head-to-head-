@@ -685,6 +685,7 @@ describe("composer chrome", () => {
     expect(potdState).not.toContain(".slice(0, limit)");
     expect(potdApp).not.toContain("nightStandoutPickerRows(night.standouts)");
     expect(potdApp).toContain("W/L color");
+    expect(potdApp).toContain('className="sc-field sc-hud-simple-keep"');
     expect(potdApp).toContain('aria-label="Color W/L on the score strip"');
     expect(potdApp).toContain("wlColor={wlColor}");
     expect(potdApp).toContain("showBa, wlColor");

@@ -554,7 +554,7 @@ export function PlayerOfTheDayComposerApp() {
         <ComposerLookToggle look={look} onChange={setLook} />
         <PurpleFlairToggle on={purpleFlair} onChange={setPurpleFlair} />
         <PhotoGradeToggle on={photoGrade} onChange={setPhotoGrade} intensity={gradeIntensity} onIntensityChange={setGradeIntensity} />
-        <label className="sc-field">
+        <label className="sc-field sc-hud-simple-keep">
           <span className="sc-toolbar__eyebrow">W/L color</span>
           <button
             type="button"
