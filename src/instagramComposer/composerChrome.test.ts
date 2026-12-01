@@ -2521,6 +2521,8 @@ describe("composer chrome", () => {
     expect(plbGraphic).toContain("is-unnamed");
     expect(plbCss).toContain(".plb-row.is-unnamed .plb-remove");
     expect(plbCss).not.toContain("translate(100%, -50%)");
+    expect(plbCss).toContain("right: calc(-72 * var(--u))");
+    expect(plbCss).toMatch(/\.plb-list \{[\s\S]*?overflow:\s*visible/);
     expect(plbApp).toContain("exportPotdLeaderboardPack");
     expect(plbGraphic).toContain("packLeaderboardPages");
     expect(plbGraphic).toContain("plb-swipe");
