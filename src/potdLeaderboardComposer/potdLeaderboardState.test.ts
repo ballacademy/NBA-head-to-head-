@@ -24,6 +24,7 @@ import {
 import { applyPlayerPick, createEmptyCards } from "../playerOfTheDayComposer/playerOfTheDayState";
 import { getPlayer } from "../tierListComposer/nbaActivePlayers";
 import {
+  addLeaderboardEntry,
   addNamedLeaderboardEntries,
   clearBlankLeaderboardEntries,
   createLeaderboardEntry,
@@ -261,6 +262,28 @@ describe("POTD leaderboard ranks", () => {
       name: "Jalen Brunson",
     });
     expect(patched[0]!.wins).toBe(1);
+  });
+
+  it("defaults Add player to 1 win and pages unnamed overflow onto page 2", () => {
+    const blank = addLeaderboardEntry([]);
+    expect(blank).toHaveLength(1);
+    expect(blank[0]!.name).toBe("");
+    expect(blank[0]!.wins).toBe(1);
+    expect(formatWinsLabel(blank[0]!.wins)).toBe("(1)");
+
+    const names = Array.from({ length: 15 }, (_, index) => `Player ${index + 1}`);
+    const fullPage = names.map((name, index) => entry(name, names.length - index));
+    expect(leaderboardPageCount(fullPage)).toBe(1);
+    const overflow = addLeaderboardEntry(fullPage);
+    expect(overflow.at(-1)!.wins).toBe(1);
+    const pages = packLeaderboardPages(overflow);
+    expect(pages).toHaveLength(2);
+    expect(pages[0]).toHaveLength(15);
+    expect(pages[1]).toHaveLength(1);
+    expect(pages[1]![0]!.name).toBe("");
+    expect(pages[1]![0]!.wins).toBe(1);
+    expect(pages[1]![0]!.winsLabel).toBe("(1)");
+    expect(leaderboardPageCount(overflow)).toBe(2);
   });
 
   it("packs 4:5 page 1 then continues ranks on page 2 without inventing names", () => {

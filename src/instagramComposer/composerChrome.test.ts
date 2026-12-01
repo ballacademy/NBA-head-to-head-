@@ -2510,6 +2510,10 @@ describe("composer chrome", () => {
     );
     expect(plbState).toContain("packLeaderboardPages");
     expect(plbState).toContain("withLeaderboardPage");
+    expect(plbState).toMatch(/addLeaderboardEntry[\s\S]*wins = 1/);
+    expect(plbState).not.toContain("rankLeaderboard(entries).filter");
+    expect(plbApp).toContain("leaderboardPageCount(next) - 1");
+    expect(plbCanvas).toContain("packLeaderboardPages(input.entries)");
     expect(plbApp).toContain('aria-label="Leaderboard page"');
     expect(plbApp).toContain("sc-hud-simple-keep");
     expect(plbApp).toContain("Clear blanks");

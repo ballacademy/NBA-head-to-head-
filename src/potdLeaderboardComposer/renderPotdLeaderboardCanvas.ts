@@ -56,7 +56,6 @@ import {
   PLB_YELLOW,
   leaderboardBlankCount,
   leaderboardRowH,
-  packLeaderboardRowPages,
   PLB_SWIPE_CHEV,
   PLB_SWIPE_INSET,
   PLB_SWIPE_LABEL,
@@ -68,7 +67,7 @@ import {
   isPotdPairName,
   LEADERBOARD_MEDALS,
   medalForRank,
-  rankLeaderboard,
+  packLeaderboardPages,
   type LeaderboardEntry,
 } from "./potdLeaderboardState";
 
@@ -280,10 +279,7 @@ export const renderPotdLeaderboardCanvas = async (
     paintPurpleInnerHairline(context, listX, listY, listW, listH, s, input.look);
   }
 
-  const ranked = rankLeaderboard(input.entries).filter((row) =>
-    row.name.trim(),
-  );
-  const pages = packLeaderboardRowPages(ranked);
+  const pages = packLeaderboardPages(input.entries);
   const pageCount = Math.max(1, pages.length);
   const pageIndex = Math.min(
     Math.max(0, input.pageIndex ?? 0),

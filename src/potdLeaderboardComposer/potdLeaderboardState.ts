@@ -374,7 +374,7 @@ export const subscribeLeaderboard = (onChange: () => void) => {
 export const addLeaderboardEntry = (
   entries: LeaderboardEntry[],
   name = "",
-  wins = 0,
+  wins = 1,
 ): LeaderboardEntry[] => {
   if (entries.length >= LEADERBOARD_MAX_ROWS) {
     return entries;
@@ -487,9 +487,7 @@ export const exportLeaderboardFilename = (title: string) => {
 };
 
 export const packLeaderboardPages = (entries: LeaderboardEntry[]) =>
-  packLeaderboardRowPages(
-    rankLeaderboard(entries).filter((row) => row.name.trim()),
-  );
+  packLeaderboardRowPages(rankLeaderboard(entries));
 
 export const leaderboardPageCount = (entries: LeaderboardEntry[]) =>
   Math.max(1, packLeaderboardPages(entries).length);

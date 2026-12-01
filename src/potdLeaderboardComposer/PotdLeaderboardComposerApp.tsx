@@ -212,7 +212,9 @@ export function PotdLeaderboardComposerApp() {
                   return;
                 }
                 push(entries);
-                setEntries(addNamedLeaderboardEntries([trimmed]));
+                const next = addNamedLeaderboardEntries([trimmed]);
+                setEntries(next);
+                setPageIndex(leaderboardPageCount(next) - 1);
                 setDraftName("");
               }}
             />
@@ -223,12 +225,14 @@ export function PotdLeaderboardComposerApp() {
             onClick={() => {
               const trimmed = draftName.replace(/\s+/g, " ").trim();
               push(entries);
+              const next = trimmed
+                ? addNamedLeaderboardEntries([trimmed])
+                : addLeaderboardEntry(entries);
+              setEntries(next);
+              setPageIndex(leaderboardPageCount(next) - 1);
               if (trimmed) {
-                setEntries(addNamedLeaderboardEntries([trimmed]));
                 setDraftName("");
-                return;
               }
-              setEntries((current) => addLeaderboardEntry(current));
             }}
             disabled={entries.length >= LEADERBOARD_MAX_ROWS}
           >

@@ -13,21 +13,14 @@ import { getTeam } from "../standingsComposer/teams";
 import { TeamLogo } from "../standingsComposer/TeamLogo";
 import { PlayerHeadshot } from "../tierListComposer/PlayerHeadshot";
 import { GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
-import {
-  leaderboardBlankCount,
-  leaderboardListInnerH,
-  leaderboardRowH,
-  PLB_ROW_H,
-} from "./potdLeaderboardLayout";
+import { leaderboardBlankCount } from "./potdLeaderboardLayout";
 import {
   formatWinsLabel,
   isPotdPairName,
   medalForRank,
   packLeaderboardPages,
   parseWinsInput,
-  rankLeaderboard,
   type LeaderboardEntry,
-  type RankedLeaderboardEntry,
 } from "./potdLeaderboardState";
 
 interface PotdLeaderboardGraphicProps {
@@ -73,29 +66,10 @@ export const PotdLeaderboardGraphic = forwardRef<
   const [unit, setUnit] = useState(0.4);
   const [nameStyle] = useComposerNameStyle();
   const [nameFocus, setNameFocus] = useState<string | null>(null);
-  const ranked = rankLeaderboard(entries);
   const pages = packLeaderboardPages(entries);
   const pageCount = Math.max(1, pages.length);
   const safePage = Math.min(pageIndex, pageCount - 1);
-  const namedOnPage = pages[safePage] ?? [];
-  const unnamed = ranked.filter((row) => !row.name.trim());
-  const isLastPage = safePage === pageCount - 1;
-  const leftoverUnnamed: RankedLeaderboardEntry[] = [];
-  if (isLastPage && unnamed.length) {
-    let used = namedOnPage.reduce(
-      (sum, row) => sum + leaderboardRowH(row.displayLines.length > 1),
-      0,
-    );
-    const inner = leaderboardListInnerH();
-    for (const row of unnamed) {
-      if (used + PLB_ROW_H > inner) {
-        break;
-      }
-      leftoverUnnamed.push(row);
-      used += PLB_ROW_H;
-    }
-  }
-  const pageRows = [...namedOnPage, ...leftoverUnnamed];
+  const pageRows = pages[safePage] ?? [];
   const showSwipe = pageCount > 1 && safePage < pageCount - 1;
 
   const setRefs = (node: HTMLElement | null) => {

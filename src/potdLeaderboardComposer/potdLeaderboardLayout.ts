@@ -72,7 +72,7 @@ export const LEADERBOARD_PAGE_SINGLE_CAPACITY = Math.floor(
   leaderboardListInnerH(GRAPHIC_HEIGHT) / PLB_ROW_H,
 );
 
-/** Pack named rows into 4:5 pages. Story / 1:1 inherit this split. */
+/** Pack ranked rows into 4:5 pages. Story / 1:1 inherit this split. */
 export const packLeaderboardRowPages = <
   T extends { displayLines: string[] },
 >(
