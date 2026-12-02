@@ -39,8 +39,10 @@ jobs:
 
       # Keep production D1 schema in sync (e.g. private_rooms) before shipping
       # Pages functions that depend on new tables. Shell step so auth/permission
-      # errors are not swallowed by wrangler-action.
+      # errors are not swallowed by wrangler-action. Feature-branch previews skip
+      # this so a manual dispatch cannot touch prod D1.
       - name: Apply production D1 migrations
+        if: github.ref == 'refs/heads/main'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -52,10 +54,13 @@ jobs:
             exit 1
           fi
 
+      # --branch keeps a feature dispatch on the existing Pages alias
+      # (cursor-grid-composers-e42e.nba-head-to-head.pages.dev), not a new URL.
+      # On main, github.ref_name is main and this is still production.
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=nba-head-to-head
+          command: pages deploy dist --project-name=nba-head-to-head --branch=${{ github.ref_name }} --commit-dirty=true
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
