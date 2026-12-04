@@ -4,9 +4,12 @@ import { DIVISIONS, getDivisionForTeam } from "../lib/divisions";
 import { NBA_TEAMS, type NbaTeam } from "../standingsComposer/teams";
 import { DEFAULT_BRAND } from "../standingsComposer/rankingState";
 import {
+  EVERY_TEAM_SHOOTING_MINUTES,
   EVERY_TEAM_STAT_METRICS,
   everyTeamLeaderMinGp,
+  everyTeamLeaderMinMinutes,
   everyTeamStatSupportsRate,
+  isEveryTeamShootingMetric,
   getRosterPlayer,
   pickSeasonLeader,
   pickSeasonLeaders,
@@ -717,9 +720,21 @@ export const fillEveryTeamFromRange = (
   }
   const best = new Map<string, { id: string; score: number }>();
   for (const row of rows) {
-    if (
+    const teamG = teamGames.get(row.teamId) ?? row.games ?? 0;
+    if (isEveryTeamShootingMetric(metric)) {
+      const gp = row.games ?? 0;
+      const min = boxNumber(row.game.stats.min);
+      if (
+        gp > 0 &&
+        min > 0 &&
+        gp * min <
+          everyTeamLeaderMinMinutes(EVERY_TEAM_SHOOTING_MINUTES[metric], teamG)
+      ) {
+        continue;
+      }
+    } else if (
       typeof row.games === "number" &&
-      row.games < everyTeamLeaderMinGp(teamGames.get(row.teamId) ?? row.games)
+      row.games < everyTeamLeaderMinGp(teamG)
     ) {
       continue;
     }

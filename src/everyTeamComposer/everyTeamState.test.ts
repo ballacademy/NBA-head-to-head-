@@ -44,7 +44,9 @@ import {
   listRosterPlayers,
   matchingTeamIds,
   EVERY_TEAM_LEADER_GP_FRACTION,
+  EVERY_TEAM_SHOOTING_MINUTES,
   everyTeamLeaderMinGp,
+  everyTeamLeaderMinMinutes,
   everyTeamQualifiesForLeader,
   pickSeasonLeader,
   playerMatchesEveryTeamPosition,
@@ -469,10 +471,10 @@ describe("every-team order and slots", () => {
     expect(ranked.order[0]).toBe("LAC");
   });
 
-  it("uses ESPN’s 70% of team games so McDaniels fills over 4-GP Edwards", () => {
-    expect(EVERY_TEAM_LEADER_GP_FRACTION).toBe(0.7);
-    expect(everyTeamLeaderMinGp(19)).toBe(14);
-    expect(everyTeamLeaderMinGp(82)).toBe(58);
+  it("uses 60% of team games so McDaniels fills over 4-GP Edwards", () => {
+    expect(EVERY_TEAM_LEADER_GP_FRACTION).toBe(0.6);
+    expect(everyTeamLeaderMinGp(19)).toBe(12);
+    expect(everyTeamLeaderMinGp(82)).toBe(50);
     expect(everyTeamQualifiesForLeader({ gp: 4 }, 19)).toBe(false);
     expect(everyTeamQualifiesForLeader({ gp: 19 }, 19)).toBe(true);
     expect(everyTeamQualifiesForLeader({ gp: null })).toBe(true);
@@ -512,6 +514,33 @@ describe("every-team order and slots", () => {
     expect(
       autoFillEveryTeamSlots("2026-27", {}, "points")[slotIndexForTeam("MIN")],
     ).toBe("4431671");
+  });
+
+  it("keeps ESPN shooting minutes prorated by team games", () => {
+    expect(EVERY_TEAM_SHOOTING_MINUTES).toEqual({
+      fgPct: 300,
+      ftPct: 125,
+      fg3Pct: 82,
+    });
+    expect(everyTeamLeaderMinMinutes(300, 82)).toBe(300);
+    expect(everyTeamLeaderMinMinutes(125, 82)).toBe(125);
+    expect(everyTeamLeaderMinMinutes(82, 82)).toBe(82);
+    expect(everyTeamLeaderMinMinutes(300, 41)).toBe(150);
+    expect(everyTeamQualifiesForLeader({ gp: 4, min: 33.8 }, 19, "points")).toBe(
+      false,
+    );
+    expect(everyTeamQualifiesForLeader({ gp: 4, min: 33.8 }, 19, "fgPct")).toBe(
+      true,
+    );
+    expect(everyTeamQualifiesForLeader({ gp: 1, min: 24 }, 19, "fgPct")).toBe(
+      false,
+    );
+    expect(everyTeamQualifiesForLeader({ gp: 4, min: 20 }, 19, "ftPct")).toBe(
+      true,
+    );
+    expect(everyTeamQualifiesForLeader({ gp: 1, min: 10 }, 19, "fg3Pct")).toBe(
+      false,
+    );
   });
 
   it("matches G/F groups and fills the same position on every team", () => {

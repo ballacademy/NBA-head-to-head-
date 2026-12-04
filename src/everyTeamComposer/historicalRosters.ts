@@ -1101,13 +1101,35 @@ export const playerMatchesEveryTeamPosition = (
 };
 
 /**
- * ESPN / NBA counting-stat qualifier: 70% of the team’s games
- * (58 in an 82-game season; 14 with 19 team games so far).
+ * Counting-stat qualifier: 60% of the team’s games
+ * (50 in an 82-game season; 12 with 19 team games so far).
  */
-export const EVERY_TEAM_LEADER_GP_FRACTION = 0.7;
+export const EVERY_TEAM_LEADER_GP_FRACTION = 0.6;
+export const EVERY_TEAM_SEASON_GAMES = 82;
+
+/** ESPN shooting minute floors, prorated by team games / 82. */
+export const EVERY_TEAM_SHOOTING_MINUTES = {
+  fgPct: 300,
+  ftPct: 125,
+  fg3Pct: 82,
+} as const;
+
+export type EveryTeamShootingMetric = keyof typeof EVERY_TEAM_SHOOTING_MINUTES;
+
+export const isEveryTeamShootingMetric = (
+  metric: EveryTeamStatMetric,
+): metric is EveryTeamShootingMetric => metric in EVERY_TEAM_SHOOTING_MINUTES;
 
 export const everyTeamLeaderMinGp = (teamGames: number) =>
   teamGames > 0 ? Math.ceil(EVERY_TEAM_LEADER_GP_FRACTION * teamGames) : 0;
+
+export const everyTeamLeaderMinMinutes = (
+  fullSeasonMinutes: number,
+  teamGames: number,
+) =>
+  teamGames > 0
+    ? fullSeasonMinutes * (teamGames / EVERY_TEAM_SEASON_GAMES)
+    : fullSeasonMinutes;
 
 export const everyTeamScheduleGames = (
   players: Array<Pick<EveryTeamRosterPlayer, "gp">>,
@@ -1118,9 +1140,24 @@ export const everyTeamScheduleGames = (
   }, 0);
 
 export const everyTeamQualifiesForLeader = (
-  player: Pick<EveryTeamRosterPlayer, "gp">,
+  player: Pick<EveryTeamRosterPlayer, "gp" | "min">,
   teamGames?: number | null,
+  metric?: EveryTeamStatMetric,
 ) => {
+  const schedule =
+    teamGames != null && teamGames > 0 ? teamGames : player.gp ?? 0;
+  if (metric && isEveryTeamShootingMetric(metric)) {
+    if (player.gp == null || player.min == null) {
+      return true;
+    }
+    if (player.gp <= 0 || player.min <= 0) {
+      return false;
+    }
+    return (
+      player.gp * player.min >=
+      everyTeamLeaderMinMinutes(EVERY_TEAM_SHOOTING_MINUTES[metric], schedule)
+    );
+  }
   const gp = player.gp;
   if (gp == null) {
     return true;
@@ -1128,9 +1165,7 @@ export const everyTeamQualifiesForLeader = (
   if (gp <= 0) {
     return false;
   }
-  const schedule =
-    teamGames != null && teamGames > 0 ? teamGames : gp;
-  return gp >= everyTeamLeaderMinGp(schedule);
+  return gp >= everyTeamLeaderMinGp(schedule || gp);
 };
 
 export const pickSeasonLeaders = (
@@ -1154,7 +1189,7 @@ export const pickSeasonLeaders = (
     .filter(
       (row): row is { player: EveryTeamRosterPlayer; value: number } =>
         row.value != null &&
-        everyTeamQualifiesForLeader(row.player, teamGames) &&
+        everyTeamQualifiesForLeader(row.player, teamGames, metric) &&
         playerMatchesEveryTeamPosition(row.player.position, position),
     )
     .sort(
