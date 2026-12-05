@@ -63,6 +63,7 @@ import {
   applyPlayerPick,
   cardPlayerName,
   FILLED_POTD_TITLE,
+  withPotdTitleQuestion,
   fillPotdFromStandouts,
   hasCustomPhoto,
   isEmptyPotdTitle,
@@ -106,13 +107,16 @@ const loadDraft = (): PotdDraft => {
   if (isPotdDraft(stored)) {
     return {
       ...stored,
+      title: withPotdTitleQuestion(stored.title),
       cards: landCarriedPotdPlayers(stored.cards, carriedPlayerIds()),
     };
   }
   const empty = defaultPotdDraft();
   return {
     brand: stored?.brand?.trim() ? stored.brand : empty.brand,
-    title: stored?.title?.trim() ? stored.title : empty.title,
+    title: stored?.title?.trim()
+      ? withPotdTitleQuestion(stored.title)
+      : empty.title,
     date: stored?.date?.trim() ? stored.date : empty.date,
     cards: landCarriedPotdPlayers(empty.cards, carriedPlayerIds()),
     showBa: stored?.showBa === true,
@@ -239,7 +243,7 @@ export function PlayerOfTheDayComposerApp() {
     const kept = keepComposerPhotos(blank, { ...blank, brand, title, date, cards });
     push(cards);
     setBrand(kept.brand);
-    setTitle(kept.title);
+    setTitle(withPotdTitleQuestion(kept.title));
     setDate(kept.date);
     setCards(kept.cards);
     setActiveIndex(null);
@@ -587,7 +591,7 @@ export function PlayerOfTheDayComposerApp() {
           board={{ brand, title, date, cards, showBa, wlColor }}
           onLoad={(next) => {
             setBrand(next.brand);
-            setTitle(next.title);
+            setTitle(withPotdTitleQuestion(next.title));
             setDate(next.date);
             setCards(next.cards);
             setShowBa(next.showBa === true);

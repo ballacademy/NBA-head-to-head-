@@ -27,6 +27,7 @@ import {
   applyPlayerPick,
   blankStats,
   isEmptyPotdTitle,
+  withPotdTitleQuestion,
   landCarriedPotdPlayer,
   clampPan,
   clampZoom,
@@ -56,9 +57,15 @@ describe("player of the day state", () => {
     expect(EXPORT_HEIGHT).toBe(3000);
   });
 
-  it("lands a carried player on an empty POTD board and drops the empty-state title", () => {
+  it("lands a carried player on an empty POTD board and keeps the title question mark", () => {
+    expect(DEFAULT_POTD_TITLE).toBe("PLAYER OF THE DAY?");
+    expect(FILLED_POTD_TITLE).toBe(DEFAULT_POTD_TITLE);
     expect(isEmptyPotdTitle(DEFAULT_POTD_TITLE)).toBe(true);
-    expect(isEmptyPotdTitle(FILLED_POTD_TITLE)).toBe(false);
+    expect(isEmptyPotdTitle("PLAYER OF THE DAY")).toBe(true);
+    expect(withPotdTitleQuestion("PLAYER OF THE DAY")).toBe(DEFAULT_POTD_TITLE);
+    expect(withPotdTitleQuestion("STAT LINE OF THE NIGHT")).toBe(
+      "STAT LINE OF THE NIGHT",
+    );
     const landed = landCarriedPotdPlayer(createEmptyCards(2), "3975");
     expect(landed[0]?.playerId).toBe("3975");
     expect(landCarriedPotdPlayer(landed, "1966")[0]?.playerId).toBe("3975");

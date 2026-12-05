@@ -29,9 +29,27 @@ export { POTD_CARD_MAX, parsePotdCardCount };
 export { DEFAULT_BRAND };
 
 export const DEFAULT_POTD_TITLE = "PLAYER OF THE DAY?";
-export const FILLED_POTD_TITLE = "PLAYER OF THE DAY";
-export const isEmptyPotdTitle = (title: string) =>
-  !title.trim() || title.trim() === DEFAULT_POTD_TITLE;
+export const FILLED_POTD_TITLE = DEFAULT_POTD_TITLE;
+const STRIPPED_POTD_TITLE = "PLAYER OF THE DAY";
+
+/** Fill used to drop the audience-question mark; put it back on that default. */
+export const withPotdTitleQuestion = (title: string) => {
+  const trimmed = title.replace(/\s+/g, " ").trim();
+  if (!trimmed || trimmed.toUpperCase() === STRIPPED_POTD_TITLE) {
+    return DEFAULT_POTD_TITLE;
+  }
+  return title;
+};
+
+export const isEmptyPotdTitle = (title: string) => {
+  const trimmed = title.replace(/\s+/g, " ").trim();
+  if (!trimmed) {
+    return true;
+  }
+  const upper = trimmed.toUpperCase();
+  return upper === DEFAULT_POTD_TITLE || upper === STRIPPED_POTD_TITLE;
+};
+
 export const POTD_TITLE_TRACK = 0.02;
 export const POTD_CARD_COUNT = 2;
 export const POTD_SLOT_LABELS_2 = ["Left card", "Right card"] as const;
