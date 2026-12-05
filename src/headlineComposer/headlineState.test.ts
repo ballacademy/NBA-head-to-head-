@@ -28,6 +28,8 @@ import {
 import {
   applyHeadlineNameScope,
   applyHeadlineSubject,
+  applyHeadlineTemplate,
+  HEADLINE_BOARD_TEMPLATES,
   clipHeadlineBody,
   DEFAULT_HEADLINE,
   defaultHeadlineDraft,
@@ -491,6 +493,47 @@ describe("headline composer", () => {
     expect(draft.photoBw).toBe(false);
     expect(draft.panelLeft).toBe(false);
     expect(draft.boardMode).toBe("split");
+    expect(applyHeadlineTemplate(draft, "plate").headline).toBe("TRADE HYPE");
+    expect(applyHeadlineTemplate(draft, "overlay").headline).toBe(
+      "BREAKING NEWS",
+    );
+    expect(applyHeadlineTemplate(draft, "overlay").sourceCredit).toBe(
+      "FROM SHAMS CHARANIA",
+    );
+    expect(HEADLINE_BOARD_TEMPLATES.map((option) => option.label)).toEqual([
+      "Split",
+      "Trade hype",
+      "Breaking",
+      "Two-team",
+      "Team only",
+    ]);
+    const hype = headlineSplitLayout({
+      headline: "TRADE HYPE",
+      body: "ANTHONY DAVIS HAS A 70% CHANCE OF BEING TRADED AGAIN",
+      boardMode: "plate",
+    });
+    expect(hype.boardMode).toBe("plate");
+    expect(hype.photo.w).toBe(GRAPHIC_WIDTH);
+    expect(hype.photo.h).toBeLessThan(GRAPHIC_HEIGHT);
+    expect(hype.panel.y).toBeGreaterThan(0);
+    expect(hype.panel.w).toBe(GRAPHIC_WIDTH);
+    expect(hype.given.h).toBe(0);
+    expect(hype.chevron.rise).toBe(0);
+    expect(hype.body.lines.length).toBeGreaterThan(0);
+    expect(collidingHeadlineBoxes(headlineVisibleTypeBoxes(hype))).toEqual([]);
+    const breaking = headlineSplitLayout({
+      headline: "BREAKING NEWS",
+      sourceCredit: "FROM SHAMS CHARANIA",
+      boardMode: "overlay",
+    });
+    expect(breaking.boardMode).toBe("overlay");
+    expect(breaking.photo.h).toBe(GRAPHIC_HEIGHT);
+    expect(breaking.panel.w).toBe(0);
+    expect(breaking.source.text).toContain("SHAMS");
+    expect(breaking.chevron.y).toBeGreaterThan(GRAPHIC_HEIGHT * 0.6);
+    expect(collidingHeadlineBoxes(headlineVisibleTypeBoxes(breaking))).toEqual(
+      [],
+    );
     expect(draft.nameStack).toBe("hurts");
     expect(draft.showLetterGrade).toBe(false);
   });

@@ -414,9 +414,15 @@ describe("composer chrome", () => {
     expect(headlineCss).toContain(".hl-panel");
     expect(headlineCss).toContain(".hl-chevron");
     expect(headlineCss).toContain(".hl-logo");
+    expect(headlineCss).toContain(".hl-board.is-plate");
+    expect(headlineCss).toContain(".hl-board.is-overlay");
     expect(headlineGraphic).toContain("headlineSplitLayout");
     expect(headlineGraphic).toContain("hl-chevron");
+    expect(headlineGraphic).toContain("is-plate");
     expect(headlineApp).toContain("Kicker");
+    expect(headlineApp).toContain("Headline template");
+    expect(headlineApp).toContain("HEADLINE_BOARD_TEMPLATES");
+    expect(headlineApp).toContain("applyHeadlineTemplate");
     expect(headlineApp).not.toContain("aria-label=\"Headline plate color\"");
     expect(headlineApp).not.toContain("aria-label=\"Team watermark\"");
   });
@@ -1216,6 +1222,8 @@ describe("composer chrome", () => {
     expect(coverApp).toContain("ComposerDateRange");
     expect(statCardApp).toContain("ComposerDateRange");
     expect(rankedApp).toContain("ComposerHudSelect");
+    expect(rankedApp).toContain("Ranked lineup template");
+    expect(rankedApp).toContain("RANKED_LINEUP_TEMPLATES");
     expect(rankedApp).toContain("Lineup size");
     expect(rankedApp).toContain("RANKED_LINEUP_STRIP_MAX");
     expect(plotApp).toContain("togglePlotId");

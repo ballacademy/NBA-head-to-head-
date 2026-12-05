@@ -61,7 +61,45 @@ export const DEFAULT_POSITION_LABELS = [...LINEUP_POSITIONS];
 export const POSITION_LABEL_MAX = 8;
 
 export const DEFAULT_RANKED_LINEUP_TITLE = "RANKED LINEUP";
+export const CLASSIC_RANKED_LINEUP_TITLE = "TOP 10 NBA PLAYERS AT EACH POSITION";
 export const DEFAULT_LINEUP_TITLE = "STARTING LINEUP";
+export type RankedLineupTemplate = "current" | "classic";
+export const RANKED_LINEUP_TEMPLATES: Array<{
+  value: RankedLineupTemplate;
+  label: string;
+}> = [
+  { value: "current", label: "Current" },
+  { value: "classic", label: "Top 10" },
+];
+
+export const parseRankedLineupTemplate = (
+  value: unknown,
+): RankedLineupTemplate => (value === "classic" ? "classic" : "current");
+
+export const applyRankedLineupTemplate = (
+  draft: RankedLineupsDraft,
+  template: RankedLineupTemplate,
+): RankedLineupsDraft => {
+  const title = draft.title.replace(/\s+/g, " ").trim().toUpperCase();
+  const next: RankedLineupsDraft = {
+    ...draft,
+    template,
+    showFade: template !== "classic",
+    rankDisplay: template === "classic" ? "pill" : draft.rankDisplay,
+  };
+  if (template === "classic") {
+    if (
+      !title ||
+      title === DEFAULT_RANKED_LINEUP_TITLE ||
+      title === CLASSIC_RANKED_LINEUP_TITLE
+    ) {
+      next.title = CLASSIC_RANKED_LINEUP_TITLE;
+    }
+  } else if (title === CLASSIC_RANKED_LINEUP_TITLE) {
+    next.title = DEFAULT_RANKED_LINEUP_TITLE;
+  }
+  return next;
+};
 export const RANKED_LINEUP_TITLE_TRACK = 0.02;
 export const DEFAULT_RANK_PILL = "BEST";
 export const RANK_PILL_MAX = 12;
@@ -103,6 +141,7 @@ export interface RankedLineupsDraft {
   stripCount?: number;
   showStripStat?: boolean;
   stripStatMetric?: EveryTeamStatMetric;
+  template?: RankedLineupTemplate;
 }
 
 export const lineupPosition = (index: number): string =>
@@ -324,6 +363,7 @@ export const defaultRankedLineupsDraft = (): RankedLineupsDraft => {
     stripCount: RANKED_LINEUP_STRIP_COUNT,
     showStripStat: false,
     stripStatMetric: "points",
+    template: "current",
   };
 };
 

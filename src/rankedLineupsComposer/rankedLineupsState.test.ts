@@ -32,6 +32,8 @@ import { paintPhotoVignette } from "../instagramComposer/photoVignette";
 import { TOTW_STRIP_GAP } from "../teamOfTheWeekComposer/teamOfTheWeekLayout";
 import {
   applyPlayerPick,
+  applyRankedLineupTemplate,
+  CLASSIC_RANKED_LINEUP_TITLE,
   createEmptyStrips,
   DEFAULT_RANK_DISPLAY,
   DEFAULT_RANK_PILL,
@@ -50,6 +52,7 @@ import {
   pickLineupStatLeaders,
   RANK_PILL_PRESETS,
   RANKED_LINEUP_STRIP_COUNT,
+  RANKED_LINEUP_TEMPLATES,
   extraPositionLabel,
   parseStripCount,
   resizeRankedStrips,
@@ -114,6 +117,16 @@ describe("ranked lineups", () => {
       "C",
     ]);
     expect(parsePositionLabels(undefined)[0]).toBe("PG");
+    expect(draft.template).toBe("current");
+    expect(applyRankedLineupTemplate(draft, "classic").title).toBe(
+      CLASSIC_RANKED_LINEUP_TITLE,
+    );
+    expect(applyRankedLineupTemplate(draft, "classic").showFade).toBe(false);
+    expect(applyRankedLineupTemplate(draft, "classic").template).toBe("classic");
+    expect(RANKED_LINEUP_TEMPLATES.map((option) => option.label)).toEqual([
+      "Current",
+      "Top 10",
+    ]);
     expect(draft.rankDisplay).toBe(DEFAULT_RANK_DISPLAY);
     expect(DEFAULT_RANK_DISPLAY).toBe("pill");
     expect(parseRankDisplay(undefined)).toBe("pill");

@@ -65,6 +65,8 @@ export const PYRAMID_TITLE_PRESETS = [
 
 export const HEADLINE_TITLE_PRESETS = [
   "BREAKING",
+  "BREAKING NEWS",
+  "TRADE HYPE",
   "TRADE RUMOR",
   "TRADE",
   "SIGNING",

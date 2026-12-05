@@ -18,7 +18,12 @@ export type HeadlineLockup = "bottom" | "top";
 export type HeadlineNamePlacement = "off" | "plate" | "under";
 export type HeadlineKickerMode = "off" | "date" | "last-night";
 export type HeadlineSubjectMode = "player" | "team";
-export type HeadlineBoardMode = "split" | "team-only" | "trade";
+export type HeadlineBoardMode =
+  | "split"
+  | "team-only"
+  | "trade"
+  | "plate"
+  | "overlay";
 export type HeadlineNameScope = "auto" | "city" | "nick" | "short" | "player";
 export type HeadlineNameStack = "hurts" | "even";
 
@@ -53,7 +58,12 @@ export const parseHeadlineSubjectMode = (value: unknown): HeadlineSubjectMode =>
   value === "team" ? "team" : "player";
 
 export const parseHeadlineBoardMode = (value: unknown): HeadlineBoardMode =>
-  value === "team-only" || value === "trade" ? value : "split";
+  value === "team-only" ||
+  value === "trade" ||
+  value === "plate" ||
+  value === "overlay"
+    ? value
+    : "split";
 
 export const parseHeadlineNameScope = (value: unknown): HeadlineNameScope =>
   value === "city" ||
@@ -101,6 +111,21 @@ export const HL_PANEL_FALLBACK = "#101820";
 export const HL_CHEVRON_INK = "#111111";
 export const HL_PLATE_INK = "#111111";
 export const HL_PLATE_FILL = "#d8dee4";
+export const HL_PLATE_PHOTO_H = 880;
+export const HL_PLATE_TEAR = 28;
+export const HL_PLATE_KICKER_H = 112;
+export const HL_OVERLAY_KICKER_H = 148;
+export const HL_OVERLAY_KICKER_Y = 1164;
+export const HEADLINE_BOARD_TEMPLATES: Array<{
+  value: HeadlineBoardMode;
+  label: string;
+}> = [
+  { value: "split", label: "Split" },
+  { value: "plate", label: "Trade hype" },
+  { value: "overlay", label: "Breaking" },
+  { value: "trade", label: "Two-team" },
+  { value: "team-only", label: "Team only" },
+];
 
 export interface HeadlineFit {
   lines: string[];
@@ -331,6 +356,200 @@ export interface HeadlineSplitLayout {
 export const headlineBodyBlock = (bodyLines: number) =>
   bodyLines > 0 ? bodyLines * HL_BODY_SIZE * HL_BODY_LINE : 0;
 
+const blankHeadlineLayout = (
+  boardH: number,
+  mode: HeadlineBoardMode,
+): HeadlineSplitLayout => ({
+  boardW: GRAPHIC_WIDTH,
+  boardH,
+  splitX: 0,
+  panelLeft: false,
+  boardMode: mode,
+  photo: { id: "photo", x: 0, y: 0, w: GRAPHIC_WIDTH, h: boardH },
+  panel: { id: "panel", x: 0, y: 0, w: 0, h: 0 },
+  panelB: { id: "panel-b", x: 0, y: 0, w: 0, h: 0 },
+  chevron: {
+    id: "kicker",
+    x: 0,
+    y: 0,
+    w: 0,
+    h: 0,
+    notch: 0,
+    rise: 0,
+    mirror: false,
+  },
+  logo: { x: 0, y: 0, size: 0 },
+  logoB: { x: 0, y: 0, size: 0 },
+  kicker: {
+    id: "kicker-type",
+    x: 0,
+    y: 0,
+    w: 0,
+    h: 0,
+    size: 0,
+    lines: [""],
+  },
+  story: { id: "story", x: 0, y: 0, w: 0, h: 0, size: 0, text: "" },
+  given: {
+    id: "given",
+    x: 0,
+    y: 0,
+    w: 0,
+    h: 0,
+    size: 0,
+    text: "",
+    lines: [""],
+  },
+  family: {
+    id: "family",
+    x: 0,
+    y: 0,
+    w: 0,
+    h: 0,
+    size: 0,
+    text: "",
+    lines: [""],
+  },
+  meta: { id: "meta", x: 0, y: 0, w: 0, h: 0, size: 0, text: "" },
+  body: { id: "body", x: 0, y: 0, w: 0, h: 0, lines: [] },
+  source: { id: "source", x: 0, y: 0, w: 0, h: 0, size: 0, text: "" },
+  grade: { id: "grade", x: 0, y: 0, w: 0, h: 0 },
+  ba: { id: "ba", x: HL_BA_INSET, y: HL_BA_INSET, w: 0, h: 0 },
+});
+
+const headlinePlateLayout = (
+  opts: HeadlineSplitOpts,
+): HeadlineSplitLayout => {
+  const boardH = opts.boardH ?? GRAPHIC_HEIGHT;
+  const photoH = Math.round(boardH * (HL_PLATE_PHOTO_H / GRAPHIC_HEIGHT));
+  const panelY = photoH - HL_PLATE_TEAR;
+  const panelH = boardH - panelY;
+  const typeW = GRAPHIC_WIDTH - 120;
+  const typeX = 60;
+  const kickerW = 820;
+  const kickerX = (GRAPHIC_WIDTH - kickerW) / 2;
+  const kickerY = photoH - HL_PLATE_KICKER_H / 2 - 8;
+  const kickerFit = fitHeadlineType(opts.headline ?? "", kickerW - 48);
+  const kickerSize = Math.min(78, Math.max(kickerFit.size, 52));
+  const storyText = (opts.storyLine ?? "").replace(/\s+/g, " ").trim().toUpperCase();
+  const bodyLines = wrapHeadlineBody(opts.body ?? "", 32, 5, typeW);
+  const storySize = storyText
+    ? fitStackedName(storyText, 28, HL_BODY_TRACK, typeW, 16)
+    : 0;
+  const storyH = storySize ? storySize * 1.12 : 0;
+  const storyY = kickerY + HL_PLATE_KICKER_H + 28;
+  const bodyY = storyH ? storyY + storyH + 16 : storyY;
+  const logoSize = Math.round(Math.min(panelH * 1.35, GRAPHIC_WIDTH * 0.78));
+  const layout = blankHeadlineLayout(boardH, "plate");
+  return {
+    ...layout,
+    photo: { id: "photo", x: 0, y: 0, w: GRAPHIC_WIDTH, h: photoH },
+    panel: { id: "panel", x: 0, y: panelY, w: GRAPHIC_WIDTH, h: panelH },
+    chevron: {
+      id: "kicker",
+      x: kickerX,
+      y: kickerY,
+      w: kickerW,
+      h: HL_PLATE_KICKER_H,
+      notch: 0,
+      rise: 0,
+      mirror: false,
+    },
+    logo: {
+      x: (GRAPHIC_WIDTH - logoSize) / 2,
+      y: panelY + (panelH - logoSize) / 2,
+      size: logoSize,
+    },
+    kicker: {
+      id: "kicker-type",
+      x: kickerX,
+      y: kickerY,
+      w: kickerW,
+      h: HL_PLATE_KICKER_H,
+      size: kickerSize,
+      lines: kickerFit.lines,
+    },
+    story: {
+      id: "story",
+      x: typeX,
+      y: storyY,
+      w: typeW,
+      h: storyH,
+      size: storySize,
+      text: storyText,
+    },
+    body: {
+      id: "body",
+      x: typeX,
+      y: bodyY,
+      w: typeW,
+      h: Math.max(headlineBodyBlock(Math.max(bodyLines.length, 3)), 120),
+      lines: bodyLines,
+    },
+    ba: {
+      id: "ba",
+      x: HL_BA_INSET,
+      y: HL_BA_INSET,
+      w: opts.showBa === false ? 0 : HL_BA_SIZE,
+      h: opts.showBa === false ? 0 : HL_BA_SIZE,
+    },
+  };
+};
+
+const headlineOverlayLayout = (
+  opts: HeadlineSplitOpts,
+): HeadlineSplitLayout => {
+  const boardH = opts.boardH ?? GRAPHIC_HEIGHT;
+  const kickerW = GRAPHIC_WIDTH - 96;
+  const kickerX = 48;
+  const kickerY = Math.round(boardH * (HL_OVERLAY_KICKER_Y / GRAPHIC_HEIGHT));
+  const kickerH = HL_OVERLAY_KICKER_H;
+  const kickerFit = fitHeadlineType(opts.headline ?? "", kickerW - 40);
+  const kickerSize = Math.min(92, Math.max(kickerFit.size, 56));
+  const sourceText = (opts.sourceCredit ?? "").replace(/\s+/g, " ").trim().toUpperCase();
+  const sourceY = kickerY + kickerH + 18;
+  const layout = blankHeadlineLayout(boardH, "overlay");
+  return {
+    ...layout,
+    photo: { id: "photo", x: 0, y: 0, w: GRAPHIC_WIDTH, h: boardH },
+    chevron: {
+      id: "kicker",
+      x: kickerX,
+      y: kickerY,
+      w: kickerW,
+      h: kickerH,
+      notch: 0,
+      rise: 0,
+      mirror: false,
+    },
+    kicker: {
+      id: "kicker-type",
+      x: kickerX,
+      y: kickerY,
+      w: kickerW,
+      h: kickerH,
+      size: kickerSize,
+      lines: kickerFit.lines,
+    },
+    source: {
+      id: "source",
+      x: kickerX,
+      y: sourceY,
+      w: kickerW,
+      h: sourceText ? 28 : 0,
+      size: 22,
+      text: sourceText,
+    },
+    ba: {
+      id: "ba",
+      x: HL_BA_INSET,
+      y: HL_BA_INSET,
+      w: opts.showBa === false ? 0 : HL_BA_SIZE,
+      h: opts.showBa === false ? 0 : HL_BA_SIZE,
+    },
+  };
+};
+
 export const headlineSplitLayout = ({
   headline = "",
   body = "",
@@ -351,6 +570,23 @@ export const headlineSplitLayout = ({
   letterGradeReason = "",
 }: HeadlineSplitOpts = {}): HeadlineSplitLayout => {
   const mode = parseHeadlineBoardMode(boardMode);
+  if (mode === "plate") {
+    return headlinePlateLayout({
+      headline,
+      body,
+      boardH,
+      showBa,
+      storyLine,
+    });
+  }
+  if (mode === "overlay") {
+    return headlineOverlayLayout({
+      headline,
+      boardH,
+      showBa,
+      sourceCredit,
+    });
+  }
   const teamOnly = mode === "team-only";
   const trade = mode === "trade";
   const photoW = teamOnly ? 0 : HL_SPLIT_X;
@@ -624,7 +860,7 @@ export const headlineVisibleTypeBoxes = (
   if (layout.meta.h > 0) {
     boxes.push(layout.meta);
   }
-  if (layout.body.lines.length > 0) {
+  if (layout.body.lines.length > 0 && layout.body.h > 0) {
     boxes.push({
       id: "body",
       x: layout.body.x,
@@ -632,6 +868,9 @@ export const headlineVisibleTypeBoxes = (
       w: layout.body.w,
       h: headlineBodyBlock(layout.body.lines.length),
     });
+  }
+  if (layout.source.h > 0) {
+    boxes.push(layout.source);
   }
   return boxes.filter((box) => box.h > 0 && box.w > 0);
 };

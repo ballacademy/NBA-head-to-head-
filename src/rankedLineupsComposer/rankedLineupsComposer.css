@@ -412,6 +412,55 @@
   outline-offset: 3px;
 }
 
+.rl-board.is-classic .rl-title-line {
+  font-style: italic;
+  font-size: calc(36 * var(--u));
+  letter-spacing: 0.01em;
+  line-height: 1.02;
+  background-image: linear-gradient(90deg, #4de8ff 0%, #ff3df2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 calc(1.2 * var(--u)) 0 #050505);
+}
+
+.rl-board.is-classic .rl-title-input {
+  font-style: italic;
+  font-size: calc(36 * var(--u));
+  line-height: 1.02;
+}
+
+.rl-board.is-classic .rl-pill {
+  background: #7b2cbf;
+  color: #fff;
+  letter-spacing: 0.08em;
+}
+
+.rl-board.is-classic .rl-strips {
+  padding: 0 calc(8 * var(--u));
+  gap: calc(3 * var(--u));
+}
+
+.rl-board.is-classic .rl-pos {
+  width: auto;
+  min-width: calc(48 * var(--u));
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(90deg, #4de8ff 0%, #ff3df2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  font-style: italic;
+  font-size: calc(22 * var(--u));
+  letter-spacing: 0.04em;
+  filter: drop-shadow(0 calc(1 * var(--u)) 0 #050505);
+}
+
+.rl-board.is-classic .rl-family {
+  font-size: calc(16 * var(--u));
+}
+
 .rl-pos__hide {
   position: absolute;
   left: 100%;

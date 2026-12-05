@@ -61,6 +61,7 @@ import {
 } from "../everyTeamComposer/historicalRosters";
 import {
   applyPlayerPick,
+  applyRankedLineupTemplate,
   clampActiveSlide,
   clearStrip,
   defaultRankedLineupsDraft,
@@ -75,7 +76,9 @@ import {
   DEFAULT_RANK_DISPLAY,
   parsePositionLabels,
   parseRankDisplay,
+  parseRankedLineupTemplate,
   parseStripCount,
+  RANKED_LINEUP_TEMPLATES,
   POSITION_LABEL_MAX,
   RANK_PILL_MAX,
   RANK_PILL_PRESETS,
@@ -123,7 +126,11 @@ const loadDraft = (unranked: boolean): RankedLineupsDraft => {
         ...empty,
         ...stored,
         showBa: stored.showBa === true,
-        showFade: stored.showFade !== false,
+        showFade:
+          parseRankedLineupTemplate(stored.template) === "classic"
+            ? stored.showFade === true
+            : stored.showFade !== false,
+        template: parseRankedLineupTemplate(stored.template),
         showTeamHairline: parseShowTeamHairline(stored.showTeamHairline),
         rankDisplay: parseRankDisplay(
           stored.rankDisplay,
@@ -151,7 +158,11 @@ const loadDraft = (unranked: boolean): RankedLineupsDraft => {
         ? DEFAULT_LINEUP_TITLE
         : empty.title,
     showBa: stored?.showBa === true,
-    showFade: stored?.showFade !== false,
+    showFade:
+      parseRankedLineupTemplate(stored?.template) === "classic"
+        ? stored?.showFade === true
+        : stored?.showFade !== false,
+    template: parseRankedLineupTemplate(stored?.template),
     showTeamHairline: parseShowTeamHairline(stored?.showTeamHairline),
     rankDisplay: parseRankDisplay(
       stored?.rankDisplay,
@@ -200,6 +211,7 @@ export function RankedLineupsComposerApp({
   const [photoGrade, setPhotoGrade, gradeIntensity, setGradeIntensity] = usePhotoGrade();
   const [showBa, setShowBa] = useState(false);
   const [showFade, setShowFade] = useState(true);
+  const [template, setTemplate] = useState(empty.template ?? "current");
   const [showTeamHairline, setShowTeamHairline] = useState(true);
   const [storyCrop, setStoryCrop] = useState(false);
   const [rankDisplay, setRankDisplay] = useState(
@@ -254,6 +266,7 @@ export function RankedLineupsComposerApp({
     setActiveSlide(draft.activeSlide ?? 0);
     setShowBa(draft.showBa === true);
     setShowFade(draft.showFade !== false);
+    setTemplate(parseRankedLineupTemplate(draft.template));
     setShowTeamHairline(parseShowTeamHairline(draft.showTeamHairline));
     setRankDisplay(
       parseRankDisplay(draft.rankDisplay, unranked ? "none" : "pill"),
@@ -290,6 +303,7 @@ export function RankedLineupsComposerApp({
       activeSlide,
       showBa,
       showFade,
+      template,
       showTeamHairline,
       rankDisplay,
       positionLabels,
@@ -297,7 +311,7 @@ export function RankedLineupsComposerApp({
       showStripStat,
       stripStatMetric: fillMetric,
     });
-  }, [brand, title, rank, strips, slides, activeSlide, showBa, showFade, showTeamHairline, rankDisplay, positionLabels, season, showStripStat, fillMetric, hydrated, storageKey]);
+  }, [brand, title, rank, strips, slides, activeSlide, showBa, showFade, template, showTeamHairline, rankDisplay, positionLabels, season, showStripStat, fillMetric, hydrated, storageKey]);
 
   const closePicker = useCallback(() => setActiveIndex(null), []);
 
@@ -315,6 +329,7 @@ export function RankedLineupsComposerApp({
     setActiveSlide(next.activeSlide ?? 0);
     setShowBa(next.showBa === true);
     setShowFade(next.showFade !== false);
+    setTemplate(parseRankedLineupTemplate(next.template));
     setShowStripStat(next.showStripStat === true);
     if (next.stripStatMetric) {
       setFillMetric(next.stripStatMetric);
@@ -377,6 +392,7 @@ export function RankedLineupsComposerApp({
           photoGrade,
           showBa,
           showFade,
+          template: unranked ? "current" : template,
           showTeamHairline,
           rankDisplay: unranked ? "none" : rankDisplay,
           positionLabels,
@@ -428,6 +444,7 @@ export function RankedLineupsComposerApp({
             photoGrade,
             showBa,
             showFade,
+            template,
             showTeamHairline,
             rankDisplay,
             positionLabels,
@@ -461,6 +478,7 @@ export function RankedLineupsComposerApp({
         strips,
         showBa,
         showFade,
+        template,
         showTeamHairline,
         rankDisplay,
         positionLabels,
@@ -610,6 +628,7 @@ export function RankedLineupsComposerApp({
     activeSlide,
     showBa,
     showFade,
+    template,
     showTeamHairline,
     rankDisplay,
     positionLabels,
@@ -624,6 +643,21 @@ export function RankedLineupsComposerApp({
         title={unranked ? "Lineup" : "Ranked lineups"}
         identity={
           <>
+        {unranked ? null : (
+        <ComposerHudSelect
+          label="Template"
+          ariaLabel="Ranked lineup template"
+          value={template}
+          options={RANKED_LINEUP_TEMPLATES}
+          onChange={(next) => {
+            const applied = applyRankedLineupTemplate(board, next);
+            setTemplate(parseRankedLineupTemplate(applied.template));
+            setTitle(applied.title);
+            setShowFade(applied.showFade !== false);
+            setRankDisplay(parseRankDisplay(applied.rankDisplay, "pill"));
+          }}
+        />
+        )}
         <label className="sc-field sc-field--wide">
           Title
           <input
@@ -996,6 +1030,7 @@ export function RankedLineupsComposerApp({
                                   photoGrade,
                                   showBa,
                                   showFade,
+                                  template: unranked ? "current" : template,
                                   showTeamHairline,
                                   rankDisplay,
                                   positionLabels,
@@ -1029,6 +1064,7 @@ export function RankedLineupsComposerApp({
                     photoGrade,
                     showBa,
                     showFade,
+                    template: unranked ? "current" : template,
                     showTeamHairline,
                     rankDisplay: unranked ? "none" as const : rankDisplay,
                     positionLabels,
@@ -1089,6 +1125,7 @@ export function RankedLineupsComposerApp({
             photoGrade={photoGrade}
             showBa={showBa}
             showFade={showFade}
+            template={unranked ? "current" : template}
             showTeamHairline={showTeamHairline}
             rankDisplay={unranked ? "none" : rankDisplay}
             positionLabels={positionLabels}

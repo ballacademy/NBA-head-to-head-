@@ -56,6 +56,7 @@ interface RankedLineupsGraphicProps {
   showFade?: boolean;
   showTeamHairline?: boolean;
   rankDisplay?: RankDisplay;
+  template?: "current" | "classic";
   positionLabels?: string[];
   exporting?: boolean;
   story?: boolean;
@@ -161,6 +162,7 @@ export const RankedLineupsGraphic = forwardRef<
     showFade = true,
     showTeamHairline = true,
     rankDisplay = "pill",
+    template = "current",
     positionLabels,
     exporting = false,
     story = false,
@@ -230,6 +232,7 @@ export const RankedLineupsGraphic = forwardRef<
           : rankDisplay === "pill"
             ? "is-pill"
             : "is-headline",
+        template === "classic" ? "is-classic" : "",
         composerLookClass(look),
         composerFlairClass(purpleFlair),
         composerGradeClass(photoGrade),

@@ -309,31 +309,60 @@ export const renderHeadlineCanvas = async (
   }
 
   const panelFill = headlinePanelHex(input.teamId);
-  paintPanelTexture(
-    context,
-    layout.panel.x * s,
-    0,
-    (layout.boardMode === "team-only" ? layout.boardW : layout.panel.w) * s,
-    height,
-    panelFill,
-  );
+  const plate = layout.boardMode === "plate";
+  const overlay = layout.boardMode === "overlay";
+  if (layout.panel.w > 0) {
+    paintPanelTexture(
+      context,
+      layout.panel.x * s,
+      layout.panel.y * s,
+      (layout.boardMode === "team-only" ? layout.boardW : layout.panel.w) * s,
+      layout.panel.h * s,
+      panelFill,
+    );
+  }
   if (layout.panelB.w > 0) {
     paintPanelTexture(
       context,
       layout.panelB.x * s,
-      0,
+      layout.panelB.y * s,
       layout.panelB.w * s,
-      height,
+      layout.panelB.h * s,
       headlinePanelHex(input.secondTeamId ?? null),
     );
   }
-  if (layout.boardMode !== "team-only") {
+  if (layout.boardMode !== "team-only" && !plate && !overlay && layout.panel.w > 0) {
     context.save();
     context.shadowColor = "rgba(0, 0, 0, 0.42)";
     context.shadowBlur = 28 * s;
     context.shadowOffsetX = layout.panelLeft ? 14 * s : -14 * s;
     context.fillStyle = panelFill;
     context.fillRect(layout.panel.x * s, 0, 2 * s, height);
+    context.restore();
+  }
+  if (plate) {
+    const tearY = layout.panel.y * s;
+    context.save();
+    context.beginPath();
+    context.moveTo(0, tearY + 22 * s);
+    const teeth = [
+      48, 96, 144, 192, 240, 288, 336, 384, 432, 480, 528, 576, 624, 672, 720,
+      768, 816, 864, 912, 960, 1008, 1056, 1104, 1152, 1200,
+    ];
+    const ys = [
+      8, 30, 10, 28, 6, 26, 9, 31, 7, 27, 11, 29, 8, 25, 10, 30, 6, 27, 12, 29,
+      8, 26, 11, 28, 14,
+    ];
+    teeth.forEach((x, index) => {
+      context.lineTo(x * s, tearY + (ys[index] ?? 20) * s);
+    });
+    context.strokeStyle = "#fff";
+    context.lineWidth = 7 * s;
+    context.lineJoin = "round";
+    context.stroke();
+    context.strokeStyle = "#111";
+    context.lineWidth = 2.4 * s;
+    context.stroke();
     context.restore();
   }
 
@@ -353,8 +382,11 @@ export const renderHeadlineCanvas = async (
     }
     context.save();
     context.beginPath();
-    context.rect(clipX * s, 0, clipW * s, height);
+    context.rect(clipX * s, layout.panel.y * s, clipW * s, (layout.panel.h || boardH) * s);
     context.clip();
+    if (plate) {
+      context.globalAlpha = 0.22;
+    }
     drawCenteredLogo(
       context,
       logo,
@@ -375,8 +407,8 @@ export const renderHeadlineCanvas = async (
     await paintLogo(
       team.logoSrc,
       layout.logo,
-      layout.boardMode === "team-only" ? 0 : layout.panel.x,
-      layout.boardMode === "team-only" ? layout.boardW : layout.panel.w,
+      layout.boardMode === "team-only" || plate ? 0 : layout.panel.x,
+      layout.boardMode === "team-only" || plate ? layout.boardW : layout.panel.w,
       "headline-hero",
     );
   }
@@ -399,23 +431,33 @@ export const renderHeadlineCanvas = async (
   context.shadowColor = "rgba(0, 0, 0, 0.45)";
   context.shadowBlur = 10 * s;
   context.shadowOffsetY = 5 * s;
-  chevronPath(context, chevX, chevY, chevW, chevH, rise, layout.chevron.mirror);
-  const silver = context.createLinearGradient(0, chevY, 0, chevY + chevH);
-  silver.addColorStop(0, "#6d757c");
-  silver.addColorStop(0.16, "#c2c9d0");
-  silver.addColorStop(0.4, "#eef2f5");
-  silver.addColorStop(0.52, "#f8fafc");
-  silver.addColorStop(0.8, "#c5ccd3");
-  silver.addColorStop(1, "#7a828a");
-  context.fillStyle = silver;
-  context.fill();
+  if (plate || overlay) {
+    context.beginPath();
+    context.rect(chevX, chevY, chevW, chevH);
+    context.fillStyle = "#111";
+    context.fill();
+    context.lineWidth = 7 * s;
+    context.strokeStyle = "#fff";
+    context.stroke();
+  } else {
+    chevronPath(context, chevX, chevY, chevW, chevH, rise, layout.chevron.mirror);
+    const silver = context.createLinearGradient(0, chevY, 0, chevY + chevH);
+    silver.addColorStop(0, "#6d757c");
+    silver.addColorStop(0.16, "#c2c9d0");
+    silver.addColorStop(0.4, "#eef2f5");
+    silver.addColorStop(0.52, "#f8fafc");
+    silver.addColorStop(0.8, "#c5ccd3");
+    silver.addColorStop(1, "#7a828a");
+    context.fillStyle = silver;
+    context.fill();
+  }
   context.restore();
 
   context.font = `italic 900 ${layout.kicker.size * s}px ${POSTER_FONT}`;
   context.textAlign = "center";
   context.textBaseline = "middle";
   setLetterSpacing(context, HL_HEADLINE_TRACK * layout.kicker.size * s);
-  context.fillStyle = "#111111";
+  context.fillStyle = plate || overlay ? "#ffffff" : "#111111";
   const kickerCx = (layout.kicker.x + layout.kicker.w / 2) * s;
   const kickerLine = layout.kicker.size * s;
   const kickerBlock = layout.kicker.lines.length * kickerLine;
@@ -439,19 +481,20 @@ export const renderHeadlineCanvas = async (
     if (!lines.length || size <= 0) {
       return;
     }
-    context.font = `900 ${size * s}px ${POSTER_FONT}`;
-    context.textAlign = "left";
+    context.font = `${plate ? "italic " : ""}900 ${size * s}px ${POSTER_FONT}`;
+    context.textAlign = plate ? "center" : "left";
     context.textBaseline = "top";
     setLetterSpacing(context, tracking * size * s);
-    context.shadowColor = "rgba(0, 0, 0, 0.4)";
-    context.shadowBlur = 8 * s;
-    context.shadowOffsetY = 2 * s;
-    context.fillStyle = "#ffffff";
+    context.shadowColor = plate ? "transparent" : "rgba(0, 0, 0, 0.4)";
+    context.shadowBlur = plate ? 0 : 8 * s;
+    context.shadowOffsetY = plate ? 0 : 2 * s;
+    context.fillStyle = plate ? "#111111" : "#ffffff";
+    const textX = plate ? (x + layout.given.w / 2) * s : x * s;
     lines.forEach((line, index) => {
       if (line) {
         context.fillText(
           line,
-          x * s,
+          textX,
           (y + index * size * lineHeight) * s,
           layout.given.w * s,
         );
@@ -510,32 +553,39 @@ export const renderHeadlineCanvas = async (
     );
   }
 
-  context.font = `900 ${HL_BODY_SIZE * s}px ${POSTER_FONT}`;
-  context.textAlign = "left";
+  if (layout.body.lines.length && layout.body.h > 0) {
+  context.font = `${plate ? "italic " : ""}900 ${HL_BODY_SIZE * s}px ${POSTER_FONT}`;
+  context.textAlign = plate ? "center" : "left";
   context.textBaseline = "top";
   setLetterSpacing(context, HL_BODY_TRACK * HL_BODY_SIZE * s);
-  context.fillStyle = "#ffffff";
-  context.shadowColor = "rgba(0, 0, 0, 0.4)";
-  context.shadowBlur = 8 * s;
-  context.shadowOffsetY = 2 * s;
+  context.fillStyle = plate ? "#111111" : "#ffffff";
+  context.shadowColor = plate ? "transparent" : "rgba(0, 0, 0, 0.4)";
+  context.shadowBlur = plate ? 0 : 8 * s;
+  context.shadowOffsetY = plate ? 0 : 2 * s;
+  const bodyX = plate
+    ? (layout.body.x + layout.body.w / 2) * s
+    : layout.body.x * s;
   layout.body.lines.forEach((line, index) => {
     const y = layout.body.y * s + index * HL_BODY_SIZE * HL_BODY_LINE * s;
-    context.fillText(line, layout.body.x * s, y, layout.body.w * s);
+    context.fillText(line, bodyX, y, layout.body.w * s);
   });
+  }
   context.shadowBlur = 0;
   context.shadowOffsetY = 0;
   setLetterSpacing(context, 0);
 
   if (layout.source.text) {
-    context.font = `900 ${HL_SOURCE_SIZE * s}px ${POSTER_FONT}`;
-    context.textAlign = "left";
+    context.font = `900 ${layout.source.size * s}px ${POSTER_FONT}`;
+    context.textAlign = overlay ? "center" : "left";
     context.textBaseline = "top";
-    setLetterSpacing(context, 0.14 * HL_SOURCE_SIZE * s);
-    context.globalAlpha = 0.55;
+    setLetterSpacing(context, 0.14 * layout.source.size * s);
+    context.globalAlpha = overlay ? 1 : 0.55;
     context.fillStyle = "#ffffff";
     context.fillText(
       layout.source.text,
-      layout.source.x * s,
+      overlay
+        ? (layout.source.x + layout.source.w / 2) * s
+        : layout.source.x * s,
       layout.source.y * s,
       layout.source.w * s,
     );

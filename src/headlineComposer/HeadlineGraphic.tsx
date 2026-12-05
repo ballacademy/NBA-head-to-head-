@@ -219,6 +219,8 @@ export const HeadlineGraphic = forwardRef<HTMLElement, HeadlineGraphicProps>(
           layout.panelLeft ? "is-mirror" : "",
           teamOnly ? "is-team-only" : "",
           mode === "trade" ? "is-trade" : "",
+          mode === "plate" ? "is-plate" : "",
+          mode === "overlay" ? "is-overlay" : "",
           story ? "is-story" : "",
         ]
           .filter(Boolean)
@@ -229,9 +231,13 @@ export const HeadlineGraphic = forwardRef<HTMLElement, HeadlineGraphicProps>(
             ["--panel-fill" as string]: panelFill,
             ["--panel-fill-b" as string]: panelFillB,
             ["--photo-x" as string]: String(layout.photo.x),
+            ["--photo-y" as string]: String(layout.photo.y),
             ["--photo-w" as string]: String(layout.photo.w),
+            ["--photo-h" as string]: String(layout.photo.h),
             ["--panel-x" as string]: String(layout.panel.x),
+            ["--panel-y" as string]: String(layout.panel.y),
             ["--panel-w" as string]: String(layout.panel.w),
+            ["--panel-h" as string]: String(layout.panel.h),
             ["--panel-b-x" as string]: String(layout.panelB.x),
             ["--panel-b-w" as string]: String(layout.panelB.w),
             ["--split-x" as string]: String(layout.splitX),
@@ -298,6 +304,35 @@ export const HeadlineGraphic = forwardRef<HTMLElement, HeadlineGraphicProps>(
               onPick={onPick}
             />
           </div>
+        ) : null}
+        {mode === "plate" ? (
+          <svg
+            className="hl-tear"
+            viewBox="0 0 1200 40"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M0 22 L48 8 L96 30 L144 10 L192 28 L240 6 L288 26 L336 9 L384 31 L432 7 L480 27 L528 11 L576 29 L624 8 L672 25 L720 10 L768 30 L816 6 L864 27 L912 12 L960 29 L1008 8 L1056 26 L1104 11 L1152 28 L1200 14 L1200 40 L0 40 Z"
+              fill="var(--panel-fill)"
+            />
+            <path
+              d="M0 22 L48 8 L96 30 L144 10 L192 28 L240 6 L288 26 L336 9 L384 31 L432 7 L480 27 L528 11 L576 29 L624 8 L672 25 L720 10 L768 30 L816 6 L864 27 L912 12 L960 29 L1008 8 L1056 26 L1104 11 L1152 28 L1200 14"
+              fill="none"
+              stroke="#fff"
+              strokeWidth="7"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+            <path
+              d="M0 22 L48 8 L96 30 L144 10 L192 28 L240 6 L288 26 L336 9 L384 31 L432 7 L480 27 L528 11 L576 29 L624 8 L672 25 L720 10 L768 30 L816 6 L864 27 L912 12 L960 29 L1008 8 L1056 26 L1104 11 L1152 28 L1200 14"
+              fill="none"
+              stroke="#111"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          </svg>
         ) : null}
         <div className="hl-panel" data-hl-box="panel">
           {team ? (
@@ -366,7 +401,7 @@ export const HeadlineGraphic = forwardRef<HTMLElement, HeadlineGraphicProps>(
             }
           />
         ) : null}
-        {givenShown || givenFocus ? (
+        {layout.given.h > 0 && (givenShown || givenFocus) ? (
         <textarea
           className="hl-given"
           value={givenShown}
@@ -383,6 +418,7 @@ export const HeadlineGraphic = forwardRef<HTMLElement, HeadlineGraphicProps>(
           }
         />
         ) : null}
+        {layout.family.h > 0 ? (
         <textarea
           className="hl-family"
           value={familyShown}
@@ -398,6 +434,7 @@ export const HeadlineGraphic = forwardRef<HTMLElement, HeadlineGraphicProps>(
             onComposerTextChange(event, onLastNameChange, HEADLINE_NAME_MAX)
           }
         />
+        ) : null}
         {showMeta || metaLine ? (
           <textarea
             className="hl-meta"
@@ -413,6 +450,7 @@ export const HeadlineGraphic = forwardRef<HTMLElement, HeadlineGraphicProps>(
             }
           />
         ) : null}
+        {layout.body.h > 0 ? (
         <textarea
           className="hl-body"
           value={body}
@@ -426,7 +464,8 @@ export const HeadlineGraphic = forwardRef<HTMLElement, HeadlineGraphicProps>(
             onBodyChange(event.target.value.slice(0, HEADLINE_BODY_MAX))
           }
         />
-        {sourceCredit ? (
+        ) : null}
+        {sourceCredit || mode === "overlay" ? (
           <textarea
             className="hl-source"
             value={sourceCredit}

@@ -257,6 +257,7 @@ export interface RankedLineupsRenderInput {
   showFade?: boolean;
   showTeamHairline?: boolean;
   rankDisplay?: RankDisplay;
+  template?: "current" | "classic";
   positionLabels?: string[];
   story?: boolean;
   stripStats?: string[];
@@ -315,6 +316,7 @@ export const renderRankedLineupsCanvas = async (
     paintPurplePlateEdge(context, plate.x, plate.y, plate.w, plate.h, s);
   }
 
+  const classic = input.template === "classic";
   const titleLines = splitRankedLineupTitle(input.title);
   const lineH = RL_TITLE_SIZE * RL_TITLE_LINE * s;
   const titleInner = innerFrameRect(plate.x, plate.y, plate.w, plate.h, s, input.look);
@@ -331,10 +333,23 @@ export const renderRankedLineupsCanvas = async (
   context.clip();
   const titleBlock = lineH * titleLines.length;
   let titleY = plate.y + (plate.h - titleBlock) / 2 + lineH / 2;
-  context.font = `900 ${RL_TITLE_SIZE * s}px ${POSTER_FONT}`;
+  context.font = `${classic ? "italic " : ""}900 ${RL_TITLE_SIZE * s}px ${POSTER_FONT}`;
   context.textAlign = "center";
   context.textBaseline = "middle";
   setLetterSpacing(context, RANKED_LINEUP_TITLE_TRACK * RL_TITLE_SIZE * s);
+  const titleFill = classic
+    ? (() => {
+        const gradient = context.createLinearGradient(
+          plate.x,
+          0,
+          plate.x + plate.w,
+          0,
+        );
+        gradient.addColorStop(0, "#4de8ff");
+        gradient.addColorStop(1, "#ff3df2");
+        return gradient;
+      })()
+    : "#fff";
   titleLines.forEach((line) => {
     withShadow(context, s, () => {
       strokeFillText(
@@ -342,7 +357,7 @@ export const renderRankedLineupsCanvas = async (
         line,
         width / 2,
         titleY,
-        "#fff",
+        titleFill,
         "#050505",
         1.2 * s,
       );
@@ -377,9 +392,9 @@ export const renderRankedLineupsCanvas = async (
     context.lineTo(pillX + pillW, pillY + pillH);
     context.lineTo(pillX, pillY + pillH);
     context.closePath();
-    context.fillStyle = "#fff";
+    context.fillStyle = classic ? "#7b2cbf" : "#fff";
     context.fill();
-    context.fillStyle = "#111";
+    context.fillStyle = classic ? "#fff" : "#111";
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.fillText(rankText, width / 2, pillY + pillH / 2);
@@ -463,10 +478,11 @@ export const renderRankedLineupsCanvas = async (
     const rowY = footerY + row * footerUnit * s;
     const pos = (positionLabels[index] ?? "").trim().toUpperCase();
     if (pos) {
-      context.font = `900 ${16 * s}px ${POSTER_FONT}`;
+      const posSize = classic ? 22 * s : 16 * s;
+      context.font = `${classic ? "italic " : ""}900 ${posSize}px ${POSTER_FONT}`;
       context.textAlign = "center";
       context.textBaseline = "middle";
-      setLetterSpacing(context, 0.06 * 16 * s);
+      setLetterSpacing(context, 0.06 * posSize);
       const pillH = 28 * s;
       const pillW = Math.min(
         stripW * 0.72,
@@ -474,10 +490,17 @@ export const renderRankedLineupsCanvas = async (
       );
       const pillX = cx - pillW / 2;
       const pillY = rowY + (RL_POS_H * s - pillH) / 2;
-      roundRectPath(context, pillX, pillY, pillW, pillH, pillH / 2);
-      context.fillStyle = "#fff";
-      context.fill();
-      context.fillStyle = "#111";
+      if (!classic) {
+        roundRectPath(context, pillX, pillY, pillW, pillH, pillH / 2);
+        context.fillStyle = "#fff";
+        context.fill();
+        context.fillStyle = "#111";
+      } else {
+        const posFill = context.createLinearGradient(pillX, 0, pillX + pillW, 0);
+        posFill.addColorStop(0, "#4de8ff");
+        posFill.addColorStop(1, "#ff3df2");
+        context.fillStyle = posFill;
+      }
       context.fillText(pos, cx, pillY + pillH / 2);
       setLetterSpacing(context, 0);
     }

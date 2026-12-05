@@ -42,6 +42,7 @@ import {
   parseHeadlinePlateColor,
   parseHeadlineSubjectMode,
   parseHeadlineWatermark,
+  HEADLINE_BOARD_TEMPLATES,
   headlineDateKicker,
   wrapHeadlineBody,
   type HeadlineBoardMode,
@@ -77,6 +78,39 @@ export {
   parseHeadlineNameStack,
   type HeadlineNameStack,
   parseHeadlinePanelLeft,
+  HEADLINE_BOARD_TEMPLATES,
+};
+
+const STOCK_HEADLINE_KICKERS = new Set([
+  "BREAKING",
+  "BREAKING NEWS",
+  "TRADE HYPE",
+]);
+
+export const applyHeadlineTemplate = (
+  draft: HeadlineDraft,
+  boardMode: HeadlineBoardMode,
+): HeadlineDraft => {
+  const next: HeadlineDraft = { ...draft, boardMode };
+  const kicker = draft.headline.replace(/\s+/g, " ").trim().toUpperCase();
+  if (boardMode === "plate" && (!kicker || STOCK_HEADLINE_KICKERS.has(kicker))) {
+    next.headline = "TRADE HYPE";
+  }
+  if (boardMode === "overlay") {
+    if (!kicker || STOCK_HEADLINE_KICKERS.has(kicker)) {
+      next.headline = "BREAKING NEWS";
+    }
+    if (!draft.sourceCredit?.trim()) {
+      next.sourceCredit = "FROM SHAMS CHARANIA";
+    }
+  }
+  if (
+    boardMode === "split" &&
+    (kicker === "TRADE HYPE" || kicker === "BREAKING NEWS")
+  ) {
+    next.headline = "BREAKING";
+  }
+  return next;
 };
 
 export const DEFAULT_HEADLINE = "BREAKING";

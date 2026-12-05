@@ -68,9 +68,9 @@
 .hl-photo {
   position: absolute;
   left: calc(var(--photo-x) * var(--u));
-  top: 0;
+  top: calc(var(--photo-y, 0) * var(--u));
   width: calc(var(--photo-w) * var(--u));
-  height: 100%;
+  height: calc(var(--photo-h, 1500) * var(--u));
   z-index: 1;
   overflow: hidden;
 }
@@ -114,9 +114,9 @@
 .hl-panel {
   position: absolute;
   left: calc(var(--panel-x) * var(--u));
-  top: 0;
+  top: calc(var(--panel-y, 0) * var(--u));
   width: calc(var(--panel-w) * var(--u));
-  height: 100%;
+  height: calc(var(--panel-h, 1500) * var(--u));
   z-index: 3;
   background: var(--panel-fill);
   box-shadow: calc(-14 * var(--u)) 0 calc(28 * var(--u)) rgba(0, 0, 0, 0.42);
@@ -162,7 +162,7 @@
 .hl-logo {
   position: absolute;
   left: calc((var(--logo-x) - var(--panel-x)) * var(--u));
-  top: calc(var(--logo-y) * var(--u));
+  top: calc((var(--logo-y) - var(--panel-y, 0)) * var(--u));
   width: calc(var(--logo-size) * var(--u));
   height: calc(var(--logo-size) * var(--u));
   z-index: 1;
@@ -391,4 +391,78 @@
   width: calc(var(--grade-w) * var(--u));
   height: calc(var(--grade-h) * var(--u));
   z-index: 6;
+}
+
+.hl-tear {
+  position: absolute;
+  left: 0;
+  top: calc((var(--panel-y, 850) - 6) * var(--u));
+  width: 100%;
+  height: calc(40 * var(--u));
+  z-index: 4;
+  pointer-events: none;
+}
+
+.hl-board.is-plate .hl-panel {
+  box-shadow: none;
+}
+
+.hl-board.is-plate .hl-logo {
+  opacity: 0.22;
+  filter: grayscale(0.15);
+}
+
+.hl-board.is-plate .hl-logo canvas,
+.hl-board.is-plate .hl-logo img {
+  filter: none;
+}
+
+.hl-board.is-plate .hl-chevron {
+  filter: none;
+}
+
+.hl-board.is-plate .hl-chevron__plate,
+.hl-board.is-overlay .hl-chevron__plate {
+  clip-path: none;
+  background: #111;
+  border: calc(7 * var(--u)) solid #fff;
+  padding: 0 calc(24 * var(--u));
+  box-shadow: 0 calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.35);
+}
+
+.hl-board.is-plate .hl-kicker,
+.hl-board.is-overlay .hl-kicker {
+  color: #fff;
+  text-shadow: none;
+  letter-spacing: 0.06em;
+}
+
+.hl-board.is-overlay .hl-kicker {
+  font-size: calc(var(--kicker-size) * var(--u));
+}
+
+.hl-board.is-plate .hl-story,
+.hl-board.is-plate .hl-body {
+  color: #111;
+  text-align: center;
+  font-style: italic;
+  text-shadow: none;
+  letter-spacing: 0.04em;
+}
+
+.hl-board.is-overlay .hl-source {
+  left: calc(var(--chev-x) * var(--u));
+  width: calc(var(--chev-w) * var(--u));
+  color: #fff;
+  text-align: center;
+  letter-spacing: 0.16em;
+  opacity: 1;
+  font-size: calc(18 * var(--u));
+  text-shadow:
+    0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, 0.7);
+}
+
+.hl-board.is-overlay .hl-panel,
+.hl-board.is-overlay .hl-logo {
+  display: none;
 }

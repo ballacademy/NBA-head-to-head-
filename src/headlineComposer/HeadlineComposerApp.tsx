@@ -11,6 +11,7 @@ import { PurpleFlairToggle } from "../instagramComposer/PurpleFlairToggle";
 import { usePhotoGrade } from "../instagramComposer/photoGrade";
 import { ComposerSaves } from "../instagramComposer/ComposerSaves";
 import { ComposerStatsSampleToggle } from "../instagramComposer/ComposerStatsSampleToggle";
+import { ComposerHudSelect } from "../instagramComposer/ComposerHudSelect";
 import { ComposerToolbar } from "../instagramComposer/ComposerToolbar";
 import { ComposerNightDate } from "../instagramComposer/ComposerNightDate";
 import { ComposerPhotoHud } from "../instagramComposer/ComposerPhotoHud";
@@ -53,12 +54,14 @@ import { HeadlineGraphic } from "./HeadlineGraphic";
 import { exportHeadlinePng } from "./exportHeadlinePng";
 import { renderHeadlineCanvas } from "./renderHeadlineCanvas";
 import {
+  HEADLINE_BOARD_TEMPLATES,
   parseHeadlineBoardMode,
   parseHeadlineNameScope,
   parseHeadlineNameStack,
 } from "./headlineLayout";
 import {
   applyHeadlineNameScope,
+  applyHeadlineTemplate,
   clearHeadlineSubject,
   clipHeadlineBody,
   clipHeadlineMeta,
@@ -366,6 +369,17 @@ export function HeadlineComposerApp() {
             ))}
           </datalist>
         </label>
+        <ComposerHudSelect
+          label="Template"
+          ariaLabel="Headline template"
+          value={boardMode}
+          options={HEADLINE_BOARD_TEMPLATES}
+          onChange={(next) =>
+            setDraft((current) =>
+              applyHeadlineTemplate(current, parseHeadlineBoardMode(next)),
+            )
+          }
+        />
         <TitlePresetSelect
           value={draft.headline}
           presets={HEADLINE_TITLE_PRESETS}
@@ -524,6 +538,7 @@ export function HeadlineComposerApp() {
             <option value="short">Short name</option>
           </select>
         </label>
+        {boardMode === "split" || boardMode === "trade" ? (
         <label className="sc-field">
           <span className="sc-toolbar__eyebrow">Flip</span>
           <button
@@ -541,40 +556,7 @@ export function HeadlineComposerApp() {
             {draft.panelLeft ? "Panel left" : "Panel right"}
           </button>
         </label>
-        <label className="sc-field">
-          <span className="sc-toolbar__eyebrow">Team only</span>
-          <button
-            type="button"
-            className={boardMode === "team-only" ? "sc-chip is-on" : "sc-chip"}
-            aria-pressed={boardMode === "team-only"}
-            aria-label="Team-only franchise layout"
-            onClick={() =>
-              setDraft((current) => ({
-                ...current,
-                boardMode: current.boardMode === "team-only" ? "split" : "team-only",
-              }))
-            }
-          >
-            {boardMode === "team-only" ? "On" : "Off"}
-          </button>
-        </label>
-        <label className="sc-field">
-          <span className="sc-toolbar__eyebrow">Trade plate</span>
-          <button
-            type="button"
-            className={boardMode === "trade" ? "sc-chip is-on" : "sc-chip"}
-            aria-pressed={boardMode === "trade"}
-            aria-label="Two-team trade plate"
-            onClick={() =>
-              setDraft((current) => ({
-                ...current,
-                boardMode: current.boardMode === "trade" ? "split" : "trade",
-              }))
-            }
-          >
-            {boardMode === "trade" ? "On" : "Off"}
-          </button>
-        </label>
+        ) : null}
         {boardMode === "trade" ? (
           <label className="sc-field">
             Destination
