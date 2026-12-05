@@ -20,6 +20,7 @@ export const COMPOSER_STAMP_MODES = new Set<ComposerMode>([
   "schedule",
   "leader-bars",
   "leader-split",
+  "split-board",
   "poster-news",
   "dual-ranks",
   "quad",

@@ -39,6 +39,7 @@ export const COMPOSER_LIBRARY_KEYS = [
   "ddgm:takeaways-composer:saves",
   "ddgm:leader-bars-composer:saves",
   "ddgm:leader-split-composer:saves",
+  "ddgm:split-board-composer:saves",
   "ddgm:poster-news-composer:saves",
   "ddgm:dual-ranks-composer:saves",
   "ddgm:quad-composer:saves",

@@ -32,6 +32,7 @@ export const COMPOSER_DRAFT_KEYS: Partial<Record<ComposerMode, string[]>> = {
   "takeaways-card": ["ddgm:takeaways-composer"],
   "leader-bars": ["ddgm:leader-bars-composer"],
   "leader-split": ["ddgm:leader-split-composer"],
+  "split-board": ["ddgm:split-board-composer"],
   "poster-news": ["ddgm:poster-news-composer"],
   "dual-ranks": ["ddgm:dual-ranks-composer"],
   quad: ["ddgm:quad-composer"],

@@ -991,6 +991,7 @@ describe("composer chrome", () => {
     expect(tabs).toContain('mode: "takeaways-card"');
     expect(tabs).toContain('mode: "leader-bars"');
     expect(tabs).toContain('mode: "leader-split"');
+    expect(tabs).toContain('mode: "split-board"');
     expect(tabs).toContain('mode: "poster-news"');
     expect(tabs).toContain('mode: "dual-ranks"');
     expect(tabs).toContain('mode: "quad"');
@@ -1000,6 +1001,7 @@ describe("composer chrome", () => {
     expect(hub).toContain("TakeawaysCardComposerApp");
     expect(hub).toContain("LeaderBarsComposerApp");
     expect(hub).toContain("LeaderSplitComposerApp");
+    expect(hub).toContain("SplitBoardComposerApp");
     expect(hub).toContain("PosterNewsComposerApp");
     expect(hub).toContain("DualRanksComposerApp");
     expect(hub).toContain("QuadComposerApp");
@@ -2287,6 +2289,48 @@ describe("composer chrome", () => {
     expect(state).toContain("leaderSplitVisibleEntries");
     expect(state).toContain("namePlates: true");
     expect(pack).toContain("squareLetterbox: false");
+  });
+
+  it("ships a graphic-only split board with ESPN fill and an extended highlight row", () => {
+    const layout = readFileSync(
+      join(root, "splitBoardComposer/splitBoardLayout.ts"),
+      "utf8",
+    );
+    const css = readFileSync(
+      join(root, "splitBoardComposer/splitBoardComposer.css"),
+      "utf8",
+    );
+    const graphic = readFileSync(
+      join(root, "splitBoardComposer/SplitBoardGraphic.tsx"),
+      "utf8",
+    );
+    const canvas = readFileSync(
+      join(root, "splitBoardComposer/renderSplitBoardCanvas.ts"),
+      "utf8",
+    );
+    const state = readFileSync(
+      join(root, "splitBoardComposer/splitBoardState.ts"),
+      "utf8",
+    );
+    const pack = readFileSync(
+      join(root, "splitBoardComposer/SplitBoardComposerApp.tsx"),
+      "utf8",
+    );
+    expect(layout).toContain("SB_LIST_PCT = 0.56");
+    expect(layout).toContain("SB_EXTEND = 108");
+    expect(css).toContain(".sb-row.is-hot");
+    expect(css).not.toContain("Boost post");
+    expect(css).not.toContain("For you");
+    expect(state).toContain("MOST EFFICIENT");
+    expect(graphic).toContain("splitBoardBarFill");
+    expect(graphic).toContain("aria-label=\"Split board graphic\"");
+    expect(canvas).toContain("splitBoardLayout");
+    expect(canvas).toContain("paintLeaderPhoto");
+    expect(state).toContain('DEFAULT_SPLIT_BOARD_TITLE = "RIM FINISHERS"');
+    expect(state).toContain('metric: "fgPct"');
+    expect(pack).toContain("fillBoard({ metric })");
+    expect(pack).toContain("listSeasonLeaders");
+    expect(pack).not.toContain("Instagram");
   });
 
   it("shares one layout so Fit 560 preview matches the exported PNG", () => {

@@ -89,6 +89,7 @@ describe("composer mode", () => {
       "lineup",
       "leader-bars",
       "leader-split",
+      "split-board",
       "dual-ranks",
     ]);
     expect(COMPOSER_TAB_GROUPS[1]!.tabs.map((tab) => tab.mode)).toEqual([
@@ -119,7 +120,7 @@ describe("composer mode", () => {
       group.tabs.map((tab) => tab.mode),
     );
     expect(new Set(modes).size).toBe(modes.length);
-    expect(modes).toHaveLength(30);
+    expect(modes).toHaveLength(31);
   });
 
   it("opens pyramid and headline from path or query", () => {
@@ -190,6 +191,11 @@ describe("composer mode", () => {
     expect(readComposerMode("", "/leaders")).toBe("leader-split");
     expect(readComposerMode("", "/split")).toBe("compare");
     expect(composerHref("leader-split")).toBe("/leader-split");
+    expect(readComposerMode("", "/split-board")).toBe("split-board");
+    expect(readComposerMode("", "/finishers")).toBe("split-board");
+    expect(readComposerMode("", "/rim-finishers")).toBe("split-board");
+    expect(readComposerMode("?composer=split-board", "/")).toBe("split-board");
+    expect(composerHref("split-board")).toBe("/split-board");
     expect(readComposerMode("", "/poster-news")).toBe("poster-news");
     expect(readComposerMode("", "/poster")).toBe("poster-news");
     expect(readComposerMode("", "/breaking-poster")).toBe("poster-news");

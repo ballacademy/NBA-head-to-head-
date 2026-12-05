@@ -25,6 +25,7 @@ export type ComposerMode =
   | "takeaways-card"
   | "leader-bars"
   | "leader-split"
+  | "split-board"
   | "poster-news"
   | "dual-ranks"
   | "quad"
@@ -162,6 +163,16 @@ const LEADER_BARS_PATHS = new Set(["/leader-bars", "/bars"]);
 const LEADER_BARS_QUERY = new Set(["leader-bars", "bars"]);
 const LEADER_SPLIT_PATHS = new Set(["/leader-split", "/leaders"]);
 const LEADER_SPLIT_QUERY = new Set(["leader-split", "leaders"]);
+const SPLIT_BOARD_PATHS = new Set([
+  "/split-board",
+  "/finishers",
+  "/rim-finishers",
+]);
+const SPLIT_BOARD_QUERY = new Set([
+  "split-board",
+  "finishers",
+  "rim-finishers",
+]);
 const POSTER_NEWS_PATHS = new Set([
   "/poster-news",
   "/poster",
@@ -428,6 +439,12 @@ export const isLeaderSplitPath = (pathname: string) =>
 export const isLeaderSplitQuery = (search: string) =>
   LEADER_SPLIT_QUERY.has(queryToken(search));
 
+export const isSplitBoardPath = (pathname: string) =>
+  SPLIT_BOARD_PATHS.has(normalizePath(pathname));
+
+export const isSplitBoardQuery = (search: string) =>
+  SPLIT_BOARD_QUERY.has(queryToken(search));
+
 export const isPosterNewsPath = (pathname: string) =>
   POSTER_NEWS_PATHS.has(normalizePath(pathname));
 
@@ -469,6 +486,9 @@ export const readComposerMode = (
   }
   if (isLeaderSplitPath(pathname)) {
     return "leader-split";
+  }
+  if (isSplitBoardPath(pathname)) {
+    return "split-board";
   }
   if (isPosterNewsPath(pathname)) {
     return "poster-news";
@@ -556,6 +576,9 @@ export const readComposerMode = (
   }
   if (isLeaderSplitQuery(search)) {
     return "leader-split";
+  }
+  if (isSplitBoardQuery(search)) {
+    return "split-board";
   }
   if (isPosterNewsQuery(search)) {
     return "poster-news";
@@ -689,6 +712,9 @@ export const composerHref = (mode: ComposerMode) => {
   }
   if (mode === "leader-split") {
     return "/leader-split";
+  }
+  if (mode === "split-board") {
+    return "/split-board";
   }
   if (mode === "poster-news") {
     return "/poster-news";
