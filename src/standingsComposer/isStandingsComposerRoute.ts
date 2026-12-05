@@ -100,6 +100,10 @@ export const isStandingsComposerPath = (pathname: string): boolean => {
     path === "/split-board" ||
     path === "/finishers" ||
     path === "/rim-finishers" ||
+    path === "/6moy-odds" ||
+    path === "/sixth-man-odds" ||
+    path === "/6moy" ||
+    path === "/smoy" ||
     path === "/poster-news" ||
     path === "/poster" ||
     path === "/breaking-poster" ||

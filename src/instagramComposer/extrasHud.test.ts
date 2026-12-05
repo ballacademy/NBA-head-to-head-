@@ -56,6 +56,8 @@ describe("extras 17–32 HUD helpers", () => {
     expect(jumpComposerMode("leaders", tabs)).toBe("leader-split");
     expect(jumpComposerMode("finishers", tabs)).toBe("split-board");
     expect(jumpComposerMode("rim", tabs)).toBe("split-board");
+    expect(jumpComposerMode("6moy", tabs)).toBe("6moy-odds");
+    expect(jumpComposerMode("kalshi", tabs)).toBe("6moy-odds");
     expect(jumpComposerMode("cover", tabs)).toBe("stat-card-cover");
     expect(jumpComposerMode("lb", tabs)).toBe("potd-leaderboard");
     expect(jumpComposerMode("leaderboard", tabs)).toBe("potd-leaderboard");

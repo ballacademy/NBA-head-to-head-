@@ -36,6 +36,7 @@ import { TakeawaysCardComposerApp } from "../takeawaysComposer/TakeawaysCardComp
 import { LeaderBarsComposerApp } from "../leaderBarsComposer/LeaderBarsComposerApp";
 import { LeaderSplitComposerApp } from "../leaderSplitComposer/LeaderSplitComposerApp";
 import { SplitBoardComposerApp } from "../splitBoardComposer/SplitBoardComposerApp";
+import { SixthManOddsComposerApp } from "../sixthManOddsComposer/SixthManOddsComposerApp";
 import { PosterNewsComposerApp } from "../posterNewsComposer/PosterNewsComposerApp";
 import { DualRanksComposerApp } from "../dualRanksComposer/DualRanksComposerApp";
 import {
@@ -92,6 +93,7 @@ import "../takeawaysComposer/takeawaysComposer.css";
 import "../leaderBarsComposer/leaderBarsComposer.css";
 import "../leaderSplitComposer/leaderSplitComposer.css";
 import "../splitBoardComposer/splitBoardComposer.css";
+import "../sixthManOddsComposer/sixthManOddsComposer.css";
 import "../posterNewsComposer/posterNewsComposer.css";
 import "../dualRanksComposer/dualRanksComposer.css";
 import "../gridComposer/gridComposer.css";
@@ -306,6 +308,8 @@ export function ComposerHub() {
         <LeaderSplitComposerApp />
       ) : mode === "split-board" ? (
         <SplitBoardComposerApp />
+      ) : mode === "6moy-odds" ? (
+        <SixthManOddsComposerApp />
       ) : mode === "poster-news" ? (
         <PosterNewsComposerApp />
       ) : mode === "dual-ranks" ? (

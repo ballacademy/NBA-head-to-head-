@@ -992,6 +992,7 @@ describe("composer chrome", () => {
     expect(tabs).toContain('mode: "leader-bars"');
     expect(tabs).toContain('mode: "leader-split"');
     expect(tabs).toContain('mode: "split-board"');
+    expect(tabs).toContain('mode: "6moy-odds"');
     expect(tabs).toContain('mode: "poster-news"');
     expect(tabs).toContain('mode: "dual-ranks"');
     expect(tabs).toContain('mode: "quad"');
@@ -1002,6 +1003,7 @@ describe("composer chrome", () => {
     expect(hub).toContain("LeaderBarsComposerApp");
     expect(hub).toContain("LeaderSplitComposerApp");
     expect(hub).toContain("SplitBoardComposerApp");
+    expect(hub).toContain("SixthManOddsComposerApp");
     expect(hub).toContain("PosterNewsComposerApp");
     expect(hub).toContain("DualRanksComposerApp");
     expect(hub).toContain("QuadComposerApp");
@@ -2333,6 +2335,49 @@ describe("composer chrome", () => {
     expect(pack).not.toContain("Instagram");
   });
 
+  it("ships a graphic-only 6MOY odds board with even rows and no invented odds", () => {
+    const layout = readFileSync(
+      join(root, "sixthManOddsComposer/sixthManOddsLayout.ts"),
+      "utf8",
+    );
+    const css = readFileSync(
+      join(root, "sixthManOddsComposer/sixthManOddsComposer.css"),
+      "utf8",
+    );
+    const graphic = readFileSync(
+      join(root, "sixthManOddsComposer/SixthManOddsGraphic.tsx"),
+      "utf8",
+    );
+    const canvas = readFileSync(
+      join(root, "sixthManOddsComposer/renderSixthManOddsCanvas.ts"),
+      "utf8",
+    );
+    const state = readFileSync(
+      join(root, "sixthManOddsComposer/sixthManOddsState.ts"),
+      "utf8",
+    );
+    const pack = readFileSync(
+      join(root, "sixthManOddsComposer/SixthManOddsComposerApp.tsx"),
+      "utf8",
+    );
+    expect(layout).toContain("SMO_HEADER = 228");
+    expect(css).toContain(".smo-row");
+    expect(css).not.toContain(".smo-row.is-hot");
+    expect(css).not.toContain("Boost post");
+    expect(css).not.toContain("For you");
+    expect(css).toContain(".smo-board.is-exporting .pod-photo__pick");
+    expect(graphic).toContain('aria-label="6MOY odds graphic"');
+    expect(graphic).toContain("sixthManOddsLayout");
+    expect(canvas).toContain("sixthManOddsLayout");
+    expect(canvas).toContain("paintLeaderPhoto");
+    expect(state).toContain('DEFAULT_SIXTH_MAN_TITLE = "6MOY ODDS"');
+    expect(state).toContain("odds: \"\"");
+    expect(state).toContain("isSixthManDepth");
+    expect(pack).toContain("listSixthManLeaders");
+    expect(pack).toContain("includeCoaches={false}");
+    expect(pack).not.toContain("Instagram");
+  });
+
   it("shares one layout so Fit 560 preview matches the exported PNG", () => {
     const dualLayout = readFileSync(
       join(root, "dualRanksComposer/dualRanksLayout.ts"),
@@ -2456,6 +2501,21 @@ describe("composer chrome", () => {
       ".rl-board.is-exporting .rl-strip:has(.pod-photo.is-empty)",
     );
     expect(photoCss).toContain(".is-exporting .pod-photo__pick");
+    const smoLayout = readFileSync(
+      join(root, "sixthManOddsComposer/sixthManOddsLayout.ts"),
+      "utf8",
+    );
+    const smoGraphic = readFileSync(
+      join(root, "sixthManOddsComposer/SixthManOddsGraphic.tsx"),
+      "utf8",
+    );
+    const smoCanvas = readFileSync(
+      join(root, "sixthManOddsComposer/renderSixthManOddsCanvas.ts"),
+      "utf8",
+    );
+    expect(smoLayout).toContain("export const sixthManOddsLayout");
+    expect(smoGraphic).toContain("sixthManOddsLayout");
+    expect(smoCanvas).toContain("sixthManOddsLayout");
   });
 
   it("ships site-bugs 1–9: leftover post, roster wait, last-night clock, HUD wrap, period names, play title, one shot date, library auth, mock toast", () => {

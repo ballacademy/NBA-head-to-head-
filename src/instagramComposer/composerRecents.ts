@@ -48,6 +48,7 @@ const isMode = (value: unknown): value is ComposerMode =>
     "leader-bars",
     "leader-split",
     "split-board",
+    "6moy-odds",
     "poster-news",
     "dual-ranks",
     "quad",

@@ -26,6 +26,7 @@ export type ComposerMode =
   | "leader-bars"
   | "leader-split"
   | "split-board"
+  | "6moy-odds"
   | "poster-news"
   | "dual-ranks"
   | "quad"
@@ -172,6 +173,18 @@ const SPLIT_BOARD_QUERY = new Set([
   "split-board",
   "finishers",
   "rim-finishers",
+]);
+const SIXTH_MAN_ODDS_PATHS = new Set([
+  "/6moy-odds",
+  "/sixth-man-odds",
+  "/6moy",
+  "/smoy",
+]);
+const SIXTH_MAN_ODDS_QUERY = new Set([
+  "6moy-odds",
+  "sixth-man-odds",
+  "6moy",
+  "smoy",
 ]);
 const POSTER_NEWS_PATHS = new Set([
   "/poster-news",
@@ -442,6 +455,12 @@ export const isLeaderSplitQuery = (search: string) =>
 export const isSplitBoardPath = (pathname: string) =>
   SPLIT_BOARD_PATHS.has(normalizePath(pathname));
 
+export const isSixthManOddsPath = (pathname: string) =>
+  SIXTH_MAN_ODDS_PATHS.has(normalizePath(pathname));
+
+export const isSixthManOddsQuery = (search: string) =>
+  SIXTH_MAN_ODDS_QUERY.has(queryToken(search));
+
 export const isSplitBoardQuery = (search: string) =>
   SPLIT_BOARD_QUERY.has(queryToken(search));
 
@@ -489,6 +508,9 @@ export const readComposerMode = (
   }
   if (isSplitBoardPath(pathname)) {
     return "split-board";
+  }
+  if (isSixthManOddsPath(pathname)) {
+    return "6moy-odds";
   }
   if (isPosterNewsPath(pathname)) {
     return "poster-news";
@@ -579,6 +601,9 @@ export const readComposerMode = (
   }
   if (isSplitBoardQuery(search)) {
     return "split-board";
+  }
+  if (isSixthManOddsQuery(search)) {
+    return "6moy-odds";
   }
   if (isPosterNewsQuery(search)) {
     return "poster-news";
@@ -715,6 +740,9 @@ export const composerHref = (mode: ComposerMode) => {
   }
   if (mode === "split-board") {
     return "/split-board";
+  }
+  if (mode === "6moy-odds") {
+    return "/6moy-odds";
   }
   if (mode === "poster-news") {
     return "/poster-news";
