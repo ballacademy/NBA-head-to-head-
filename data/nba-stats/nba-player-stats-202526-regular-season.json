@@ -2,15 +2,15 @@
   "season": "2025-26",
   "seasonType": "Regular Season",
   "source": "basketball-reference",
-  "generatedAt": "2026-10-09T00:57:13.345611+00:00",
-  "rosterAsOf": "2026-10-09",
+  "generatedAt": "2026-12-05T02:43:28.251272+00:00",
+  "rosterAsOf": "2026-12-05",
   "playerCount": 603,
   "uniquePlayerCount": 603,
   "players": [
     {
       "id": "doncilu01-lal",
       "bbrPlayerId": "doncilu01",
-      "name": "Luka Dončić",
+      "name": "Luka Don\u010di\u0107",
       "team": "LAL",
       "position": "PG",
       "positions": [
@@ -303,7 +303,7 @@
     {
       "id": "jokicni01-den",
       "bbrPlayerId": "jokicni01",
-      "name": "Nikola Jokić",
+      "name": "Nikola Joki\u0107",
       "team": "DEN",
       "position": "C",
       "positions": [
@@ -1679,7 +1679,7 @@
     {
       "id": "sengual01-hou",
       "bbrPlayerId": "sengual01",
-      "name": "Alperen Şengün",
+      "name": "Alperen \u015eeng\u00fcn",
       "team": "HOU",
       "position": "C",
       "positions": [
@@ -2758,10 +2758,10 @@
       "heightInches": 74
     },
     {
-      "id": "greenja05-pho",
+      "id": "greenja05-nop",
       "bbrPlayerId": "greenja05",
       "name": "Jalen Green",
-      "team": "PHO",
+      "team": "NOP",
       "position": "SG",
       "positions": [
         "SG"
@@ -2923,10 +2923,10 @@
       "heightInches": 76
     },
     {
-      "id": "porteke02-mil",
+      "id": "porteke02-orl",
       "bbrPlayerId": "porteke02",
       "name": "Kevin Porter Jr.",
-      "team": "MIL",
+      "team": "ORL",
       "position": "PG",
       "positions": [
         "PG",
@@ -3299,10 +3299,10 @@
       "heightInches": 76
     },
     {
-      "id": "murrade01-nop",
+      "id": "murrade01-pho",
       "bbrPlayerId": "murrade01",
       "name": "Dejounte Murray",
-      "team": "NOP",
+      "team": "PHO",
       "position": "PG",
       "positions": [
         "PG",
@@ -3343,7 +3343,7 @@
     {
       "id": "porzikr01-gsw",
       "bbrPlayerId": "porzikr01",
-      "name": "Kristaps Porziņģis",
+      "name": "Kristaps Porzi\u0146\u0123is",
       "team": "GSW",
       "position": "C",
       "positions": [
@@ -4259,7 +4259,7 @@
     {
       "id": "vucevni01-orl",
       "bbrPlayerId": "vucevni01",
-      "name": "Nikola Vučević",
+      "name": "Nikola Vu\u010devi\u0107",
       "team": "ORL",
       "position": "C",
       "positions": [
@@ -5626,10 +5626,10 @@
       "heightInches": 87
     },
     {
-      "id": "thomaca02-fa",
+      "id": "thomaca02-uta",
       "bbrPlayerId": "thomaca02",
       "name": "Cam Thomas",
-      "team": "FA",
+      "team": "UTA",
       "position": "SG",
       "positions": [
         "SG"
@@ -8030,7 +8030,7 @@
     {
       "id": "nurkiju01-uta",
       "bbrPlayerId": "nurkiju01",
-      "name": "Jusuf Nurkić",
+      "name": "Jusuf Nurki\u0107",
       "team": "UTA",
       "position": "C",
       "positions": [
@@ -8195,7 +8195,7 @@
     {
       "id": "schrode01-cho",
       "bbrPlayerId": "schrode01",
-      "name": "Dennis Schröder",
+      "name": "Dennis Schr\u00f6der",
       "team": "CHO",
       "position": "PG",
       "positions": [
@@ -10511,7 +10511,7 @@
     {
       "id": "traorno01-brk",
       "bbrPlayerId": "traorno01",
-      "name": "Nolan Traoré",
+      "name": "Nolan Traor\u00e9",
       "team": "BRK",
       "position": "PG",
       "positions": [
@@ -10718,7 +10718,7 @@
     {
       "id": "valanjo01-fa",
       "bbrPlayerId": "valanjo01",
-      "name": "Jonas Valančiūnas",
+      "name": "Jonas Valan\u010di\u016bnas",
       "team": "FA",
       "position": "C",
       "positions": [
@@ -10923,10 +10923,10 @@
       "heightInches": 77
     },
     {
-      "id": "cliffni01-sac",
+      "id": "cliffni01-okc",
       "bbrPlayerId": "cliffni01",
       "name": "Nique Clifford",
-      "team": "SAC",
+      "team": "OKC",
       "position": "SG",
       "positions": [
         "SG"
@@ -11172,7 +11172,7 @@
     {
       "id": "krejcvi01-por",
       "bbrPlayerId": "krejcvi01",
-      "name": "Vít Krejčí",
+      "name": "V\u00edt Krej\u010d\u00ed",
       "team": "POR",
       "position": "PG",
       "positions": [
@@ -12331,7 +12331,7 @@
     {
       "id": "diabamo01-cho",
       "bbrPlayerId": "diabamo01",
-      "name": "Moussa Diabaté",
+      "name": "Moussa Diabat\u00e9",
       "team": "CHO",
       "position": "C",
       "positions": [
@@ -12495,10 +12495,10 @@
       "heightInches": 81
     },
     {
-      "id": "claytwa01-mem",
+      "id": "claytwa01-dal",
       "bbrPlayerId": "claytwa01",
       "name": "Walter Clayton",
-      "team": "MEM",
+      "team": "DAL",
       "position": "PG",
       "positions": [
         "PG",
@@ -12954,7 +12954,7 @@
     {
       "id": "bogdabo01-hou",
       "bbrPlayerId": "bogdabo01",
-      "name": "Bogdan Bogdanović",
+      "name": "Bogdan Bogdanovi\u0107",
       "team": "HOU",
       "position": "SG",
       "positions": [
@@ -13409,7 +13409,7 @@
     {
       "id": "jovicni01-mia",
       "bbrPlayerId": "jovicni01",
-      "name": "Nikola Jović",
+      "name": "Nikola Jovi\u0107",
       "team": "MIA",
       "position": "PF",
       "positions": [
@@ -13819,10 +13819,10 @@
       "heightInches": 79
     },
     {
-      "id": "loverla01-fa",
+      "id": "loverla01-mem",
       "bbrPlayerId": "loverla01",
       "name": "Lawson Lovering",
-      "team": "FA",
+      "team": "MEM",
       "position": "C",
       "positions": [
         "C",
@@ -14982,7 +14982,7 @@
     {
       "id": "jakucka01-mil",
       "bbrPlayerId": "jakucka01",
-      "name": "Kasparas Jakučionis",
+      "name": "Kasparas Jaku\u010dionis",
       "team": "MIL",
       "position": "PG",
       "positions": [
@@ -15313,7 +15313,7 @@
     {
       "id": "salauti01-cho",
       "bbrPlayerId": "salauti01",
-      "name": "Tidjane Salaün",
+      "name": "Tidjane Sala\u00fcn",
       "team": "CHO",
       "position": "PF",
       "positions": [
@@ -15975,7 +15975,7 @@
     {
       "id": "matkoka01-nop",
       "bbrPlayerId": "matkoka01",
-      "name": "Karlo Matković",
+      "name": "Karlo Matkovi\u0107",
       "team": "NOP",
       "position": "PF",
       "positions": [
@@ -17050,7 +17050,7 @@
     {
       "id": "topicni01-okc",
       "bbrPlayerId": "topicni01",
-      "name": "Nikola Topić",
+      "name": "Nikola Topi\u0107",
       "team": "OKC",
       "position": "PG",
       "positions": [
@@ -18045,10 +18045,10 @@
       "heightInches": 83
     },
     {
-      "id": "vincega01-fa",
+      "id": "vincega01-sac",
       "bbrPlayerId": "vincega01",
       "name": "Gabe Vincent",
-      "team": "FA",
+      "team": "SAC",
       "position": "PG",
       "positions": [
         "PG"
@@ -18707,10 +18707,10 @@
       "heightInches": 79
     },
     {
-      "id": "peavymi01-mem",
+      "id": "peavymi01-okc",
       "bbrPlayerId": "peavymi01",
       "name": "Micah Peavy",
-      "team": "MEM",
+      "team": "OKC",
       "position": "SG",
       "positions": [
         "SG"
@@ -18791,7 +18791,7 @@
     {
       "id": "labissk01-was",
       "bbrPlayerId": "labissk01",
-      "name": "Skal Labissière",
+      "name": "Skal Labissi\u00e8re",
       "team": "WAS",
       "position": "PF",
       "positions": [
@@ -18833,7 +18833,7 @@
     {
       "id": "konanya01-lac",
       "bbrPlayerId": "konanya01",
-      "name": "Yanic Konan Niederhäuser",
+      "name": "Yanic Konan Niederh\u00e4user",
       "team": "LAC",
       "position": "C",
       "positions": [
@@ -18955,10 +18955,10 @@
       "heightInches": 78
     },
     {
-      "id": "knechda01-lal",
+      "id": "knechda01-nyk",
       "bbrPlayerId": "knechda01",
       "name": "Dalton Knecht",
-      "team": "LAL",
+      "team": "NYK",
       "position": "SF",
       "positions": [
         "SF"
@@ -19287,10 +19287,10 @@
       "heightInches": 79
     },
     {
-      "id": "bradlto01-nyk",
+      "id": "bradlto01-fa",
       "bbrPlayerId": "bradlto01",
       "name": "Tony Bradley",
-      "team": "NYK",
+      "team": "FA",
       "position": "C",
       "positions": [
         "C",
@@ -19455,7 +19455,7 @@
     {
       "id": "gonzahu01-bos",
       "bbrPlayerId": "gonzahu01",
-      "name": "Hugo González",
+      "name": "Hugo Gonz\u00e1lez",
       "team": "BOS",
       "position": "SF",
       "positions": [
@@ -20158,10 +20158,10 @@
       "heightInches": 82
     },
     {
-      "id": "timmedr01-min",
+      "id": "timmedr01-pho",
       "bbrPlayerId": "timmedr01",
       "name": "Drew Timme",
-      "team": "MIN",
+      "team": "PHO",
       "position": "PF",
       "positions": [
         "PF"
@@ -21330,7 +21330,7 @@
     {
       "id": "jonesda06-sas",
       "bbrPlayerId": "jonesda06",
-      "name": "David Jones García",
+      "name": "David Jones Garc\u00eda",
       "team": "SAS",
       "position": "SF",
       "positions": [
@@ -21453,10 +21453,10 @@
       "heightInches": 78
     },
     {
-      "id": "bufkiko01-nop",
+      "id": "bufkiko01-uta",
       "bbrPlayerId": "bufkiko01",
       "name": "Kobe Bufkin",
-      "team": "NOP",
+      "team": "UTA",
       "position": "SG",
       "positions": [
         "SG"
@@ -21660,10 +21660,10 @@
       "heightInches": 87
     },
     {
-      "id": "omierno01-min",
+      "id": "omierno01-cle",
       "bbrPlayerId": "omierno01",
       "name": "Norchad Omier",
-      "team": "MIN",
+      "team": "CLE",
       "position": "PF",
       "positions": [
         "PF"
@@ -22244,10 +22244,10 @@
       "heightInches": 85
     },
     {
-      "id": "mcculke01-nyk",
+      "id": "mcculke01-tor",
       "bbrPlayerId": "mcculke01",
       "name": "Kevin McCullar Jr.",
-      "team": "NYK",
+      "team": "TOR",
       "position": "SF",
       "positions": [
         "SF"
@@ -23161,10 +23161,10 @@
       "heightInches": 79
     },
     {
-      "id": "pedulse01-hou",
+      "id": "pedulse01-sac",
       "bbrPlayerId": "pedulse01",
       "name": "Sean Pedulla",
-      "team": "HOU",
+      "team": "SAC",
       "position": "PG",
       "positions": [
         "PG"
@@ -23454,7 +23454,7 @@
     {
       "id": "dadiepa01-nyk",
       "bbrPlayerId": "dadiepa01",
-      "name": "Pacôme Dadiet",
+      "name": "Pac\u00f4me Dadiet",
       "team": "NYK",
       "position": "SG",
       "positions": [
@@ -23659,10 +23659,10 @@
       "heightInches": 81
     },
     {
-      "id": "plumlma01-fa",
+      "id": "plumlma01-sac",
       "bbrPlayerId": "plumlma01",
       "name": "Mason Plumlee",
-      "team": "FA",
+      "team": "SAC",
       "position": "C",
       "positions": [
         "C",
@@ -24247,7 +24247,7 @@
     {
       "id": "saricda01-fa",
       "bbrPlayerId": "saricda01",
-      "name": "Dario Šarić",
+      "name": "Dario \u0160ari\u0107",
       "team": "FA",
       "position": "C",
       "positions": [
@@ -24498,10 +24498,10 @@
       "heightInches": 80
     },
     {
-      "id": "broomjo01-mil",
+      "id": "broomjo01-min",
       "bbrPlayerId": "broomjo01",
       "name": "Johni Broome",
-      "team": "MIL",
+      "team": "MIN",
       "position": "C",
       "positions": [
         "C",
@@ -24584,7 +24584,7 @@
     {
       "id": "manonch01-lal",
       "bbrPlayerId": "manonch01",
-      "name": "Chris Mañon",
+      "name": "Chris Ma\u00f1on",
       "team": "LAL",
       "position": "SG",
       "positions": [

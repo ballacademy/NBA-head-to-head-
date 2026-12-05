@@ -1,8 +1,8 @@
 {
   "season": "2025-26",
   "source": "basketball-reference",
-  "generatedAt": "2026-10-09T00:57:13.361775+00:00",
-  "updatedAt": "2026-10-09T00:57:13.361775+00:00",
+  "generatedAt": "2026-12-05T02:43:28.266976+00:00",
+  "updatedAt": "2026-12-05T02:43:54.877983+00:00",
   "rosterSource": "espn",
   "playerCount": 603,
   "byPlayerId": {
@@ -17,7 +17,7 @@
       "name": "Asa Newell"
     },
     "hieldbu01": {
-      "jerseyNumber": 8,
+      "jerseyNumber": 7,
       "team": "CHI",
       "name": "Buddy Hield"
     },
@@ -53,7 +53,7 @@
     },
     "vincega01": {
       "jerseyNumber": 7,
-      "team": "FA",
+      "team": "SAC",
       "name": "Gabe Vincent"
     },
     "johnsja05": {
@@ -103,7 +103,7 @@
     },
     "bradlto01": {
       "jerseyNumber": 13,
-      "team": "NYK",
+      "team": "FA",
       "name": "Tony Bradley"
     },
     "risacza01": {
@@ -134,7 +134,7 @@
     "gonzahu01": {
       "jerseyNumber": 28,
       "team": "BOS",
-      "name": "Hugo González"
+      "name": "Hugo Gonz\u00e1lez"
     },
     "tatumja01": {
       "jerseyNumber": 0,
@@ -274,7 +274,7 @@
     "traorno01": {
       "jerseyNumber": 10,
       "team": "BRK",
-      "name": "Nolan Traoré"
+      "name": "Nolan Traor\u00e9"
     },
     "agbajoc01": {
       "jerseyNumber": 30,
@@ -429,7 +429,7 @@
     "diabamo01": {
       "jerseyNumber": 14,
       "team": "CHO",
-      "name": "Moussa Diabaté"
+      "name": "Moussa Diabat\u00e9"
     },
     "reidna01": {
       "jerseyNumber": 0,
@@ -464,7 +464,7 @@
     "salauti01": {
       "jerseyNumber": 31,
       "team": "CHO",
-      "name": "Tidjane Salaün"
+      "name": "Tidjane Sala\u00fcn"
     },
     "evbuoto01": {
       "jerseyNumber": 20,
@@ -489,7 +489,7 @@
     "schrode01": {
       "jerseyNumber": 17,
       "team": "CHO",
-      "name": "Dennis Schröder"
+      "name": "Dennis Schr\u00f6der"
     },
     "mitchdo01": {
       "jerseyNumber": 45,
@@ -689,7 +689,7 @@
     "valanjo01": {
       "jerseyNumber": 17,
       "team": "FA",
-      "name": "Jonas Valančiūnas"
+      "name": "Jonas Valan\u010di\u016bnas"
     },
     "strawju01": {
       "jerseyNumber": 1,
@@ -709,7 +709,7 @@
     "jokicni01": {
       "jerseyNumber": 15,
       "team": "DEN",
-      "name": "Nikola Jokić"
+      "name": "Nikola Joki\u0107"
     },
     "watsope01": {
       "jerseyNumber": 8,
@@ -878,7 +878,7 @@
     },
     "thomaca02": {
       "jerseyNumber": 24,
-      "team": "FA",
+      "team": "UTA",
       "name": "Cam Thomas"
     },
     "payneca01": {
@@ -924,7 +924,7 @@
     "saricda01": {
       "jerseyNumber": 20,
       "team": "FA",
-      "name": "Dario Šarić"
+      "name": "Dario \u0160ari\u0107"
     },
     "brownda04": {
       "jerseyNumber": 30,
@@ -1037,13 +1037,13 @@
       "name": "Kadary Richmond"
     },
     "bufkiko01": {
-      "jerseyNumber": 4,
-      "team": "NOP",
+      "jerseyNumber": 0,
+      "team": "UTA",
       "name": "Kobe Bufkin"
     },
     "loverla01": {
       "jerseyNumber": 34,
-      "team": "FA",
+      "team": "MEM",
       "name": "Lawson Lovering"
     },
     "jamesle01": {
@@ -1129,7 +1129,7 @@
     "labissk01": {
       "jerseyNumber": 17,
       "team": "WAS",
-      "name": "Skal Labissière"
+      "name": "Skal Labissi\u00e8re"
     },
     "umudest01": {
       "jerseyNumber": 17,
@@ -1209,7 +1209,7 @@
     "porzikr01": {
       "jerseyNumber": 7,
       "team": "GSW",
-      "name": "Kristaps Porziņģis"
+      "name": "Kristaps Porzi\u0146\u0123is"
     },
     "cryerlj01": {
       "jerseyNumber": 18,
@@ -1259,7 +1259,7 @@
     "sengual01": {
       "jerseyNumber": 28,
       "team": "HOU",
-      "name": "Alperen Şengün"
+      "name": "Alperen \u015eeng\u00fcn"
     },
     "thompam01": {
       "jerseyNumber": 1,
@@ -1269,7 +1269,7 @@
     "bogdabo01": {
       "jerseyNumber": 31,
       "team": "HOU",
-      "name": "Bogdan Bogdanović"
+      "name": "Bogdan Bogdanovi\u0107"
     },
     "capelca01": {
       "jerseyNumber": 30,
@@ -1482,8 +1482,8 @@
       "name": "Nicolas Batum"
     },
     "omierno01": {
-      "jerseyNumber": 55,
-      "team": "MIN",
+      "jerseyNumber": 77,
+      "team": "CLE",
       "name": "Norchad Omier"
     },
     "hachiru01": {
@@ -1492,8 +1492,8 @@
       "name": "Rui Hachimura"
     },
     "pedulse01": {
-      "jerseyNumber": 0,
-      "team": "HOU",
+      "jerseyNumber": 3,
+      "team": "SAC",
       "name": "Sean Pedulla"
     },
     "washity02": {
@@ -1504,7 +1504,7 @@
     "konanya01": {
       "jerseyNumber": 14,
       "team": "LAC",
-      "name": "Yanic Konan Niederhäuser"
+      "name": "Yanic Konan Niederh\u00e4user"
     },
     "thierad01": {
       "jerseyNumber": 1,
@@ -1524,7 +1524,7 @@
     "manonch01": {
       "jerseyNumber": 30,
       "team": "LAL",
-      "name": "Chris Mañon"
+      "name": "Chris Ma\u00f1on"
     },
     "sextoco01": {
       "jerseyNumber": 10,
@@ -1532,13 +1532,13 @@
       "name": "Collin Sexton"
     },
     "knechda01": {
-      "jerseyNumber": 4,
-      "team": "LAL",
+      "jerseyNumber": 1,
+      "team": "NYK",
       "name": "Dalton Knecht"
     },
     "timmedr01": {
-      "jerseyNumber": 17,
-      "team": "MIN",
+      "jerseyNumber": 2,
+      "team": "PHO",
       "name": "Drew Timme"
     },
     "hardyja02": {
@@ -1564,7 +1564,7 @@
     "doncilu01": {
       "jerseyNumber": 77,
       "team": "LAL",
-      "name": "Luka Dončić"
+      "name": "Luka Don\u010di\u0107"
     },
     "klebima01": {
       "jerseyNumber": 14,
@@ -1702,8 +1702,8 @@
       "name": "Ty Jerome"
     },
     "claytwa01": {
-      "jerseyNumber": 4,
-      "team": "MEM",
+      "jerseyNumber": 1,
+      "team": "DAL",
       "name": "Walter Clayton"
     },
     "edeyza01": {
@@ -1727,7 +1727,7 @@
       "name": "Bobby Portis"
     },
     "mitchda01": {
-      "jerseyNumber": 45,
+      "jerseyNumber": 2,
       "team": "MIA",
       "name": "Davion Mitchell"
     },
@@ -1759,7 +1759,7 @@
     "jovicni01": {
       "jerseyNumber": 5,
       "team": "MIA",
-      "name": "Nikola Jović"
+      "name": "Nikola Jovi\u0107"
     },
     "larsspe01": {
       "jerseyNumber": 9,
@@ -1834,7 +1834,7 @@
     "jakucka01": {
       "jerseyNumber": 25,
       "team": "MIL",
-      "name": "Kasparas Jakučionis"
+      "name": "Kasparas Jaku\u010dionis"
     },
     "wareke01": {
       "jerseyNumber": 9,
@@ -1843,7 +1843,7 @@
     },
     "porteke02": {
       "jerseyNumber": 7,
-      "team": "MIL",
+      "team": "ORL",
       "name": "Kevin Porter Jr."
     },
     "kuzmaky01": {
@@ -1973,7 +1973,7 @@
     },
     "murrade01": {
       "jerseyNumber": 5,
-      "team": "NOP",
+      "team": "PHO",
       "name": "Dejounte Murray"
     },
     "queende01": {
@@ -1997,7 +1997,7 @@
       "name": "Jeremiah Fears"
     },
     "hawkijo01": {
-      "jerseyNumber": 19,
+      "jerseyNumber": 15,
       "team": "CHI",
       "name": "Jordan Hawkins"
     },
@@ -2014,11 +2014,11 @@
     "matkoka01": {
       "jerseyNumber": 17,
       "team": "NOP",
-      "name": "Karlo Matković"
+      "name": "Karlo Matkovi\u0107"
     },
     "peavymi01": {
       "jerseyNumber": 7,
-      "team": "MEM",
+      "team": "OKC",
       "name": "Micah Peavy"
     },
     "beysa01": {
@@ -2083,7 +2083,7 @@
     },
     "mcculke01": {
       "jerseyNumber": 9,
-      "team": "NYK",
+      "team": "TOR",
       "name": "Kevin McCullar Jr."
     },
     "shamela01": {
@@ -2114,7 +2114,7 @@
     "dadiepa01": {
       "jerseyNumber": 4,
       "team": "NYK",
-      "name": "Pacôme Dadiet"
+      "name": "Pac\u00f4me Dadiet"
     },
     "jemistr01": {
       "jerseyNumber": 50,
@@ -2184,7 +2184,7 @@
     "topicni01": {
       "jerseyNumber": 44,
       "team": "OKC",
-      "name": "Nikola Topić"
+      "name": "Nikola Topi\u0107"
     },
     "sandfpa01": {
       "jerseyNumber": 14,
@@ -2259,7 +2259,7 @@
     "vucevni01": {
       "jerseyNumber": 9,
       "team": "ORL",
-      "name": "Nikola Vučević"
+      "name": "Nikola Vu\u010devi\u0107"
     },
     "pendano01": {
       "jerseyNumber": 93,
@@ -2333,7 +2333,7 @@
     },
     "broomjo01": {
       "jerseyNumber": 22,
-      "team": "MIL",
+      "team": "MIN",
       "name": "Johni Broome"
     },
     "edwarju01": {
@@ -2413,7 +2413,7 @@
     },
     "greenja05": {
       "jerseyNumber": 4,
-      "team": "PHO",
+      "team": "NOP",
       "name": "Jalen Green"
     },
     "bouyeja01": {
@@ -2517,7 +2517,7 @@
       "name": "Jrue Holiday"
     },
     "thybuma01": {
-      "jerseyNumber": 26,
+      "jerseyNumber": 4,
       "team": "LAL",
       "name": "Matisse Thybulle"
     },
@@ -2554,7 +2554,7 @@
     "krejcvi01": {
       "jerseyNumber": 27,
       "team": "POR",
-      "name": "Vít Krejčí"
+      "name": "V\u00edt Krej\u010d\u00ed"
     },
     "yangha01": {
       "jerseyNumber": 16,
@@ -2627,8 +2627,8 @@
       "name": "Maxime Raynaud"
     },
     "cliffni01": {
-      "jerseyNumber": 10,
-      "team": "SAC",
+      "jerseyNumber": 18,
+      "team": "OKC",
       "name": "Nique Clifford"
     },
     "baldwpa01": {
@@ -2664,7 +2664,7 @@
     "jonesda06": {
       "jerseyNumber": 25,
       "team": "SAS",
-      "name": "David Jones García"
+      "name": "David Jones Garc\u00eda"
     },
     "foxde01": {
       "jerseyNumber": 4,
@@ -2727,8 +2727,8 @@
       "name": "Luke Kornet"
     },
     "plumlma01": {
-      "jerseyNumber": 45,
-      "team": "FA",
+      "jerseyNumber": 24,
+      "team": "SAC",
       "name": "Mason Plumlee"
     },
     "castlst01": {
@@ -2884,7 +2884,7 @@
     "nurkiju01": {
       "jerseyNumber": 30,
       "team": "UTA",
-      "name": "Jusuf Nurkić"
+      "name": "Jusuf Nurki\u0107"
     },
     "chandke01": {
       "jerseyNumber": 2,
@@ -2962,7 +2962,7 @@
       "name": "Cam Whitmore"
     },
     "aytonde01": {
-      "jerseyNumber": 6,
+      "jerseyNumber": 8,
       "team": "WAS",
       "name": "Deandre Ayton"
     },
@@ -3069,7 +3069,7 @@
       "bbrPlayerId": "hieldbu01",
       "name": "Buddy Hield",
       "team": "CHI",
-      "jerseyNumber": 8,
+      "jerseyNumber": 7,
       "position": "SG"
     },
     {
@@ -3102,7 +3102,7 @@
     },
     {
       "bbrPlayerId": "krejcvi01",
-      "name": "Vít Krejčí",
+      "name": "V\u00edt Krej\u010d\u00ed",
       "team": "POR",
       "jerseyNumber": 27,
       "position": "PG"
@@ -3144,7 +3144,7 @@
     },
     {
       "bbrPlayerId": "porzikr01",
-      "name": "Kristaps Porziņģis",
+      "name": "Kristaps Porzi\u0146\u0123is",
       "team": "GSW",
       "jerseyNumber": 7,
       "position": "C"
@@ -3166,7 +3166,7 @@
     {
       "bbrPlayerId": "vincega01",
       "name": "Gabe Vincent",
-      "team": "FA",
+      "team": "SAC",
       "jerseyNumber": 7,
       "position": "PG"
     },
@@ -3221,7 +3221,7 @@
     },
     {
       "bbrPlayerId": "gonzahu01",
-      "name": "Hugo González",
+      "name": "Hugo Gonz\u00e1lez",
       "team": "BOS",
       "jerseyNumber": 28,
       "position": "SF"
@@ -3305,7 +3305,7 @@
     },
     {
       "bbrPlayerId": "vucevni01",
-      "name": "Nikola Vučević",
+      "name": "Nikola Vu\u010devi\u0107",
       "team": "ORL",
       "jerseyNumber": 9,
       "position": "C"
@@ -3453,13 +3453,13 @@
     {
       "bbrPlayerId": "thomaca02",
       "name": "Cam Thomas",
-      "team": "FA",
+      "team": "UTA",
       "jerseyNumber": 24,
       "position": "SG"
     },
     {
       "bbrPlayerId": "traorno01",
-      "name": "Nolan Traoré",
+      "name": "Nolan Traor\u00e9",
       "team": "BRK",
       "jerseyNumber": 10,
       "position": "PG"
@@ -3648,7 +3648,7 @@
     },
     {
       "bbrPlayerId": "vucevni01",
-      "name": "Nikola Vučević",
+      "name": "Nikola Vu\u010devi\u0107",
       "team": "ORL",
       "jerseyNumber": 9,
       "position": "C"
@@ -3697,7 +3697,7 @@
     },
     {
       "bbrPlayerId": "diabamo01",
-      "name": "Moussa Diabaté",
+      "name": "Moussa Diabat\u00e9",
       "team": "CHO",
       "jerseyNumber": 14,
       "position": "C"
@@ -3768,8 +3768,8 @@
     {
       "bbrPlayerId": "plumlma01",
       "name": "Mason Plumlee",
-      "team": "FA",
-      "jerseyNumber": 45,
+      "team": "SAC",
+      "jerseyNumber": 24,
       "position": "C"
     },
     {
@@ -3781,7 +3781,7 @@
     },
     {
       "bbrPlayerId": "salauti01",
-      "name": "Tidjane Salaün",
+      "name": "Tidjane Sala\u00fcn",
       "team": "CHO",
       "jerseyNumber": 31,
       "position": "PF"
@@ -3949,7 +3949,7 @@
     },
     {
       "bbrPlayerId": "schrode01",
-      "name": "Dennis Schröder",
+      "name": "Dennis Schr\u00f6der",
       "team": "CHO",
       "jerseyNumber": 17,
       "position": "PG"
@@ -4194,7 +4194,7 @@
     },
     {
       "bbrPlayerId": "jokicni01",
-      "name": "Nikola Jokić",
+      "name": "Nikola Joki\u0107",
       "team": "DEN",
       "jerseyNumber": 15,
       "position": "C"
@@ -4271,7 +4271,7 @@
     },
     {
       "bbrPlayerId": "valanjo01",
-      "name": "Jonas Valančiūnas",
+      "name": "Jonas Valan\u010di\u016bnas",
       "team": "FA",
       "jerseyNumber": 17,
       "position": "C"
@@ -4469,7 +4469,7 @@
       "bbrPlayerId": "hieldbu01",
       "name": "Buddy Hield",
       "team": "CHI",
-      "jerseyNumber": 8,
+      "jerseyNumber": 7,
       "position": "SG"
     },
     {
@@ -4530,7 +4530,7 @@
     },
     {
       "bbrPlayerId": "porzikr01",
-      "name": "Kristaps Porziņģis",
+      "name": "Kristaps Porzi\u0146\u0123is",
       "team": "GSW",
       "jerseyNumber": 7,
       "position": "C"
@@ -4656,7 +4656,7 @@
     },
     {
       "bbrPlayerId": "sengual01",
-      "name": "Alperen Şengün",
+      "name": "Alperen \u015eeng\u00fcn",
       "team": "HOU",
       "jerseyNumber": 28,
       "position": "C"
@@ -4971,7 +4971,7 @@
     },
     {
       "bbrPlayerId": "konanya01",
-      "name": "Yanic Konan Niederhäuser",
+      "name": "Yanic Konan Niederh\u00e4user",
       "team": "LAC",
       "jerseyNumber": 14,
       "position": "C"
@@ -5007,8 +5007,8 @@
     {
       "bbrPlayerId": "omierno01",
       "name": "Norchad Omier",
-      "team": "MIN",
-      "jerseyNumber": 55,
+      "team": "CLE",
+      "jerseyNumber": 77,
       "position": "PF"
     },
     {
@@ -5021,8 +5021,8 @@
     {
       "bbrPlayerId": "pedulse01",
       "name": "Sean Pedulla",
-      "team": "HOU",
-      "jerseyNumber": 0,
+      "team": "SAC",
+      "jerseyNumber": 3,
       "position": "PG"
     },
     {
@@ -5057,19 +5057,19 @@
       "bbrPlayerId": "aytonde01",
       "name": "Deandre Ayton",
       "team": "WAS",
-      "jerseyNumber": 6,
+      "jerseyNumber": 8,
       "position": "C"
     },
     {
       "bbrPlayerId": "bufkiko01",
       "name": "Kobe Bufkin",
-      "team": "NOP",
-      "jerseyNumber": 4,
+      "team": "UTA",
+      "jerseyNumber": 0,
       "position": "SG"
     },
     {
       "bbrPlayerId": "doncilu01",
-      "name": "Luka Dončić",
+      "name": "Luka Don\u010di\u0107",
       "team": "LAL",
       "jerseyNumber": 77,
       "position": "PG"
@@ -5119,8 +5119,8 @@
     {
       "bbrPlayerId": "knechda01",
       "name": "Dalton Knecht",
-      "team": "LAL",
-      "jerseyNumber": 4,
+      "team": "NYK",
+      "jerseyNumber": 1,
       "position": "SF"
     },
     {
@@ -5139,7 +5139,7 @@
     },
     {
       "bbrPlayerId": "manonch01",
-      "name": "Chris Mañon",
+      "name": "Chris Ma\u00f1on",
       "team": "LAL",
       "jerseyNumber": 30,
       "position": "SG"
@@ -5175,8 +5175,8 @@
     {
       "bbrPlayerId": "timmedr01",
       "name": "Drew Timme",
-      "team": "MIN",
-      "jerseyNumber": 17,
+      "team": "PHO",
+      "jerseyNumber": 2,
       "position": "PF"
     },
     {
@@ -5189,7 +5189,7 @@
     {
       "bbrPlayerId": "vincega01",
       "name": "Gabe Vincent",
-      "team": "FA",
+      "team": "SAC",
       "jerseyNumber": 7,
       "position": "PG"
     },
@@ -5245,8 +5245,8 @@
     {
       "bbrPlayerId": "claytwa01",
       "name": "Walter Clayton",
-      "team": "MEM",
-      "jerseyNumber": 4,
+      "team": "DAL",
+      "jerseyNumber": 1,
       "position": "PG"
     },
     {
@@ -5336,7 +5336,7 @@
     {
       "bbrPlayerId": "loverla01",
       "name": "Lawson Lovering",
-      "team": "FA",
+      "team": "MEM",
       "jerseyNumber": 34,
       "position": "C"
     },
@@ -5461,7 +5461,7 @@
     },
     {
       "bbrPlayerId": "jakucka01",
-      "name": "Kasparas Jakučionis",
+      "name": "Kasparas Jaku\u010dionis",
       "team": "MIL",
       "jerseyNumber": 25,
       "position": "PG"
@@ -5482,7 +5482,7 @@
     },
     {
       "bbrPlayerId": "jovicni01",
-      "name": "Nikola Jović",
+      "name": "Nikola Jovi\u0107",
       "team": "MIA",
       "jerseyNumber": 5,
       "position": "PF"
@@ -5505,7 +5505,7 @@
       "bbrPlayerId": "mitchda01",
       "name": "Davion Mitchell",
       "team": "MIA",
-      "jerseyNumber": 45,
+      "jerseyNumber": 2,
       "position": "PG"
     },
     {
@@ -5623,7 +5623,7 @@
     {
       "bbrPlayerId": "porteke02",
       "name": "Kevin Porter Jr.",
-      "team": "MIL",
+      "team": "ORL",
       "jerseyNumber": 7,
       "position": "PG"
     },
@@ -5672,7 +5672,7 @@
     {
       "bbrPlayerId": "thomaca02",
       "name": "Cam Thomas",
-      "team": "FA",
+      "team": "UTA",
       "jerseyNumber": 24,
       "position": "SG"
     },
@@ -5876,7 +5876,7 @@
       "bbrPlayerId": "hawkijo01",
       "name": "Jordan Hawkins",
       "team": "CHI",
-      "jerseyNumber": 19,
+      "jerseyNumber": 15,
       "position": "SG"
     },
     {
@@ -5895,7 +5895,7 @@
     },
     {
       "bbrPlayerId": "matkoka01",
-      "name": "Karlo Matković",
+      "name": "Karlo Matkovi\u0107",
       "team": "NOP",
       "jerseyNumber": 17,
       "position": "PF"
@@ -5924,7 +5924,7 @@
     {
       "bbrPlayerId": "murrade01",
       "name": "Dejounte Murray",
-      "team": "NOP",
+      "team": "PHO",
       "jerseyNumber": 5,
       "position": "PG"
     },
@@ -5938,7 +5938,7 @@
     {
       "bbrPlayerId": "peavymi01",
       "name": "Micah Peavy",
-      "team": "MEM",
+      "team": "OKC",
       "jerseyNumber": 7,
       "position": "SG"
     },
@@ -6000,7 +6000,7 @@
     },
     {
       "bbrPlayerId": "dadiepa01",
-      "name": "Pacôme Dadiet",
+      "name": "Pac\u00f4me Dadiet",
       "team": "NYK",
       "jerseyNumber": 4,
       "position": "SG"
@@ -6064,7 +6064,7 @@
     {
       "bbrPlayerId": "mcculke01",
       "name": "Kevin McCullar Jr.",
-      "team": "NYK",
+      "team": "TOR",
       "jerseyNumber": 9,
       "position": "SF"
     },
@@ -6196,7 +6196,7 @@
     },
     {
       "bbrPlayerId": "topicni01",
-      "name": "Nikola Topić",
+      "name": "Nikola Topi\u0107",
       "team": "OKC",
       "jerseyNumber": 44,
       "position": "PG"
@@ -6414,7 +6414,7 @@
     {
       "bbrPlayerId": "broomjo01",
       "name": "Johni Broome",
-      "team": "MIL",
+      "team": "MIN",
       "jerseyNumber": 22,
       "position": "C"
     },
@@ -6610,7 +6610,7 @@
     {
       "bbrPlayerId": "greenja05",
       "name": "Jalen Green",
-      "team": "PHO",
+      "team": "NOP",
       "jerseyNumber": 4,
       "position": "SG"
     },
@@ -6749,7 +6749,7 @@
     },
     {
       "bbrPlayerId": "krejcvi01",
-      "name": "Vít Krejčí",
+      "name": "V\u00edt Krej\u010d\u00ed",
       "team": "POR",
       "jerseyNumber": 27,
       "position": "PG"
@@ -6793,7 +6793,7 @@
       "bbrPlayerId": "thybuma01",
       "name": "Matisse Thybulle",
       "team": "LAL",
-      "jerseyNumber": 26,
+      "jerseyNumber": 4,
       "position": "SG"
     },
     {
@@ -6848,8 +6848,8 @@
     {
       "bbrPlayerId": "cliffni01",
       "name": "Nique Clifford",
-      "team": "SAC",
-      "jerseyNumber": 10,
+      "team": "OKC",
+      "jerseyNumber": 18,
       "position": "SG"
     },
     {
@@ -6952,14 +6952,14 @@
     },
     {
       "bbrPlayerId": "saricda01",
-      "name": "Dario Šarić",
+      "name": "Dario \u0160ari\u0107",
       "team": "FA",
       "jerseyNumber": 20,
       "position": "C"
     },
     {
       "bbrPlayerId": "schrode01",
-      "name": "Dennis Schröder",
+      "name": "Dennis Schr\u00f6der",
       "team": "CHO",
       "jerseyNumber": 17,
       "position": "PG"
@@ -7043,7 +7043,7 @@
     },
     {
       "bbrPlayerId": "jonesda06",
-      "name": "David Jones García",
+      "name": "David Jones Garc\u00eda",
       "team": "SAS",
       "jerseyNumber": 25,
       "position": "SF"
@@ -7079,8 +7079,8 @@
     {
       "bbrPlayerId": "plumlma01",
       "name": "Mason Plumlee",
-      "team": "FA",
-      "jerseyNumber": 45,
+      "team": "SAC",
+      "jerseyNumber": 24,
       "position": "C"
     },
     {
@@ -7289,8 +7289,8 @@
     {
       "bbrPlayerId": "claytwa01",
       "name": "Walter Clayton",
-      "team": "MEM",
-      "jerseyNumber": 4,
+      "team": "DAL",
+      "jerseyNumber": 1,
       "position": "PG"
     },
     {
@@ -7400,7 +7400,7 @@
     },
     {
       "bbrPlayerId": "nurkiju01",
-      "name": "Jusuf Nurkić",
+      "name": "Jusuf Nurki\u0107",
       "team": "UTA",
       "jerseyNumber": 30,
       "position": "C"
@@ -7533,7 +7533,7 @@
     },
     {
       "bbrPlayerId": "labissk01",
-      "name": "Skal Labissière",
+      "name": "Skal Labissi\u00e8re",
       "team": "WAS",
       "jerseyNumber": 17,
       "position": "PF"

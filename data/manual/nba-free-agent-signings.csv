@@ -73,21 +73,21 @@ clarkjo01,Jordan Clarkson,NYK,2449142,2026-07-09,ESPN/Shams,1-year return
 jamesle01,LeBron James,PHI,3876529,2026-07-24,ESPN/Shams,"2-year ~$8M vet min (player option Y2); 2026-27 year-1 $3,876,529"
 caldwke01,Kentavious Caldwell-Pope,PHI,3876529,2026-07-25,ESPN/Shams,"1-year vet min after MEM buyout; 2026-27 $3,876,529"
 thybuma01,Matisse Thybulle,LAL,3286399,2026-07-20,ESPN/Shams,"1-year vet min; 2026-27 $3,286,399"
-greendr01,Draymond Green,GSW,27678571,2026-07-28,ESPN/Shams,"1-year $27.7M return after declining player option"
+greendr01,Draymond Green,GSW,27678571,2026-07-28,ESPN/Shams,1-year $27.7M return after declining player option
 sochaje01,Jeremy Sochan,POR,2449142,2026-08-01,ESPN/Shams,1-year non-guaranteed veteran minimum
 walkelo01,Lonnie Walker IV,DEN,3286399,2026-08-05,ESPN/Shams,"1-year vet min $3,286,399 (training camp deal)"
-paytoga02,Gary Payton II,GSW,3876529,2026-08-01,Sportsnet,"1-year ~$3.9M return to GSW"
+paytoga02,Gary Payton II,GSW,3876529,2026-08-01,Sportsnet,1-year ~$3.9M return to GSW
 houstca01,Caleb Houstan,NOP,2449142,2026-08-01,Sportsnet,1-year deal
 bealbr01,Bradley Beal,LAC,6424800,2026-08-13,Hoops Rumors/Fischer,"2-year $13.2M return (player option Y2); 2026-27 year-1 $6,424,800 Non-Bird"
-derozde01,DeMar DeRozan,DEN,3876529,2026-08-21,ESPN/Shams/Haynes,"1-year ~$3.9M vet min; player gets $3.88M / DEN $2.45M cap hit"
-watsope01,Peyton Watson,CLE,20000000,2026-08-20,ESPN/HoopsHype,"4-year $88M S&T from DEN (player option Y4 + 7.5% kicker); Y1 estimated $20M pending Spotrac"
+derozde01,DeMar DeRozan,DEN,3876529,2026-08-21,ESPN/Shams/Haynes,1-year ~$3.9M vet min; player gets $3.88M / DEN $2.45M cap hit
+watsope01,Peyton Watson,CLE,20000000,2026-08-20,ESPN/HoopsHype,4-year $88M S&T from DEN (player option Y4 + 7.5% kicker); Y1 estimated $20M pending Spotrac
 niangge01,Georges Niang,GSW,3876529,2026-08-26,NBA.com/Hoops Rumors,"1-year vet min $3,876,529 (partially guaranteed; full if retained through Jan 7)"
 willibr03,Brandon Williams,GSW,2625627,2026-08-26,ESPN/Hoops Rumors,"1-year min $2,625,627 (non-guaranteed; $1.4M if opening-night roster)"
 richani01,Nick Richards,MIA,3066143,2026-08-27,SalarySwish/Sun Sentinel,"1-year vet min $3,066,143 (non-guaranteed until opener)"
 gillan01,Anthony Gill,WAS,3066143,2026-09-01,Hoops Rumors,"1-year non-guaranteed vet min $3,066,143 (Exhibit 9)"
 kuminjo01,Jonathan Kuminga,MIN,6064000,2026-09-03,SalarySwish/Hoops Rumors,"2-year $12.43M taxpayer MLE (player option Y2); 2026-27 year-1 $6,064,000"
-simmobe01,Ben Simmons,SAC,3500000,2026-09-05,ESPN/HoopsHype,"1-year up to $3.5M non-guaranteed ($1M if opening-night roster)"
-reathdu01,Duop Reath,PHO,2449142,2026-09-16,ESPN/Shams,"1-year veteran minimum (Mark Williams injury depth)"
+simmobe01,Ben Simmons,SAC,3500000,2026-09-05,ESPN/HoopsHype,1-year up to $3.5M non-guaranteed ($1M if opening-night roster)
+reathdu01,Duop Reath,PHO,2449142,2026-09-16,ESPN/Shams,1-year veteran minimum (Mark Williams injury depth)
 branhma01,Malaki Branham,ORL,2625627,2026-08-26,SalarySwish/Hoops Rumors,"1-year Exhibit 10 $2,625,627 (non-guaranteed training camp)"
 johnske10,Keshad Johnson,MIA,678882,2026-08-27,SalarySwish/Spotrac,"1-year two-way $678,882 ($91K guaranteed)"
 durenja01,Jalen Duren,DET,40160000,2026-10-01,ESPN/Free Press,"5-year $200M re-sign; 2026-27 year-1 $40,160,000"
@@ -99,7 +99,13 @@ wisemja01,James Wiseman,NYK,2625627,2026-09-16,Hoops Rumors,"1-year Exhibit 9 no
 konchjo01,John Konchar,FA,2625627,2026-09-30,Hoops Rumors,"Waived by NYK after Exhibit 9 camp deal; kept in salary pool at $2,625,627"
 nembhry01,Ryan Nembhard,DEN,678882,2026-10-01,Nuggets PR,"Two-way contract; jersey #9; $678,882"
 hawkijo01,Jordan Hawkins,CHI,678882,2026-10-05,ESPN/SalarySwish,"1-year two-way $678,882 after MEM waiver"
-broomjo01,Johni Broome,MIL,2150917,2026-10-06,Hoops Rumors,"Non-guaranteed MIL deal after LAC waiver; prior $2.15M guarantee remains LAC responsibility"
-bradlto01,Tony Bradley,NYK,2625627,2026-09-30,Hoops Rumors,"1-year Exhibit 9 non-guaranteed $2,625,627"
 labissk01,Skal Labissière,WAS,2449142,2026-10-05,Hoops Rumors,Exhibit 10 camp deal
 steveis01,Isaiah Stevens,FA,678882,2026-10-05,Hoops Rumors,Waived by CHI after brief camp deal
+broomjo01,Johni Broome,MIN,2150917,2026-11-15,ESPN,Moved MIL → MIN; prior non-guaranteed deal salary carried
+thomaca02,Cam Thomas,UTA,2175301,2026-11-30,NBA.com/Spotrac,"2-year Jazz ROS; 2026-27 year-1 $2,175,301"
+vincega01,Gabe Vincent,SAC,2644229,2026-11-23,Spotrac,"1-year Kings ROS min; cash $2,644,229"
+plumlma01,Mason Plumlee,SAC,3386393,2026-11-12,Spotrac,"1-year Kings ROS min; cash $3,386,393"
+loverla01,Lawson Lovering,MEM,678882,2026-11-27,USA TODAY/RealGM,"MEM short-term deal after LAL two-way end; floored $678,882"
+bufkiko01,Kobe Bufkin,UTA,678882,2026-10-23,Hoops Rumors,"1-year two-way Jazz $678,882"
+timmedr01,Drew Timme,PHO,1361969,2026-10-25,ESPN,"PHO roster deal after MIN; floored to NBA minimum $1,361,969"
+bradlto01,Tony Bradley,FA,2625627,2026-11-30,AP/Jazz,"Waived by UTA after Cam Thomas signing; kept in salary pool at $2,625,627"
