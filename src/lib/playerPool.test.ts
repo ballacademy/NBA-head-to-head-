@@ -12,8 +12,8 @@ import { isDraftEligiblePlayer, isStatsFreeAgent } from "./freeAgents";
 
 describe("playerPool roster metadata", () => {
   it("tracks the active roster as-of date", () => {
-    expect(ACTIVE_ROSTER_AS_OF).toBe("2026-09-19");
-    expect(ACTIVE_ROSTER_AS_OF_LABEL).toBe("September 19, 2026");
+    expect(ACTIVE_ROSTER_AS_OF).toBe("2026-12-04");
+    expect(ACTIVE_ROSTER_AS_OF_LABEL).toBe("December 4, 2026");
   });
 });
 

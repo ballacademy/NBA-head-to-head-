@@ -28,9 +28,21 @@ describe("current team overrides", () => {
     expect(CURRENT_TEAM_OVERRIDES.hieldbu01).toBe("CHI");
     expect(CURRENT_TEAM_OVERRIDES.mathube01).toBe("NOP");
     expect(CURRENT_TEAM_OVERRIDES.hawkijo01).toBe("CHI");
-    expect(CURRENT_TEAM_OVERRIDES.broomjo01).toBe("MIL");
-    expect(CURRENT_TEAM_OVERRIDES.bradlto01).toBe("NYK");
+    expect(CURRENT_TEAM_OVERRIDES.broomjo01).toBe("MIN");
+    expect(CURRENT_TEAM_OVERRIDES.bradlto01).toBe("FA");
     expect(CURRENT_TEAM_OVERRIDES.labissk01).toBe("WAS");
+    // Dec 4, 2026 roster refresh.
+    expect(CURRENT_TEAM_OVERRIDES.thomaca02).toBe("UTA");
+    expect(CURRENT_TEAM_OVERRIDES.vincega01).toBe("SAC");
+    expect(CURRENT_TEAM_OVERRIDES.plumlma01).toBe("SAC");
+    expect(CURRENT_TEAM_OVERRIDES.murrade01).toBe("PHO");
+    expect(CURRENT_TEAM_OVERRIDES.greenja05).toBe("NOP");
+    expect(CURRENT_TEAM_OVERRIDES.knechda01).toBe("NYK");
+    expect(CURRENT_TEAM_OVERRIDES.peavymi01).toBe("OKC");
+    expect(CURRENT_TEAM_OVERRIDES.pedulse01).toBe("SAC");
+    expect(CURRENT_TEAM_OVERRIDES.claytwa01).toBe("DAL");
+    expect(CURRENT_TEAM_OVERRIDES.timmedr01).toBe("PHO");
+    expect(CURRENT_TEAM_OVERRIDES.bufkiko01).toBe("UTA");
   });
 
   it("applies synced teams to active player objects", () => {
@@ -62,5 +74,15 @@ describe("current team overrides", () => {
     const hawkins = playersById.get("hawkijo01-chi");
     expect(hawkins?.team).toBe("CHI");
     expect(hawkins?.salary).toBe(678_882);
+
+    const camThomas = playersById.get("thomaca02-uta");
+    expect(camThomas?.team).toBe("UTA");
+    expect(camThomas?.salary).toBe(2_175_301);
+    expect(camThomas?.jerseyNumber).toBe(24);
+
+    const jalenGreen = playersById.get("greenja05-nop");
+    expect(jalenGreen?.team).toBe("NOP");
+    const dejounte = playersById.get("murrade01-pho");
+    expect(dejounte?.team).toBe("PHO");
   });
 });
