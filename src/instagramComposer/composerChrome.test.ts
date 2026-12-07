@@ -2173,6 +2173,15 @@ describe("composer chrome", () => {
     expect(pyramidGraphic).not.toContain("pyr-award-notch");
     expect(pyramidCanvas).not.toContain('fillText("PYRAMID"');
     expect(pyramidCss).not.toContain(".pyr-award-notch");
+    expect(pyramidCss).toContain(".pyr-rows");
+    expect(pyramidCss).toContain("overflow: visible");
+    expect(pyramidCss).toContain(
+      ".pyr-cell .pod-photo.is-pop .pod-photo__surface",
+    );
+    expect(pyramidCss).toContain("pointer-events: none");
+    expect(pyramidCss).toContain(".pyr-cell:hover .pod-photo:not(.is-empty) .pod-photo__tools");
+    expect(pyramidCss).toContain(".pyr-board.is-exporting .pod-photo__tools");
+    expect(pyramidCss).toContain(".pyr-cell .pod-photo__zoom");
     expect(mockApp).toContain("Fill trade");
     expect(mockApp).toContain('"Pick player"');
     expect(mockApp).toContain("sc-hud-simple-keep");
@@ -2361,6 +2370,9 @@ describe("composer chrome", () => {
       "utf8",
     );
     expect(layout).toContain("SMO_HEADER = 228");
+    expect(layout).toContain("sixthManOddsLockup");
+    expect(css).toContain('url("/composer-background-texture.png")');
+    expect(css).toContain(".smo-lockup");
     expect(css).toContain(".smo-row");
     expect(css).not.toContain(".smo-row.is-hot");
     expect(css).not.toContain("Boost post");
@@ -2368,9 +2380,16 @@ describe("composer chrome", () => {
     expect(css).toContain(".smo-board.is-exporting .pod-photo__pick");
     expect(graphic).toContain('aria-label="6MOY odds graphic"');
     expect(graphic).toContain("sixthManOddsLayout");
+    expect(graphic).toContain("smo-lockup");
     expect(canvas).toContain("sixthManOddsLayout");
+    expect(canvas).toContain("sixthManOddsLockup");
+    expect(canvas).toContain("FIELD_TEXTURE_SRC");
+    expect(canvas).toContain("paintStuddedCharcoal");
     expect(canvas).toContain("paintLeaderPhoto");
     expect(state).toContain('DEFAULT_SIXTH_MAN_TITLE = "6MOY ODDS"');
+    expect(state).toContain("SMO_ROW_MAX = 10");
+    expect(pack).toContain('"9"');
+    expect(pack).toContain('"10"');
     expect(state).toContain("odds: \"\"");
     expect(state).toContain("isSixthManDepth");
     expect(pack).toContain("listSixthManLeaders");

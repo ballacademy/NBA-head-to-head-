@@ -57,7 +57,7 @@ export const isComposerSlotSwapIgnored = (target: EventTarget | null) => {
     return false;
   }
   const ignored = target.closest(
-    "input, textarea, button, label, .pod-photo__tool, .pod-photo__file, .pod-photo__paste, .pod-photo__pick, .pod-photo__zoom, .pod-photo__zoom-in, .pod-photo__rotate, .rl-pos__hide, .et-cell__clear, .et-cell__hit, .cmp-stat, .cmp-stats",
+    "input, textarea, button, label, .pod-photo__tool, .pod-photo__file, .pod-photo__paste, .pod-photo__pick, .pod-photo__zoom, .pod-photo__zoom-in, .pod-photo__zoom-out, .pod-photo__rotate, .rl-pos__hide, .et-cell__clear, .et-cell__hit, .cmp-stat, .cmp-stats",
   );
   if (!ignored) {
     return false;

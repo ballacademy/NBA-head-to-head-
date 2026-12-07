@@ -44,6 +44,12 @@
   justify-content: center;
   min-height: 0;
   padding: calc(22 * var(--u)) calc(48 * var(--u)) 0;
+  pointer-events: none;
+}
+
+.pyr-title-plate,
+.pyr-title {
+  pointer-events: auto;
 }
 
 .pyr-title-plate {
@@ -277,6 +283,8 @@
   overflow: hidden;
   z-index: 2;
   background: transparent;
+  /* Overlapped hair is paint-only so the square above keeps +/- and pick. */
+  pointer-events: none;
 }
 
 .pyr-cell .pod-photo.is-pop .pod-photo__img {
@@ -316,24 +324,46 @@
 }
 
 .pyr-cell .pod-photo__tools {
-  left: calc(6 * var(--u));
+  top: calc(8 * var(--u));
   right: calc(6 * var(--u));
-  bottom: calc(8 * var(--u));
+  left: auto;
+  bottom: auto;
+  align-items: flex-end;
+  max-width: 54%;
   gap: calc(4 * var(--u));
-  z-index: 5;
+  z-index: 8;
+}
+
+.pyr-cell .pod-photo:not(.is-empty) .pod-photo__tools {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pyr-cell:hover .pod-photo:not(.is-empty) .pod-photo__tools,
+.pyr-cell:focus-within .pod-photo:not(.is-empty) .pod-photo__tools {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pyr-cell .pod-photo__zoom,
+.pyr-cell .pod-photo__zoom .pod-photo__tool {
+  pointer-events: auto;
 }
 
 .pyr-cell .pod-photo__tool {
-  height: calc(22 * var(--u));
-  font-size: calc(9 * var(--u));
+  height: max(28px, calc(22 * var(--u)));
+  min-height: 28px;
+  font-size: max(11px, calc(9 * var(--u)));
 }
 
-@media (hover: none), (pointer: coarse) {
-  .pyr-cell .pod-photo__tool {
-    height: max(28px, calc(22 * var(--u)));
-    min-height: 28px;
-    font-size: max(11px, calc(9 * var(--u)));
-  }
+.pyr-row:hover,
+.pyr-row:focus-within {
+  z-index: 12;
+}
+
+.pyr-cell:hover,
+.pyr-cell:focus-within {
+  z-index: 2;
 }
 
 .pyr-board:not(.is-purple) .pyr-cell .pod-photo.is-pop .pod-photo__pop-rim {

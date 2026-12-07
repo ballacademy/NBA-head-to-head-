@@ -54,6 +54,7 @@ const PHOTO_CHROME_CLASSES = [
   "pod-photo__paste",
   "pod-photo__pick",
   "pod-photo__zoom-in",
+  "pod-photo__zoom-out",
   "pod-photo__rotate",
 ] as const;
 
@@ -521,9 +522,13 @@ export function PhotoFrame({
           <div className="pod-photo__zoom">
             <button
               type="button"
-              className="pod-photo__tool"
+              className="pod-photo__tool pod-photo__zoom-out"
               aria-label={`Zoom out photo for ${label}`}
-              onClick={() => bumpZoom(-zoomStep)}
+              onPointerDown={stopChromePointer}
+              onClick={(event) => {
+                event.stopPropagation();
+                bumpZoom(-zoomStep);
+              }}
             >
               −
             </button>
@@ -532,7 +537,11 @@ export function PhotoFrame({
               type="button"
               className="pod-photo__tool pod-photo__zoom-in"
               aria-label={`Zoom in photo for ${label}`}
-              onClick={() => bumpZoom(zoomStep)}
+              onPointerDown={stopChromePointer}
+              onClick={(event) => {
+                event.stopPropagation();
+                bumpZoom(zoomStep);
+              }}
             >
               +
             </button>
