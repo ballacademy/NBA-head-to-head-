@@ -4,7 +4,11 @@ import {
   GRAPHIC_WIDTH,
   STORY_DESIGN_HEIGHT,
 } from "../standingsComposer/rankingState";
-import { SMO_HEADER, sixthManOddsLayout } from "./sixthManOddsLayout";
+import {
+  SMO_HEADER,
+  sixthManOddsLayout,
+  sixthManOddsLockup,
+} from "./sixthManOddsLayout";
 import {
   applySixthManFill,
   applySixthManPlayer,
@@ -18,6 +22,7 @@ import {
   parseSixthManRowCount,
   resizeSixthManRows,
   SMO_ROW_DEFAULT,
+  SMO_ROW_MAX,
   sixthManRowFills,
   sixthManVisibleRows,
   type SixthManFill,
@@ -65,6 +70,16 @@ describe("6MOY odds pack", () => {
       true,
     );
     expect(normalizeSixthManOddsDraft({}).rows).toHaveLength(5);
+  });
+
+  it("keeps a studded lockup inset from the metal header band", () => {
+    const layout = sixthManOddsLayout(10, GRAPHIC_HEIGHT);
+    const lockup = sixthManOddsLockup(layout);
+    expect(lockup.x).toBe(56);
+    expect(lockup.y).toBe(22);
+    expect(lockup.w).toBe(GRAPHIC_WIDTH - 112);
+    expect(lockup.h).toBe(SMO_HEADER - 44);
+    expect(lockup.h).toBeLessThan(layout.header.h);
   });
 
   it("keeps leftover 9:16 / 1:1 height on the rows, not the header", () => {
@@ -118,10 +133,14 @@ describe("6MOY odds pack", () => {
 
   it("adds or removes rows without inventing extra empties", () => {
     expect(parseSixthManRowCount(1)).toBe(3);
-    expect(parseSixthManRowCount(9)).toBe(8);
-    const grown = resizeSixthManRows(defaultSixthManOddsDraft().rows, 6);
-    expect(grown).toHaveLength(6);
-    expect(grown[5]?.odds).toBe("");
+    expect(parseSixthManRowCount(9)).toBe(9);
+    expect(parseSixthManRowCount(11)).toBe(SMO_ROW_MAX);
+    expect(SMO_ROW_MAX).toBe(10);
+    const grown = resizeSixthManRows(defaultSixthManOddsDraft().rows, 10);
+    expect(grown).toHaveLength(10);
+    expect(grown[9]?.odds).toBe("");
+    const ten = sixthManOddsLayout(10, GRAPHIC_HEIGHT);
+    expect(ten.rowH * 10).toBeCloseTo(GRAPHIC_HEIGHT - SMO_HEADER);
     const shrunk = resizeSixthManRows(grown, 4);
     expect(shrunk).toHaveLength(4);
   });

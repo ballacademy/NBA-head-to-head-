@@ -5,6 +5,8 @@ import {
 } from "../standingsComposer/rankingState";
 
 export const SMO_HEADER = 228;
+export const SMO_LOCKUP_INSET_X = 56;
+export const SMO_LOCKUP_INSET_Y = 22;
 export const SMO_PAD_X = 28;
 export const SMO_LOGO = 0.7;
 export const SMO_MUG = 0.82;
@@ -54,6 +56,13 @@ export const sixthManOddsLayout = (
     rowH: n > 0 ? rowsH / n : 0,
   };
 };
+
+export const sixthManOddsLockup = (layout: SmoBoardLayout): SmoRect => ({
+  x: SMO_LOCKUP_INSET_X,
+  y: layout.header.y + SMO_LOCKUP_INSET_Y,
+  w: GRAPHIC_WIDTH - SMO_LOCKUP_INSET_X * 2,
+  h: layout.header.h - SMO_LOCKUP_INSET_Y * 2,
+});
 
 export const sixthManOddsRowRect = (
   layout: SmoBoardLayout,

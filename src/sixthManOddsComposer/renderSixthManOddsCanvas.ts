@@ -1,4 +1,10 @@
-import { paintPurpleBaGlow, type ComposerLook } from "../instagramComposer/composerLook";
+import {
+  FRAME_BLACK,
+  FRAME_WHITE,
+  paintPurpleBaGlow,
+  paintPurplePlateEdge,
+  type ComposerLook,
+} from "../instagramComposer/composerLook";
 import { GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
 import {
   BA_SRC,
@@ -10,6 +16,11 @@ import {
   setTracking,
 } from "../leaderboardComposer/leaderboardPaint";
 import {
+  FIELD_TEXTURE_SRC,
+  drawCoveredTexture,
+  paintStuddedCharcoal,
+} from "../standingsComposer/headerTexture";
+import {
   SMO_FIRST_TYPE,
   SMO_KICKER_TYPE,
   SMO_LAST_TYPE,
@@ -20,6 +31,7 @@ import {
   SMO_TITLE_TYPE,
   sixthManOddsBoardHeight,
   sixthManOddsLayout,
+  sixthManOddsLockup,
   sixthManOddsRowParts,
   sixthManOddsRowRect,
 } from "./sixthManOddsLayout";
@@ -61,7 +73,19 @@ const paintLabel = (
   context.textBaseline = "alphabetic";
   context.font = `800 ${size}px ${BOARD_FONT}`;
   setTracking(context, tracking);
-  context.fillText(uppercase ? text.toUpperCase() : text, x, y, w);
+  const drawn = uppercase ? text.toUpperCase() : text;
+  context.shadowBlur = 0;
+  if (size >= SMO_TITLE_TYPE * 0.7) {
+    context.shadowColor = "rgba(0,0,0,0.32)";
+    context.shadowOffsetX = Math.max(1, 2 * (size / 28));
+    context.shadowOffsetY = Math.max(1, 2.4 * (size / 28));
+    context.fillText(drawn, x, y, w);
+  }
+  context.shadowColor =
+    size >= SMO_TITLE_TYPE * 0.7 ? "rgba(0,0,0,0.82)" : "rgba(0,0,0,0.72)";
+  context.shadowOffsetX = Math.max(1, 1 * (size / 28));
+  context.shadowOffsetY = Math.max(1, 1.2 * (size / 28));
+  context.fillText(drawn, x, y, w);
   setTracking(context, 0);
   context.restore();
 };
@@ -119,14 +143,60 @@ export const renderSixthManOddsCanvas = async (
   context.fillStyle = "#070707";
   context.fillRect(0, 0, width, height);
 
+  const metal = await loadImage(FIELD_TEXTURE_SRC);
+  if (metal) {
+    drawCoveredTexture(
+      context,
+      metal,
+      layout.header.x * s,
+      layout.header.y * s,
+      layout.header.w * s,
+      layout.header.h * s,
+    );
+  }
+
+  const lockup = sixthManOddsLockup(layout);
+  paintStuddedCharcoal(
+    context,
+    lockup.x * s,
+    lockup.y * s,
+    lockup.w * s,
+    lockup.h * s,
+    s,
+  );
+  if (input.look !== "none") {
+    context.save();
+    context.strokeStyle = input.look === "black" ? FRAME_BLACK : FRAME_WHITE;
+    context.lineWidth = 3 * s;
+    context.strokeRect(
+      (lockup.x + 1.5) * s,
+      (lockup.y + 1.5) * s,
+      (lockup.w - 3) * s,
+      (lockup.h - 3) * s,
+    );
+    context.restore();
+  }
+  if (input.purpleFlair) {
+    paintPurplePlateEdge(
+      context,
+      lockup.x * s,
+      lockup.y * s,
+      lockup.w * s,
+      lockup.h * s,
+      s,
+    );
+  }
+
   const kickerOn = Boolean(input.kicker.trim());
   const title = input.title || DEFAULT_SIXTH_MAN_TITLE;
+  const titleW = (lockup.w - 144) * s;
+  const cx = (lockup.x + lockup.w / 2) * s;
   paintLabel(
     context,
     input.kicker,
-    (GRAPHIC_WIDTH / 2) * s,
-    (layout.header.y + (kickerOn ? 52 : 78)) * s,
-    (GRAPHIC_WIDTH - 192) * s,
+    cx,
+    (lockup.y + (kickerOn ? 42 : 64)) * s,
+    titleW,
     SMO_KICKER_TYPE * s,
     3.2 * s,
     "rgba(255,255,255,0.82)",
@@ -135,9 +205,9 @@ export const renderSixthManOddsCanvas = async (
   paintLabel(
     context,
     title,
-    (GRAPHIC_WIDTH / 2) * s,
-    (layout.header.y + (kickerOn ? 128 : 142)) * s,
-    (GRAPHIC_WIDTH - 192) * s,
+    cx,
+    (lockup.y + (kickerOn ? 118 : 128)) * s,
+    titleW,
     SMO_TITLE_TYPE * s,
     -3 * s,
     "#fff",
@@ -146,9 +216,9 @@ export const renderSixthManOddsCanvas = async (
   paintLabel(
     context,
     input.subtitle,
-    (GRAPHIC_WIDTH / 2) * s,
-    (layout.header.y + (kickerOn ? 178 : 188)) * s,
-    (GRAPHIC_WIDTH - 192) * s,
+    cx,
+    (lockup.y + (kickerOn ? 164 : 172)) * s,
+    titleW,
     SMO_SUB_TYPE * s,
     0.3 * s,
     "rgba(255,255,255,0.92)",

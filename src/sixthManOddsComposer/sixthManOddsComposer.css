@@ -26,9 +26,49 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: calc(16 * var(--u)) calc(96 * var(--u)) calc(12 * var(--u));
-  background: #070707;
+  padding: calc(22 * var(--u)) calc(56 * var(--u));
+  background-color: #0b0b0b;
+  background-image: url("/composer-background-texture.png");
+  background-size: cover;
+  background-position: center;
   z-index: 2;
+}
+
+.smo-lockup {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(10 * var(--u)) calc(72 * var(--u)) calc(12 * var(--u));
+  background-color: #1c1c1c;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' fill='%231c1c1c'/%3E%3Crect x='3.75' y='3.75' width='2.5' height='2.5' fill='%232a2a2a'/%3E%3C/svg%3E");
+  background-size: calc(10 * var(--u)) calc(10 * var(--u));
+  background-repeat: repeat;
+}
+
+.smo-board.is-white .smo-lockup,
+.smo-board.is-black .smo-lockup {
+  box-shadow: inset 0 0 0 calc(3 * var(--u)) var(--frame-color);
+}
+
+.smo-board.is-purple .smo-lockup {
+  box-shadow:
+    inset 0 0 0 calc(3 * var(--u)) var(--frame-color),
+    0 0 0 calc(1.5 * var(--u)) #f4f7ff,
+    0 0 0 calc(4 * var(--u)) #7a00ff,
+    0 0 calc(5 * var(--u)) rgba(122, 0, 255, 0.45);
+}
+
+.smo-board.is-none.is-purple .smo-lockup {
+  box-shadow:
+    0 0 0 calc(1.5 * var(--u)) #f4f7ff,
+    0 0 0 calc(4 * var(--u)) #7a00ff,
+    0 0 calc(5 * var(--u)) rgba(122, 0, 255, 0.45);
 }
 
 .smo-kicker,
@@ -71,6 +111,9 @@
   letter-spacing: -0.04em;
   text-transform: uppercase;
   line-height: 0.92;
+  text-shadow:
+    calc(1 * var(--u)) calc(1.2 * var(--u)) 0 rgba(0, 0, 0, 0.82),
+    calc(2 * var(--u)) calc(2.4 * var(--u)) 0 rgba(0, 0, 0, 0.32);
 }
 
 .smo-sub {
@@ -79,6 +122,7 @@
   font-weight: 700;
   letter-spacing: 0.01em;
   color: rgba(255, 255, 255, 0.92);
+  text-shadow: calc(1 * var(--u)) calc(1.2 * var(--u)) 0 rgba(0, 0, 0, 0.72);
 }
 
 .smo-kicker:focus,

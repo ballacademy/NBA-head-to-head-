@@ -140,30 +140,32 @@ export const SixthManOddsGraphic = forwardRef<
       aria-label="6MOY odds graphic"
     >
       <header className="smo-header">
-        <input
-          className={kickerOn ? "smo-kicker" : "smo-kicker is-empty"}
-          value={draft.kicker}
-          maxLength={SMO_KICKER_MAX}
-          aria-label="6MOY odds kicker"
-          spellCheck={false}
-          onChange={(event) => onKickerChange(event.target.value)}
-        />
-        <input
-          className="smo-title"
-          value={draft.title}
-          maxLength={SMO_TITLE_MAX}
-          aria-label="6MOY odds title"
-          spellCheck={false}
-          onChange={(event) => onTitleChange(event.target.value)}
-        />
-        <input
-          className="smo-sub"
-          value={draft.subtitle}
-          maxLength={SMO_SUB_MAX}
-          aria-label="6MOY odds subtitle"
-          spellCheck={false}
-          onChange={(event) => onSubtitleChange(event.target.value)}
-        />
+        <div className="smo-lockup">
+          <input
+            className={kickerOn ? "smo-kicker" : "smo-kicker is-empty"}
+            value={draft.kicker}
+            maxLength={SMO_KICKER_MAX}
+            aria-label="6MOY odds kicker"
+            spellCheck={false}
+            onChange={(event) => onKickerChange(event.target.value)}
+          />
+          <input
+            className="smo-title"
+            value={draft.title}
+            maxLength={SMO_TITLE_MAX}
+            aria-label="6MOY odds title"
+            spellCheck={false}
+            onChange={(event) => onTitleChange(event.target.value)}
+          />
+          <input
+            className="smo-sub"
+            value={draft.subtitle}
+            maxLength={SMO_SUB_MAX}
+            aria-label="6MOY odds subtitle"
+            spellCheck={false}
+            onChange={(event) => onSubtitleChange(event.target.value)}
+          />
+        </div>
         {draft.showBa !== false ? (
           <img
             className="composer-ba"

@@ -66,7 +66,7 @@ import "./sixthManOddsComposer.css";
 
 const LOOK_KEY = SIXTH_MAN_ODDS_LOOK_KEY;
 
-const ROW_OPTIONS = ["3", "4", "5", "6", "7", "8"] as const;
+const ROW_OPTIONS = ["3", "4", "5", "6", "7", "8", "9", "10"] as const;
 
 const loadDraft = (): SixthManOddsDraft => {
   const stored = readJson<Partial<SixthManOddsDraft>>(SIXTH_MAN_ODDS_STORAGE_KEY);
