@@ -54,6 +54,8 @@
 .sch-title-block {
   position: relative;
   min-height: calc(88 * var(--u));
+  padding: 0 calc((var(--ba-clearance, 106) - 28) * var(--u));
+  box-sizing: border-box;
 }
 
 .sch-title-line {

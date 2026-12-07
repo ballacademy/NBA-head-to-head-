@@ -1,3 +1,4 @@
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import { splitBalancedTitle } from "../instagramComposer/titleLayout";
 import { normalizeInjuryKicker } from "../injuryComposer/injuryState";
 import {
@@ -39,7 +40,7 @@ export const PICKS_FOOTER_H = 28;
 export const PICKS_PARLAY_H = 32;
 export const PICKS_LIST_BOTTOM = 16;
 export const PICKS_GROUP_H = 18;
-export const PICKS_PLATE_X = 56;
+export const PICKS_PLATE_X = composerBaClearance();
 export const PICKS_HEADER_PAD = 8;
 export const PICKS_BRAND_H = 32;
 export const PICKS_PLATE_Y = PICKS_HEADER_PAD + PICKS_BRAND_H;

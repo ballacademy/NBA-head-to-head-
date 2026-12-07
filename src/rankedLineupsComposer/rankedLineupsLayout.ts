@@ -1,3 +1,4 @@
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import { FRAME_WIDTH } from "../instagramComposer/composerLook";
 import {
   GRAPHIC_ASPECT,
@@ -25,7 +26,7 @@ export const RL_TITLE_SIZE = 38;
 export const RL_TITLE_LINE = 1.08;
 export const RL_TITLE_PAD_Y = 12;
 export const RL_TITLE_PAD_X = 22;
-export const RL_TITLE_BOX_X = 48;
+export const RL_TITLE_BOX_X = composerBaClearance();
 export const RL_TITLE_GRADIENT: Array<[number, string]> = [
   [0, "#2dd4bf"],
   [0.28, "#67e8f9"],

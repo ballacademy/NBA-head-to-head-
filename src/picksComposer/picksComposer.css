@@ -58,6 +58,8 @@
   align-items: center;
   min-height: 0;
   padding-top: calc(8 * var(--u));
+  padding-left: calc((var(--ba-clearance, 106) - 28) * var(--u));
+  padding-right: calc((var(--ba-clearance, 106) - 28) * var(--u));
 }
 
 .pk-brand {
@@ -76,7 +78,7 @@
 .pk-title-plate {
   position: relative;
   box-sizing: border-box;
-  width: 90.7%;
+  width: 100%;
   flex: 0 0 calc(var(--pk-plate-h, 74) * var(--u));
   height: calc(var(--pk-plate-h, 74) * var(--u));
   display: flex;

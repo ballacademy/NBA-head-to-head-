@@ -43,10 +43,6 @@
 }
 
 .shc-board .composer-ba {
-  top: calc(18 * var(--u));
-  right: calc(18 * var(--u));
-  width: calc(56 * var(--u));
-  height: calc(56 * var(--u));
   z-index: 6;
 }
 
@@ -93,7 +89,7 @@
 .shc-title-plate {
   position: relative;
   box-sizing: border-box;
-  width: 90.7%;
+  width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u));
   flex: 0 0 calc(83 * var(--u));
   height: calc(83 * var(--u));
   display: flex;

@@ -2192,6 +2192,39 @@ describe("composer chrome", () => {
     expect(mockNews).toContain("extractTradeStoryIds");
   });
 
+  it("keeps circled BA off title boxes with equal top/right inset", () => {
+    expect(sheet).toContain("--ba-size: 72");
+    expect(sheet).toContain("--ba-inset: 22");
+    expect(sheet).toContain("--ba-gap: 12");
+    expect(sheet).toContain("--ba-clearance:");
+    expect(sheet).toContain("top: calc(var(--ba-inset, 22) * var(--u))");
+    expect(sheet).toContain("right: calc(var(--ba-inset, 22) * var(--u))");
+    const pyramidCss = readFileSync(
+      join(root, "pyramidComposer/pyramidComposer.css"),
+      "utf8",
+    );
+    expect(pyramidCss).toContain(
+      "padding: calc(22 * var(--u)) calc(var(--ba-clearance, 106) * var(--u)) 0",
+    );
+    const smoCss = readFileSync(
+      join(root, "sixthManOddsComposer/sixthManOddsComposer.css"),
+      "utf8",
+    );
+    expect(smoCss).toContain(
+      "padding: calc(22 * var(--u)) calc(var(--ba-clearance, 106) * var(--u))",
+    );
+    const rankedCss = readFileSync(
+      join(root, "rankedLineupsComposer/rankedLineupsComposer.css"),
+      "utf8",
+    );
+    expect(rankedCss).toContain(
+      "width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u))",
+    );
+    expect(sheet).toContain(
+      "width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u))",
+    );
+  });
+
   it("ships Mock Trade receive as one top-of-column fade kicker", () => {
     const mockGraphic = readFileSync(
       join(root, "mockTradeComposer/MockTradeGraphic.tsx"),

@@ -1,3 +1,4 @@
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import { GRAPHIC_HEIGHT, GRAPHIC_WIDTH } from "./rankingState";
 
 /** Fraction of the 4:5 board given to the header (brand + banner). */
@@ -80,7 +81,7 @@ export const bannerBoardRect = (scale = 1, boardH = GRAPHIC_HEIGHT) => {
   const width = GRAPHIC_WIDTH * scale;
   const height = boardH * scale;
   const headerH = Math.round(GRAPHIC_HEIGHT * scale * HEADER_RATIO);
-  const x = Math.round(width * 0.045);
+  const x = Math.round(composerBaClearance() * scale);
   const w = width - 2 * x;
   const y = (BRAND_SLOT + BANNER_MARGIN_TOP) * scale;
   const h = headerH - y - BANNER_MARGIN_BOTTOM * scale;

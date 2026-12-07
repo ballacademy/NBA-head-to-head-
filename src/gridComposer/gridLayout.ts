@@ -1,3 +1,4 @@
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import {
   GRAPHIC_HEIGHT,
   GRAPHIC_WIDTH,
@@ -53,8 +54,8 @@ export const gridBoardHeight = (story: boolean, square: boolean) => {
 export const gridHeaderStack = (
   draft: Pick<GridDraft, "showTitle" | "showKicker" | "showBrand">,
 ): GridHeaderStack => {
-  const x = GRID_PAD;
-  const w = GRAPHIC_WIDTH - GRID_PAD * 2;
+  const x = composerBaClearance();
+  const w = GRAPHIC_WIDTH - x * 2;
   let y = GRID_PAD / 2;
   const brand =
     draft.showBrand !== false

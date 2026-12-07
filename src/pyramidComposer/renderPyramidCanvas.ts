@@ -51,6 +51,7 @@ import {
   opaqueSpanFromAlphas,
   pyramidCellRect,
   pyramidSlotCount,
+  pyramidTitlePlate,
 } from "./pyramidLayout";
 import { pyramidSlotPops, pyramidTitle, type PyramidSlot } from "./pyramidState";
 
@@ -589,10 +590,11 @@ export const renderPyramidCanvas = async (
 
   context.textAlign = "center";
   context.textBaseline = "middle";
-  const plateX = 48 * s;
-  const plateW = width - 96 * s;
-  const plateY = PYR_TITLE_Y * s;
-  const plateH = PYR_TITLE_H * s;
+  const plate = pyramidTitlePlate(GRAPHIC_WIDTH);
+  const plateX = plate.x * s;
+  const plateW = plate.w * s;
+  const plateY = plate.y * s;
+  const plateH = plate.h * s;
   context.fillStyle = "#1c1c1c";
   context.fillRect(plateX, plateY, plateW, plateH);
   context.strokeStyle = "#fff";

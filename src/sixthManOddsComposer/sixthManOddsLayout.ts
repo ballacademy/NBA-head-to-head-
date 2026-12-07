@@ -1,3 +1,4 @@
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import {
   GRAPHIC_HEIGHT,
   GRAPHIC_WIDTH,
@@ -5,7 +6,7 @@ import {
 } from "../standingsComposer/rankingState";
 
 export const SMO_HEADER = 228;
-export const SMO_LOCKUP_INSET_X = 56;
+export const SMO_LOCKUP_INSET_X = composerBaClearance();
 export const SMO_LOCKUP_INSET_Y = 22;
 export const SMO_PAD_X = 28;
 export const SMO_LOGO = 0.7;

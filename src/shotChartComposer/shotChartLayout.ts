@@ -1,3 +1,4 @@
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import { COURT_FLOOR } from "../standingsComposer/headerTexture";
 import {
   GRAPHIC_HEIGHT,
@@ -25,7 +26,7 @@ export const THREE_R_FT = 23.75;
 export const SHOT_HEADER_PAD = 8;
 export const SHOT_BRAND_H = 28;
 export const SHOT_PLATE_Y = SHOT_HEADER_PAD + SHOT_BRAND_H;
-export const SHOT_PLATE_X = 48;
+export const SHOT_PLATE_X = composerBaClearance();
 export const SHOT_TITLE_SIZE = 44;
 export const SHOT_TITLE_LINE = 0.92;
 export const SHOT_TITLE_PAD = 14;

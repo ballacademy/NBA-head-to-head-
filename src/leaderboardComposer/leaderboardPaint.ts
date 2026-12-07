@@ -7,6 +7,10 @@ import {
 } from "../instagramComposer/composerLook";
 import { readComposerBaCorner } from "../instagramComposer/composerBaCorner";
 import {
+  COMPOSER_BA_INSET,
+  COMPOSER_BA_SIZE,
+} from "../instagramComposer/composerBaMark";
+import {
   applyPhotoGrade,
   canvasGradeFilter,
 } from "../instagramComposer/photoGrade";
@@ -57,9 +61,10 @@ export const RANK_BRONZE = "#c47a3a";
 
 export const rankMetalFill = (rank: number, quiet = "rgba(255,255,255,0.55)") =>
   rank === 1 ? RANK_GOLD : rank === 2 ? RANK_SILVER : rank === 3 ? RANK_BRONZE : quiet;
+
 export const BA_SRC = "/ba-logo-circled.png";
-export const BA_SIZE = 72;
-export const BA_INSET = 42;
+export const BA_SIZE = COMPOSER_BA_SIZE;
+export const BA_INSET = COMPOSER_BA_INSET;
 
 export const loadImage = (src: string) =>
   new Promise<HTMLImageElement | null>((resolve) => {

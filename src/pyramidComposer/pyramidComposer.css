@@ -43,7 +43,7 @@
   align-items: center;
   justify-content: center;
   min-height: 0;
-  padding: calc(22 * var(--u)) calc(48 * var(--u)) 0;
+  padding: calc(22 * var(--u)) calc(var(--ba-clearance, 106) * var(--u)) 0;
   pointer-events: none;
 }
 
@@ -54,7 +54,7 @@
 
 .pyr-title-plate {
   box-sizing: border-box;
-  width: calc(100% - 48 * var(--u));
+  width: 100%;
   height: calc(96 * var(--u));
   display: flex;
   align-items: center;

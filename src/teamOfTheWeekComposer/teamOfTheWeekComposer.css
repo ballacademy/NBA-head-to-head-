@@ -40,10 +40,6 @@
 }
 
 .totw-board .composer-ba {
-  top: calc(12 * var(--u));
-  right: calc(18 * var(--u));
-  width: calc(64 * var(--u));
-  height: calc(64 * var(--u));
   z-index: 4;
 }
 
@@ -54,7 +50,7 @@
   z-index: 4;
   min-height: 0;
   overflow: visible;
-  padding: 0 calc(48 * var(--u));
+  padding: 0 calc(var(--ba-clearance, 106) * var(--u));
 }
 
 .totw-brand {

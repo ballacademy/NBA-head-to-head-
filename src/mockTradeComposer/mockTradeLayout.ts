@@ -1,4 +1,8 @@
 import {
+  COMPOSER_BA_SIZE,
+  titlePlateClearOfBa,
+} from "../instagramComposer/composerBaMark";
+import {
   GRAPHIC_HEIGHT,
   GRAPHIC_WIDTH,
   STORY_DESIGN_HEIGHT,
@@ -15,7 +19,7 @@ export const MT_TITLE_TOP = 22;
 export const MT_TITLE_H = 78;
 export const MT_TITLE_SIZE = 40;
 export const MT_GAP = 10;
-export const MT_BA = 58;
+export const MT_BA = COMPOSER_BA_SIZE;
 export const MT_CHIP_H = 64;
 export const MT_CHIP_GAP = 10;
 export const MT_CHIP_INSET = 12;
@@ -143,17 +147,21 @@ export const mockTradeLayout = (
 ): MockTradeBoardLayout => {
   const n = teamCount === 3 ? 3 : 2;
   const boardH = mockTradeBoardHeight(story);
-  const title: MockTradeRect = {
-    x: MT_PAD,
+  const plate = titlePlateClearOfBa(GRAPHIC_WIDTH, {
     y: MT_TITLE_TOP,
-    w: GRAPHIC_WIDTH - MT_PAD * 2,
     h: MT_TITLE_H,
+  });
+  const title: MockTradeRect = {
+    x: plate.x,
+    y: plate.y,
+    w: plate.w,
+    h: plate.h,
   };
   const ba: MockTradeRect = {
-    x: GRAPHIC_WIDTH - MT_PAD - 10 - MT_BA,
-    y: MT_TITLE_TOP + (MT_TITLE_H - MT_BA) / 2,
-    w: MT_BA,
-    h: MT_BA,
+    x: plate.ba.x,
+    y: plate.ba.y,
+    w: plate.ba.w,
+    h: plate.ba.h,
   };
   const bodyY = MT_TITLE_TOP + MT_TITLE_H + MT_GAP;
   const bodyH = boardH - bodyY - MT_PAD;

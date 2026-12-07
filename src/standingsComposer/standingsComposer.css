@@ -1023,25 +1023,67 @@ main.sc-stage {
   --frame-color: #0a0a0a;
 }
 
+.ig-board,
+.et-board,
+.pyr-board,
+.rl-board,
+.smo-board,
+.plb-board,
+.lb-board,
+.gp-board,
+.mt-board,
+.pk-board,
+.shc-board,
+.totw-board,
+.twp-board,
+.tws-board,
+.ls-board,
+.dr-board,
+.pn-board,
+.hl-board,
+.pi-board,
+.qt-board,
+.stc-board,
+.scc-board,
+.plt-board,
+.sb-board,
+.inj-board,
+.sch-board {
+  --ba-size: 72;
+  --ba-inset: 22;
+  --ba-gap: 12;
+  --ba-clearance: calc(var(--ba-inset) + var(--ba-size) + var(--ba-gap));
+}
+
 .composer-ba {
   position: absolute;
-  top: calc(42 * var(--u));
-  right: calc(42 * var(--u));
-  width: calc(72 * var(--u));
-  height: calc(72 * var(--u));
+  top: calc(var(--ba-inset, 22) * var(--u));
+  right: calc(var(--ba-inset, 22) * var(--u));
+  width: calc(var(--ba-size, 72) * var(--u));
+  height: calc(var(--ba-size, 72) * var(--u));
   object-fit: contain;
   pointer-events: none;
   z-index: 3;
 }
 
 .sc-root[data-ba-corner="top-left"] .composer-ba {
-  left: calc(22 * var(--u));
+  left: calc(var(--ba-inset, 22) * var(--u));
   right: auto;
 }
 
 .sc-root[data-ba-corner="bottom-right"] .composer-ba {
   top: auto;
-  bottom: calc(22 * var(--u));
+  bottom: calc(var(--ba-inset, 22) * var(--u));
+}
+
+.rl-title-plate,
+.shc-title-plate,
+.lb-title-box,
+.tk-title-plate {
+  max-width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u));
+  margin-left: auto;
+  margin-right: auto;
+  box-sizing: border-box;
 }
 
 .ig-board.is-none,
@@ -1171,7 +1213,7 @@ main.sc-stage {
 
 .ig-banner {
   position: relative;
-  width: 91%;
+  width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u));
   flex: 1;
   margin: calc(16 * var(--u)) 0 calc(14 * var(--u));
   min-height: 0;

@@ -8,6 +8,10 @@ import {
 } from "../instagramComposer/composerLook";
 import { readComposerBaCorner } from "../instagramComposer/composerBaCorner";
 import {
+  COMPOSER_BA_INSET,
+  COMPOSER_BA_SIZE,
+} from "../instagramComposer/composerBaMark";
+import {
   formatComposerPersonName,
   readComposerNameStyle,
 } from "../instagramComposer/composerNameStyle";
@@ -295,11 +299,11 @@ export const renderGridCanvas = async (input: GridRenderInput, scale = 2) => {
   if (input.showBa !== false) {
     const ba = await loadImage("/ba-logo-circled.png");
     if (ba) {
-      const size = 72 * s;
-      const pad = 42 * s;
+      const size = COMPOSER_BA_SIZE * s;
+      const pad = COMPOSER_BA_INSET * s;
       const corner = readComposerBaCorner();
-      const bx = corner === "top-left" ? 22 * s : width - pad - size;
-      const by = corner === "bottom-right" ? height - 22 * s - size : pad;
+      const bx = corner === "top-left" ? pad : width - pad - size;
+      const by = corner === "bottom-right" ? height - pad - size : pad;
       if (input.purpleFlair) {
         paintPurpleBaGlow(context, bx, by, size);
       }

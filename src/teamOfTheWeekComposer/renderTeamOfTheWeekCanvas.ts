@@ -10,6 +10,10 @@ import {
   paintTeamHairline,
   type ComposerLook,
 } from "../instagramComposer/composerLook";
+import {
+  COMPOSER_BA_INSET,
+  COMPOSER_BA_SIZE,
+} from "../instagramComposer/composerBaMark";
 import { drawPlayerNameFade } from "../instagramComposer/drawPlayerNameFade";
 import {
   applyPhotoGrade,
@@ -385,8 +389,8 @@ export const renderTeamOfTheWeekCanvas = async (
   if (input.showBa) {
     const ba = await loadImage("/ba-logo-circled.png");
     if (ba) {
-      const size = 72 * s;
-      const inset = 42 * s;
+      const size = COMPOSER_BA_SIZE * s;
+      const inset = COMPOSER_BA_INSET * s;
       if (input.purpleFlair) {
         paintPurpleBaGlow(context, width - inset - size, inset, size);
       }

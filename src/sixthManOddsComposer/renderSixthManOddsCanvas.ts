@@ -7,6 +7,8 @@ import {
 } from "../instagramComposer/composerLook";
 import { GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
 import {
+  BA_INSET,
+  BA_SIZE,
   BA_SRC,
   loadImage,
   paintLeaderFrame,
@@ -229,8 +231,8 @@ export const renderSixthManOddsCanvas = async (
   if (input.showBa !== false) {
     const ba = await loadImage(BA_SRC);
     if (ba) {
-      const size = 64 * s;
-      const inset = 28 * s;
+      const size = BA_SIZE * s;
+      const inset = BA_INSET * s;
       const x = width - inset - size;
       const y = inset;
       if (input.purpleFlair) {

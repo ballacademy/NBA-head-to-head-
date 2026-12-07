@@ -6,6 +6,7 @@ import {
 } from "../standingsComposer/rankingState";
 import {
   SMO_HEADER,
+  SMO_LOCKUP_INSET_X,
   sixthManOddsLayout,
   sixthManOddsLockup,
 } from "./sixthManOddsLayout";
@@ -75,9 +76,9 @@ describe("6MOY odds pack", () => {
   it("keeps a studded lockup inset from the metal header band", () => {
     const layout = sixthManOddsLayout(10, GRAPHIC_HEIGHT);
     const lockup = sixthManOddsLockup(layout);
-    expect(lockup.x).toBe(56);
+    expect(lockup.x).toBe(SMO_LOCKUP_INSET_X);
     expect(lockup.y).toBe(22);
-    expect(lockup.w).toBe(GRAPHIC_WIDTH - 112);
+    expect(lockup.w).toBe(GRAPHIC_WIDTH - SMO_LOCKUP_INSET_X * 2);
     expect(lockup.h).toBe(SMO_HEADER - 44);
     expect(lockup.h).toBeLessThan(layout.header.h);
   });

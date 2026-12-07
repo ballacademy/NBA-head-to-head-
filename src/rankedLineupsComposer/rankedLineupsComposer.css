@@ -85,7 +85,7 @@
 .rl-title-plate {
   position: relative;
   box-sizing: border-box;
-  width: calc(100% - 96 * var(--u));
+  width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u));
   flex: 0 0 calc(var(--title-box-h, 115) * var(--u));
   height: calc(var(--title-box-h, 115) * var(--u));
   display: flex;

@@ -21,6 +21,10 @@ import {
   canvasGradeFilter,
 } from "../instagramComposer/photoGrade";
 import { paintPhotoVignette } from "../instagramComposer/photoVignette";
+import {
+  COMPOSER_BA_INSET as BA_INSET,
+  COMPOSER_BA_SIZE as BA_SIZE,
+} from "../instagramComposer/composerBaMark";
 import { loadCorsImage } from "../lib/playerHeadshots";
 import { coverPanDraw } from "../playerOfTheDayComposer/playerOfTheDayLayout";
 import {
@@ -559,8 +563,8 @@ export const renderRankedLineupsCanvas = async (
   if (input.showBa) {
     const ba = await loadImage("/ba-logo-circled.png");
     if (ba) {
-      const size = 72 * s;
-      const inset = 42 * s;
+      const size = BA_SIZE * s;
+      const inset = BA_INSET * s;
       if (input.purpleFlair) {
         paintPurpleBaGlow(context, width - inset - size, inset, size);
       }

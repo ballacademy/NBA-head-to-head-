@@ -1,4 +1,8 @@
 import {
+  COMPOSER_BA_INSET,
+  COMPOSER_BA_SIZE,
+} from "../instagramComposer/composerBaMark";
+import {
   clipToInnerFrame,
   frameColor,
   paintCellFrame,
@@ -560,8 +564,8 @@ export const renderEveryTeamCanvas = async (
   if (input.showBa) {
     const ba = await loadImage("/ba-logo-circled.png");
     if (ba) {
-      const size = 72 * scale;
-      const inset = 42 * scale;
+      const size = COMPOSER_BA_SIZE * scale;
+      const inset = COMPOSER_BA_INSET * scale;
       if (input.purpleFlair) {
         paintPurpleBaGlow(context, width - inset - size, inset, size);
       }

@@ -12,7 +12,8 @@
   display: grid;
   grid-template-rows: calc(100 * var(--u)) 1fr;
   gap: calc(28 * var(--u));
-  padding: calc(36 * var(--u)) calc(56 * var(--u)) calc(48 * var(--u));
+  padding: calc(36 * var(--u)) calc(var(--ba-clearance, 106) * var(--u))
+    calc(48 * var(--u));
   box-sizing: border-box;
   background-color: #0b0b0b;
   background-image: url("/composer-background-texture.png");

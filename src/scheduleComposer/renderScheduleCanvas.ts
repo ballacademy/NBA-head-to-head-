@@ -1,4 +1,8 @@
 import {
+  COMPOSER_BA_INSET,
+  COMPOSER_BA_SIZE,
+} from "../instagramComposer/composerBaMark";
+import {
   paintCellFrame,
   paintPurpleBaGlow,
   type ComposerLook,
@@ -153,8 +157,8 @@ export const renderScheduleCanvas = async (
   if (input.showBa) {
     const ba = await loadImage("/ba-logo-circled.png");
     if (ba) {
-      const size = 56 * s;
-      const inset = 24 * s;
+      const size = COMPOSER_BA_SIZE * s;
+      const inset = COMPOSER_BA_INSET * s;
       if (input.purpleFlair) {
         paintPurpleBaGlow(context, width - inset - size, inset, size);
       }

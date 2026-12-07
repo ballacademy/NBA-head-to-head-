@@ -1,4 +1,11 @@
 import {
+  COMPOSER_BA_GAP,
+  COMPOSER_BA_INSET,
+  COMPOSER_BA_SIZE,
+  composerBaClearance,
+  composerBaRect,
+} from "../instagramComposer/composerBaMark";
+import {
   GRAPHIC_ASPECT,
   GRAPHIC_HEIGHT,
   GRAPHIC_WIDTH,
@@ -19,8 +26,24 @@ export const PYR_TITLE_Y = 22;
 export const PYR_TITLE_H = 96;
 export const PYR_TITLE_SIZE = 54;
 export const PYR_TITLE_TRACK = 0.04;
-export const PYR_BA_SIZE = 72;
-export const PYR_BA_INSET = 36;
+export const PYR_BA_SIZE = COMPOSER_BA_SIZE;
+export const PYR_BA_INSET = COMPOSER_BA_INSET;
+export const PYR_BA_GAP = COMPOSER_BA_GAP;
+export const PYR_TITLE_SIDE = composerBaClearance(
+  PYR_BA_SIZE,
+  PYR_BA_INSET,
+  PYR_BA_GAP,
+);
+
+export const pyramidTitlePlate = (boardW = GRAPHIC_WIDTH) => ({
+  x: PYR_TITLE_SIDE,
+  y: PYR_TITLE_Y,
+  w: boardW - PYR_TITLE_SIDE * 2,
+  h: PYR_TITLE_H,
+});
+
+export const pyramidBaRect = (boardW = GRAPHIC_WIDTH) =>
+  composerBaRect(boardW, PYR_BA_SIZE, PYR_BA_INSET);
 export const PYR_POP_RATIO = 0.34;
 export const PYR_POP_GUTTER = 14;
 /** Kyber cell fill — electric violet blade, not magenta studs. */
