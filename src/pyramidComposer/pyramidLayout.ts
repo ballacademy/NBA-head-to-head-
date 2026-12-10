@@ -18,10 +18,14 @@ export const PYR_MAX_ROWS = 6;
 export const PYR_DEFAULT_ROWS = 4;
 export const PYR_PAD_X = 28;
 export const PYR_COL_GAP = 12;
+/** Side inset floor when squares grow to fill height. */
+export const PYR_MIN_PAD_X = 12;
+/** Column air floor — rows stay a stack, not touching. */
+export const PYR_MIN_COL_GAP = 10;
 export const PYR_PAD_BOTTOM = 36;
 /** Intentional air between the title plate and row 1 — not leftover metal. */
 export const PYR_STACK_TOP = 20;
-/** Floor between rows; leftover 4:5 / 9:16 height stretches the gap so the stack sits on the bottom inset. */
+/** Tight gap between rows. Leftover height grows the squares, not this gap. */
 export const PYR_ROW_GAP = 16;
 export const PYR_QUIET_FRAME = 4;
 export const PYR_BRAND_Y = 14;
@@ -116,11 +120,14 @@ export interface PyramidMetrics {
   rowCount: number;
   slotCount: number;
   cell: number;
+  cellW: number;
+  cellH: number;
   pop: number;
   rowGap: number;
   colGap: number;
   originY: number;
   padTop: number;
+  padX: number;
 }
 
 export const pyramidMetrics = (
@@ -129,24 +136,40 @@ export const pyramidMetrics = (
 ): PyramidMetrics => {
   const rows = pyramidRowsFor(rowCount);
   const n = rows.length;
-  const colGap = PYR_COL_GAP;
-  const titleBottom = PYR_HEADER_H;
-  const cell = (GRAPHIC_WIDTH - PYR_PAD_X * 2 - colGap * (n - 1)) / n;
   const padTop = PYR_STACK_TOP;
-  const originY = titleBottom + padTop;
-  const stackH = Math.max(n * cell, boardH - originY - PYR_PAD_BOTTOM);
-  const fillGap = n > 1 ? (stackH - n * cell) / (n - 1) : 0;
-  const rowGap = n > 1 ? Math.max(PYR_ROW_GAP, fillGap) : 0;
+  const originY = PYR_HEADER_H + padTop;
+  const rowGap = n > 1 ? PYR_ROW_GAP : 0;
+  const stackH = Math.max(0, boardH - originY - PYR_PAD_BOTTOM);
+  const cellH = n > 0 ? (stackH - (n - 1) * rowGap) / n : 0;
+  const widthFor = (cellW: number, colGap: number, padX: number) =>
+    n * cellW + Math.max(0, n - 1) * colGap + 2 * padX;
+  let colGap = PYR_COL_GAP;
+  let padX = PYR_PAD_X;
+  let cellW = cellH;
+  if (widthFor(cellW, colGap, padX) > GRAPHIC_WIDTH) {
+    colGap = PYR_MIN_COL_GAP;
+    padX = PYR_MIN_PAD_X;
+    cellW = cellH;
+    if (widthFor(cellW, colGap, padX) > GRAPHIC_WIDTH) {
+      cellW =
+        (GRAPHIC_WIDTH - 2 * padX - Math.max(0, n - 1) * colGap) / n;
+    }
+  } else {
+    padX = (GRAPHIC_WIDTH - (n * cellW + Math.max(0, n - 1) * colGap)) / 2;
+  }
   return {
     rows,
     rowCount: n,
     slotCount: pyramidSlotCount(n),
-    cell,
+    cell: cellW,
+    cellW,
+    cellH,
     pop: 0,
     rowGap,
     colGap,
     originY,
     padTop,
+    padX,
   };
 };
 
@@ -171,14 +194,14 @@ export const pyramidCellRect = (
 ) => {
   const metrics = pyramidMetrics(rowCount, boardH);
   const { row, col, count } = pyramidRowOf(index, rowCount);
-  const totalW = count * metrics.cell + (count - 1) * metrics.colGap;
-  const x = (GRAPHIC_WIDTH - totalW) / 2 + col * (metrics.cell + metrics.colGap);
-  const y = metrics.originY + row * (metrics.cell + metrics.rowGap);
+  const totalW = count * metrics.cellW + (count - 1) * metrics.colGap;
+  const x = (GRAPHIC_WIDTH - totalW) / 2 + col * (metrics.cellW + metrics.colGap);
+  const y = metrics.originY + row * (metrics.cellH + metrics.rowGap);
   return {
     x,
     y,
-    w: metrics.cell,
-    h: metrics.cell,
+    w: metrics.cellW,
+    h: metrics.cellH,
     pop: metrics.pop,
     row,
     col,

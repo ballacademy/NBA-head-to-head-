@@ -139,9 +139,11 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
         style={
           {
             ["--u" as string]: `${unit}px`,
-            ["--pyr-cell" as string]: String(metrics.cell),
+            ["--pyr-cell" as string]: String(metrics.cellW),
+            ["--pyr-cell-h" as string]: String(metrics.cellH),
             ["--pyr-col-gap" as string]: String(metrics.colGap),
             ["--pyr-row-gap" as string]: String(metrics.rowGap),
+            ["--pyr-pad-x" as string]: String(metrics.padX),
             ["--pyr-pop" as string]: "0",
             ["--pyr-pad-top" as string]: String(metrics.padTop),
             ["--pyr-header-h" as string]: String(PYR_HEADER_H),

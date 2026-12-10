@@ -90,29 +90,33 @@ describe("pyramid composer", () => {
     for (const rows of [4, 5, 6] as const) {
       const metrics = pyramidMetrics(rows);
       expect(metrics.pop).toBe(0);
-      expect(metrics.rowGap).toBeGreaterThanOrEqual(PYR_ROW_GAP);
+      expect(metrics.rowGap).toBe(PYR_ROW_GAP);
       expect(metrics.padTop).toBe(PYR_STACK_TOP);
       expect(metrics.originY).toBe(titleBottom + PYR_STACK_TOP);
       expect(
         metrics.originY +
-          metrics.rowCount * metrics.cell +
+          metrics.rowCount * metrics.cellH +
           (metrics.rowCount - 1) * metrics.rowGap,
       ).toBeCloseTo(GRAPHIC_HEIGHT - PYR_PAD_BOTTOM);
       const first = pyramidCellRect(0, rows);
       expect(first.y - titleBottom).toBe(PYR_STACK_TOP);
       expect(first.pop).toBe(0);
-      expect(first.w).toBe(first.h);
+      expect(first.h).toBeGreaterThanOrEqual(first.w);
+      expect(first.w).toBeGreaterThan(150);
       const last = pyramidCellRect(metrics.slotCount - 1, rows);
       expect(GRAPHIC_HEIGHT - (last.y + last.h)).toBeCloseTo(PYR_PAD_BOTTOM);
+      expect(last.x).toBeGreaterThanOrEqual(0);
+      expect(last.x + last.w).toBeLessThanOrEqual(GRAPHIC_WIDTH);
     }
     const story = pyramidMetrics(4, STORY_DESIGN_HEIGHT);
     expect(story.originY).toBe(pyramidMetrics(4).originY);
     expect(story.padTop).toBe(PYR_STACK_TOP);
-    expect(story.rowGap).toBeGreaterThan(pyramidMetrics(4).rowGap);
+    expect(story.rowGap).toBe(PYR_ROW_GAP);
+    expect(story.cellH).toBeGreaterThan(pyramidMetrics(4).cellH);
     expect(
-      story.originY + 4 * story.cell + 3 * story.rowGap,
+      story.originY + 4 * story.cellH + 3 * story.rowGap,
     ).toBeCloseTo(STORY_DESIGN_HEIGHT - PYR_PAD_BOTTOM);
-    expect(pyramidMetrics(6).cell).toBeLessThan(pyramidMetrics(4).cell);
+    expect(pyramidMetrics(6).cellW).toBeLessThan(pyramidMetrics(4).cellW);
     expect(PYR_CELL).toBe(pyramidMetrics(PYR_DEFAULT_ROWS).cell);
     expect(PYR_CELL).toBeGreaterThan(200);
     expect(pyramidCellRect(0).x).toBeGreaterThan(pyramidCellRect(6).x);

@@ -6,6 +6,7 @@
   --frame-w: calc(4 * var(--u));
   --ig-poster: Montserrat, ui-sans-serif, system-ui, sans-serif;
   --pyr-cell: 248;
+  --pyr-cell-h: 248;
   --pyr-col-gap: 12;
   --pyr-row-gap: 16;
   --pyr-pop: 0;
@@ -140,7 +141,7 @@
   display: grid;
   grid-template-columns: repeat(var(--cols), calc(var(--pyr-cell) * var(--u)));
   gap: calc(var(--pyr-col-gap) * var(--u));
-  height: calc(var(--pyr-cell) * var(--u));
+  height: calc(var(--pyr-cell-h, var(--pyr-cell)) * var(--u));
   overflow: hidden;
   z-index: var(--z);
 }
@@ -148,7 +149,7 @@
 .pyr-cell {
   position: relative;
   width: calc(var(--pyr-cell) * var(--u));
-  height: calc(var(--pyr-cell) * var(--u));
+  height: calc(var(--pyr-cell-h, var(--pyr-cell)) * var(--u));
   min-width: 0;
   min-height: 0;
   overflow: hidden;
