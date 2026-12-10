@@ -1,11 +1,9 @@
 import {
-  frameColor,
-  paintCellFrameEdges,
+  paintCellFrame,
   paintPurpleBaGlow,
   paintPurpleCornerBloom,
   paintPurplePlateEdge,
   type ComposerLook,
-  type FrameEdge,
 } from "../instagramComposer/composerLook";
 import {
   formatComposerName,
@@ -24,42 +22,38 @@ import {
 import {
   BANNER_STUD_STEP,
   FIELD_TEXTURE_SRC,
+  drawBannerInterior,
   drawCoveredTexture,
   paintBoardField,
 } from "../standingsComposer/headerTexture";
 import { canvasToPngBlob } from "../standingsComposer/renderStandingsCanvas";
-import { STORY_DESIGN_HEIGHT } from "../standingsComposer/rankingState";
-import { getTeam } from "../standingsComposer/teams";
+import {
+  STORY_DESIGN_HEIGHT,
+  standingsBrandLabel,
+} from "../standingsComposer/rankingState";
 import {
   GRAPHIC_HEIGHT,
   GRAPHIC_WIDTH,
   PYR_BA_INSET,
   PYR_BA_SIZE,
+  PYR_BRAND_H,
+  PYR_BRAND_SIZE,
+  PYR_BRAND_TRACK,
+  PYR_BRAND_Y,
   PYR_CELL_FILL,
   PYR_CELL_STUD,
-  PYR_CUTOUT_ALPHA,
-  PYR_CUTOUT_BAND,
-  PYR_CUTOUT_DILATE,
   PYR_DEFAULT_ROWS,
-  PYR_POP_RIM,
-  PYR_POP_RIM_GLOW,
-  PYR_QUIET_FRAME,
-  PYR_TITLE_H,
   PYR_TITLE_SIZE,
   PYR_TITLE_TRACK,
-  PYR_TITLE_Y,
-  opaqueSpanFromAlphas,
   pyramidCellRect,
   pyramidSlotCount,
   pyramidTitlePlate,
 } from "./pyramidLayout";
-import { pyramidSlotPops, pyramidTitle, type PyramidSlot } from "./pyramidState";
+import { DEFAULT_BRAND, pyramidTitle, type PyramidSlot } from "./pyramidState";
 
 export { canvasToPngBlob };
 
 const POSTER_FONT = "Montserrat, ui-sans-serif, system-ui, sans-serif";
-const FRAME_FRONT: FrameEdge[] = ["right", "bottom", "left"];
-const FRAME_ALL: FrameEdge[] = ["top", "right", "bottom", "left"];
 
 const paintPyramidCellFill = (
   context: CanvasRenderingContext2D,
@@ -69,34 +63,11 @@ const paintPyramidCellFill = (
   w: number,
   h: number,
   scale: number,
-  purpleFlair: boolean,
-  teamFrom?: string | null,
-  teamTo?: string | null,
 ) => {
   context.save();
   context.beginPath();
   context.rect(x, y, w, h);
   context.clip();
-  if (!purpleFlair) {
-    if (teamFrom && teamTo) {
-      const fill = context.createLinearGradient(x, y, x + w, y + h);
-      fill.addColorStop(0, teamFrom);
-      fill.addColorStop(1, teamTo);
-      context.fillStyle = fill;
-    } else {
-      context.fillStyle = "#161616";
-    }
-    context.fillRect(x, y, w, h);
-    if (texture) {
-      context.globalAlpha = teamFrom ? 0.38 : 1;
-      context.globalCompositeOperation = teamFrom ? "overlay" : "source-over";
-      drawCoveredTexture(context, texture, x, y, w, h);
-      context.globalAlpha = 1;
-      context.globalCompositeOperation = "source-over";
-    }
-    context.restore();
-    return;
-  }
   context.fillStyle = PYR_CELL_FILL;
   context.fillRect(x, y, w, h);
   const blade = context.createLinearGradient(x, y, x + w, y + h);
@@ -133,45 +104,6 @@ const paintPyramidCellFill = (
       context.arc(px + inset + size / 2, py + inset + size / 2, size / 2, 0, Math.PI * 2);
       context.fill();
     }
-  }
-  context.restore();
-};
-
-const paintGappedTopStroke = (
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  line: number,
-  color: string,
-  gap: { left: number; right: number } | null,
-) => {
-  if (line <= 0 || w <= 0) {
-    return;
-  }
-  const inset = line / 2;
-  const top = y + inset;
-  const segments = gap
-    ? [
-        [x + inset, x + gap.left],
-        [x + gap.right, x + w - inset],
-      ]
-    : [[x + inset, x + w - inset]];
-  context.save();
-  context.strokeStyle = color;
-  context.lineWidth = line;
-  context.lineCap = "butt";
-  context.lineJoin = "miter";
-  context.shadowBlur = 0;
-  context.shadowColor = "transparent";
-  for (const [from, to] of segments) {
-    if (to - from < line) {
-      continue;
-    }
-    context.beginPath();
-    context.moveTo(from, top);
-    context.lineTo(to, top);
-    context.stroke();
   }
   context.restore();
 };
@@ -217,139 +149,6 @@ const drawSlotPhoto = (
   applyPhotoGrade(context, x, drawY, w, drawH, photoGrade);
 };
 
-const makeSlotSprite = (
-  photo: HTMLImageElement,
-  w: number,
-  h: number,
-  pop: number,
-  pan: PyramidSlot["pan"],
-  photoGrade = false,
-) => {
-  const sprite = document.createElement("canvas");
-  sprite.width = Math.max(1, Math.round(w));
-  sprite.height = Math.max(1, Math.round(h + pop));
-  const spriteCtx = sprite.getContext("2d", { willReadFrequently: true });
-  if (!spriteCtx) {
-    return null;
-  }
-  drawSlotPhoto(
-    spriteCtx,
-    photo,
-    0,
-    0,
-    sprite.width,
-    sprite.height,
-    pan,
-    photoGrade,
-  );
-  return sprite;
-};
-
-const headGapAtCellTop = (
-  sprite: HTMLCanvasElement,
-  pop: number,
-  scale: number,
-  bandPad: number,
-): { left: number; right: number } | null => {
-  const spriteCtx = sprite.getContext("2d", { willReadFrequently: true });
-  if (!spriteCtx) {
-    return null;
-  }
-  const dilate = Math.round(PYR_CUTOUT_DILATE * scale);
-  const bandTop = Math.max(0, Math.floor(pop - bandPad));
-  const bandBottom = Math.min(
-    sprite.height,
-    Math.ceil(pop + PYR_CUTOUT_BAND * scale),
-  );
-  const bandH = Math.max(1, bandBottom - bandTop);
-  const pixels = spriteCtx.getImageData(0, bandTop, sprite.width, bandH).data;
-  const columns = new Uint8Array(sprite.width);
-  for (let row = 0; row < bandH; row += 1) {
-    for (let col = 0; col < sprite.width; col += 1) {
-      const alpha = pixels[(row * sprite.width + col) * 4 + 3]!;
-      if (alpha > columns[col]!) {
-        columns[col] = alpha;
-      }
-    }
-  }
-  return opaqueSpanFromAlphas(columns, PYR_CUTOUT_ALPHA, dilate);
-};
-
-const paintPopHeadRim = (
-  context: CanvasRenderingContext2D,
-  sprite: HTMLCanvasElement,
-  x: number,
-  drawY: number,
-  pop: number,
-  scale: number,
-) => {
-  const spriteCtx = sprite.getContext("2d", { willReadFrequently: true });
-  if (!spriteCtx) {
-    return;
-  }
-  const width = sprite.width;
-  const popRow = Math.max(1, Math.round(pop));
-  const glow = Math.max(3, Math.round(PYR_POP_RIM_GLOW * scale));
-  const tight = Math.max(2, Math.round(PYR_POP_RIM * scale));
-  const readH = Math.min(sprite.height, popRow + glow + 2);
-  const src = spriteCtx.getImageData(0, 0, width, readH).data;
-  const out = spriteCtx.createImageData(width, readH);
-  const dst = out.data;
-  const opaque = (cx: number, cy: number) => {
-    if (cx < 0 || cy < 0 || cx >= width || cy >= readH) {
-      return false;
-    }
-    return src[(cy * width + cx) * 4 + 3]! > PYR_CUTOUT_ALPHA;
-  };
-  const stamp = (
-    radius: number,
-    red: number,
-    green: number,
-    blue: number,
-    alpha: number,
-  ) => {
-    const r2 = radius * radius;
-    for (let row = 0; row < popRow; row += 1) {
-      for (let col = 0; col < width; col += 1) {
-        if (opaque(col, row)) {
-          continue;
-        }
-        let hit = false;
-        for (let dy = -radius; dy <= radius && !hit; dy += 1) {
-          for (let dx = -radius; dx <= radius; dx += 1) {
-            if (dx * dx + dy * dy > r2) {
-              continue;
-            }
-            if (opaque(col + dx, row + dy)) {
-              hit = true;
-              break;
-            }
-          }
-        }
-        if (!hit) {
-          continue;
-        }
-        const index = (row * width + col) * 4;
-        dst[index] = red;
-        dst[index + 1] = green;
-        dst[index + 2] = blue;
-        dst[index + 3] = Math.max(dst[index + 3]!, alpha);
-      }
-    }
-  };
-  stamp(glow, 176, 38, 255, 96);
-  stamp(tight, 247, 237, 255, 235);
-  const rim = document.createElement("canvas");
-  rim.width = width;
-  rim.height = readH;
-  const rimCtx = rim.getContext("2d");
-  if (!rimCtx) {
-    return;
-  }
-  rimCtx.putImageData(out, 0, 0);
-  context.drawImage(rim, x, drawY);
-};
-
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement | null>((resolve) => {
     const image = new Image();
@@ -384,25 +183,8 @@ const withShadow = (
   context.restore();
 };
 
-const strokeFillText = (
-  context: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  fill: string,
-  stroke: string,
-  strokeWidth: number,
-) => {
-  context.lineJoin = "round";
-  context.miterLimit = 2;
-  context.strokeStyle = stroke;
-  context.lineWidth = strokeWidth;
-  context.strokeText(text, x, y);
-  context.fillStyle = fill;
-  context.fillText(text, x, y);
-};
-
 export interface PyramidRenderInput {
+  brand?: string;
   title: string;
   slots: PyramidSlot[];
   rows?: number;
@@ -453,49 +235,22 @@ export const renderPyramidCanvas = async (
     const y = rect.y * s;
     const w = rect.w * s;
     const h = rect.h * s;
-    const popping = slot ? pyramidSlotPops(slot) : false;
-    const pop = popping ? rect.pop * s : 0;
-    const drawY = y - pop;
-    const drawH = h + pop;
-    const quietLine =
-      input.look === "none"
-        ? 0
-        : Math.max(1, Math.round(PYR_QUIET_FRAME * s));
-    const team = getTeam(slot?.teamId);
-    paintPyramidCellFill(
-      context,
-      fieldTexture,
-      x,
-      y,
-      w,
-      h,
-      s,
-      Boolean(input.purpleFlair),
-      team?.cellFrom,
-      team?.cellTo,
-    );
+    paintPyramidCellFill(context, fieldTexture, x, y, w, h, s);
     let photo: HTMLImageElement | null = null;
     if (slot?.photoSrc) {
       photo = slot.photoSrc.startsWith("data:")
         ? await loadImage(slot.photoSrc)
         : await loadCorsImage(slot.photoSrc);
     }
-    const sprite = photo
-      ? makeSlotSprite(photo, w, h, pop, slot.pan, input.photoGrade === true)
-      : null;
     context.save();
     context.beginPath();
-    context.rect(x, drawY, w, drawH);
+    context.rect(x, y, w, h);
     context.clip();
-    if (sprite) {
-      context.drawImage(sprite, x, drawY);
+    if (photo) {
+      drawSlotPhoto(context, photo, x, y, w, h, slot.pan, input.photoGrade === true);
     }
     context.restore();
-    if (sprite && popping && input.purpleFlair) {
-      paintPopHeadRim(context, sprite, x, drawY, pop, s);
-    }
-    const rest = popping ? FRAME_FRONT : FRAME_ALL;
-    paintCellFrameEdges(context, x, y, w, h, input.look, s, rest, quietLine);
+    paintCellFrame(context, x, y, w, h, input.look, s);
     if (input.showRankPip !== false) {
       const pip = 22 * s;
       const px = x + 8 * s;
@@ -514,22 +269,6 @@ export const renderPyramidCanvas = async (
       context.textAlign = "center";
       context.textBaseline = "middle";
       context.fillText(String(index + 1), px + pip / 2, py + pip / 2);
-    }
-    const line = quietLine;
-    const gap =
-      sprite && popping
-        ? headGapAtCellTop(sprite, pop, s, line + s)
-        : null;
-    if (popping) {
-      paintGappedTopStroke(
-        context,
-        x,
-        y,
-        w,
-        line,
-        frameColor(input.look),
-        gap,
-      );
     }
   }
 
@@ -588,6 +327,17 @@ export const renderPyramidCanvas = async (
     setLetterSpacing(context, 0);
   });
 
+  const brand = standingsBrandLabel(input.brand ?? DEFAULT_BRAND);
+  withShadow(context, s, () => {
+    context.font = `900 ${PYR_BRAND_SIZE * s}px ${POSTER_FONT}`;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    setLetterSpacing(context, PYR_BRAND_TRACK * PYR_BRAND_SIZE * s);
+    context.fillStyle = "#fff";
+    context.fillText(brand, width / 2, (PYR_BRAND_Y + PYR_BRAND_H / 2) * s);
+    setLetterSpacing(context, 0);
+  });
+
   context.textAlign = "center";
   context.textBaseline = "middle";
   const plate = pyramidTitlePlate(GRAPHIC_WIDTH);
@@ -595,19 +345,21 @@ export const renderPyramidCanvas = async (
   const plateW = plate.w * s;
   const plateY = plate.y * s;
   const plateH = plate.h * s;
-  context.fillStyle = "#1c1c1c";
-  context.fillRect(plateX, plateY, plateW, plateH);
-  context.strokeStyle = "#fff";
-  context.lineWidth = 4 * s;
-  context.strokeRect(plateX, plateY, plateW, plateH);
+  drawBannerInterior(context, plateX, plateY, plateW, plateH, s, () => {
+    context.beginPath();
+    context.rect(plateX, plateY, plateW, plateH);
+  });
+  paintCellFrame(context, plateX, plateY, plateW, plateH, input.look, s);
   if (input.purpleFlair) {
     paintPurplePlateEdge(context, plateX, plateY, plateW, plateH, s);
   }
-  context.fillStyle = "#fff";
-  context.font = `900 ${PYR_TITLE_SIZE * s}px ${POSTER_FONT}`;
-  setLetterSpacing(context, PYR_TITLE_TRACK * PYR_TITLE_SIZE * s);
-  context.fillText(title, width / 2, plateY + plateH / 2, plateW - 24 * s);
-  setLetterSpacing(context, 0);
+  withShadow(context, s, () => {
+    context.fillStyle = "#fff";
+    context.font = `900 ${PYR_TITLE_SIZE * s}px ${POSTER_FONT}`;
+    setLetterSpacing(context, PYR_TITLE_TRACK * PYR_TITLE_SIZE * s);
+    context.fillText(title, width / 2, plateY + plateH / 2, plateW - 44 * s);
+    setLetterSpacing(context, 0);
+  });
 
   if (input.showBa !== false) {
     const ba = await loadImage("/ba-logo-circled.png");

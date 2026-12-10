@@ -14,18 +14,19 @@ import {
   PYR_CELL,
   PYR_CELL_FILL,
   PYR_CELL_STUD,
-  PYR_COL_GAP,
   PYR_CUTOUT_ALPHA,
   PYR_CUTOUT_DILATE,
   PYR_DEFAULT_ROWS,
   PYR_MAX_ROWS,
   PYR_MIN_ROWS,
+  PYR_BRAND_H,
+  PYR_BRAND_Y,
+  PYR_HEADER_H,
   PYR_PAD_BOTTOM,
-  PYR_POP_RATIO,
-  PYR_POP_RIM,
-  PYR_POP_RIM_GLOW,
+  PYR_ROW_GAP,
   PYR_STACK_TOP,
   PYR_TITLE_H,
+  PYR_TITLE_SIZE,
   PYR_TITLE_Y,
   clampPyramidRows,
   opaqueSpanFromAlphas,
@@ -45,6 +46,8 @@ import {
   pyramidAwardLadder,
   pyramidBoardEmpty,
   pyramidLadderKind,
+  DEFAULT_BRAND,
+  DEFAULT_HEADSHOT_PAN,
   defaultPyramidDraft,
   parsePyramidRows,
   pyramidSlotPops,
@@ -73,39 +76,34 @@ describe("pyramid composer", () => {
     expect(createEmptyPyramidSlots(6)).toHaveLength(21);
   });
 
-  it("drops the stack under the title so popped hair never clips it, and keeps the bottom inset", () => {
-    const titleBottom = PYR_TITLE_Y + PYR_TITLE_H;
+  it("keeps heads in-square under a punched brand+title lockup without stretching the stack", () => {
+    expect(PYR_BRAND_Y).toBe(14);
+    expect(PYR_BRAND_H).toBe(36);
+    expect(PYR_TITLE_Y).toBe(PYR_BRAND_Y + PYR_BRAND_H + 2);
+    expect(PYR_TITLE_H).toBe(118);
+    expect(PYR_TITLE_SIZE).toBe(64);
+    expect(PYR_HEADER_H).toBe(PYR_TITLE_Y + PYR_TITLE_H);
+    expect(PYR_STACK_TOP).toBe(20);
+    expect(PYR_ROW_GAP).toBe(16);
     expect(PYR_PAD_BOTTOM).toBe(36);
-    expect(PYR_TITLE_Y).toBe(22);
-    expect(PYR_TITLE_H).toBe(96);
+    const titleBottom = PYR_HEADER_H;
     for (const rows of [4, 5, 6] as const) {
       const metrics = pyramidMetrics(rows);
-      expect(metrics.pop).toBeCloseTo(metrics.cell * PYR_POP_RATIO);
-      expect(metrics.rowGap).toBeGreaterThan(PYR_COL_GAP);
-      expect(metrics.rowGap).toBeLessThan(metrics.pop);
-      expect(metrics.padTop).toBeCloseTo(metrics.pop + PYR_STACK_TOP);
-      expect(metrics.originY).toBeCloseTo(titleBottom + metrics.padTop);
-      expect(
-        metrics.originY +
-          metrics.rowCount * metrics.cell +
-          (metrics.rowCount - 1) * metrics.rowGap,
-      ).toBeCloseTo(GRAPHIC_HEIGHT - PYR_PAD_BOTTOM);
+      expect(metrics.pop).toBe(0);
+      expect(metrics.rowGap).toBe(PYR_ROW_GAP);
+      expect(metrics.padTop).toBe(PYR_STACK_TOP);
+      expect(metrics.originY).toBe(titleBottom + PYR_STACK_TOP);
       const first = pyramidCellRect(0, rows);
-      expect(first.y - titleBottom).toBeCloseTo(metrics.padTop);
-      expect(first.y - first.pop).toBeGreaterThanOrEqual(titleBottom);
-      const last = pyramidCellRect(metrics.slotCount - 1, rows);
-      expect(GRAPHIC_HEIGHT - (last.y + last.h)).toBeCloseTo(PYR_PAD_BOTTOM);
-      expect(last.y + last.h).toBeGreaterThan(GRAPHIC_HEIGHT - 50);
+      expect(first.y - titleBottom).toBe(PYR_STACK_TOP);
+      expect(first.pop).toBe(0);
       expect(first.w).toBe(first.h);
-      expect(first.pop).toBeGreaterThan(40);
+      const last = pyramidCellRect(metrics.slotCount - 1, rows);
+      expect(last.y + last.h).toBeLessThan(GRAPHIC_HEIGHT - PYR_PAD_BOTTOM + 0.5);
     }
     const story = pyramidMetrics(4, STORY_DESIGN_HEIGHT);
-    expect(story.originY).toBeCloseTo(titleBottom + story.padTop);
-    expect(story.padTop).toBeCloseTo(story.pop + PYR_STACK_TOP);
-    expect(
-      story.originY + 4 * story.cell + 3 * story.rowGap,
-    ).toBeCloseTo(STORY_DESIGN_HEIGHT - PYR_PAD_BOTTOM);
-    expect(story.rowGap).toBeGreaterThan(pyramidMetrics(4).rowGap);
+    expect(story.originY).toBe(pyramidMetrics(4).originY);
+    expect(story.rowGap).toBe(PYR_ROW_GAP);
+    expect(story.padTop).toBe(PYR_STACK_TOP);
     expect(pyramidMetrics(6).cell).toBeLessThan(pyramidMetrics(4).cell);
     expect(PYR_CELL).toBe(pyramidMetrics(PYR_DEFAULT_ROWS).cell);
     expect(PYR_CELL).toBeGreaterThan(200);
@@ -125,6 +123,7 @@ describe("pyramid composer", () => {
     expect(resizePyramidSlots(createEmptyPyramidSlots(6), 4)).toHaveLength(10);
     const draft = defaultPyramidDraft();
     expect(draft.title).toBe(DEFAULT_PYRAMID_TITLE);
+    expect(draft.brand).toBe(DEFAULT_BRAND);
     expect(draft.showBa).toBe(true);
     expect(draft.rows).toBe(4);
     expect(draft.slots.every((slot) => slot.playerId === null)).toBe(true);
@@ -142,29 +141,28 @@ describe("pyramid composer", () => {
     expect(studR).toBeGreaterThan(180);
     expect(studB).toBeGreaterThan(200);
     expect(PYR_CELL_STUD.toLowerCase()).not.toBe("#b026ff");
-    expect(PYR_POP_RIM).toBeGreaterThan(1.5);
-    expect(PYR_POP_RIM_GLOW).toBeGreaterThan(PYR_POP_RIM);
   });
 
-  it("gaps the top stroke between the first and last opaque head columns", () => {
+  it("keeps default headshots inside the square instead of popping out", () => {
     const columns = Uint8Array.from({ length: 40 }, (_, index) =>
       index >= 12 && index <= 27 ? 200 : 0,
     );
     const span = opaqueSpanFromAlphas(columns, PYR_CUTOUT_ALPHA, 2);
     expect(span).toEqual({ left: 10, right: 30 });
     expect(opaqueSpanFromAlphas(new Uint8Array(16), 40, PYR_CUTOUT_DILATE)).toBeNull();
-    expect(PYRAMID_HEADSHOT_PAN.zoom).toBeGreaterThan(1.25);
-    expect(PYRAMID_HEADSHOT_PAN.y).toBeGreaterThan(0.45);
+    expect(PYRAMID_HEADSHOT_PAN).toEqual(DEFAULT_HEADSHOT_PAN);
+    expect(PYRAMID_HEADSHOT_PAN.zoom).toBe(1);
+    expect(PYRAMID_HEADSHOT_PAN.y).toBeLessThan(0.4);
   });
 
-  it("fills a slot from a player and frames the default headshot for the pop crop", () => {
+  it("fills a slot from a player and keeps the headshot in-square", () => {
     const luka = getPlayer("3945274")!;
     const next = applyPyramidPick(createEmptyPyramidSlots(), 6, luka);
     expect(next).toHaveLength(10);
     expect(next[6]?.playerId).toBe(luka.id);
     expect(next[6]?.pan).toEqual(PYRAMID_HEADSHOT_PAN);
     expect(usedPyramidPlayerIds(next)[luka.id]).toMatch(/^Slot /);
-    expect(pyramidSlotPops(next[6]!)).toBe(true);
+    expect(pyramidSlotPops(next[6]!)).toBe(false);
     expect(
       pyramidSlotPops({
         ...next[6]!,

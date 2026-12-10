@@ -19,13 +19,19 @@ export const PYR_DEFAULT_ROWS = 4;
 export const PYR_PAD_X = 28;
 export const PYR_COL_GAP = 12;
 export const PYR_PAD_BOTTOM = 36;
-/** Extra metal between the title and the popped hair. Cell lip sits `pop` below that. */
-export const PYR_STACK_TOP = 8;
-export const PYR_QUIET_FRAME = 2;
-export const PYR_TITLE_Y = 22;
-export const PYR_TITLE_H = 96;
-export const PYR_TITLE_SIZE = 54;
-export const PYR_TITLE_TRACK = 0.04;
+/** Intentional air between the title plate and row 1 — not leftover metal. */
+export const PYR_STACK_TOP = 20;
+export const PYR_ROW_GAP = 16;
+export const PYR_QUIET_FRAME = 4;
+export const PYR_BRAND_Y = 14;
+export const PYR_BRAND_H = 36;
+export const PYR_BRAND_SIZE = 26;
+export const PYR_BRAND_TRACK = 0.18;
+export const PYR_TITLE_Y = PYR_BRAND_Y + PYR_BRAND_H + 2;
+export const PYR_TITLE_H = 118;
+export const PYR_TITLE_SIZE = 64;
+export const PYR_TITLE_TRACK = 0.03;
+export const PYR_HEADER_H = PYR_TITLE_Y + PYR_TITLE_H;
 export const PYR_BA_SIZE = COMPOSER_BA_SIZE;
 export const PYR_BA_INSET = COMPOSER_BA_INSET;
 export const PYR_BA_GAP = COMPOSER_BA_GAP;
@@ -118,28 +124,22 @@ export interface PyramidMetrics {
 
 export const pyramidMetrics = (
   rowCount = PYR_DEFAULT_ROWS,
-  boardH = GRAPHIC_HEIGHT,
+  _boardH = GRAPHIC_HEIGHT,
 ): PyramidMetrics => {
   const rows = pyramidRowsFor(rowCount);
   const n = rows.length;
   const colGap = PYR_COL_GAP;
-  const titleBottom = PYR_TITLE_Y + PYR_TITLE_H;
-  let cell = (GRAPHIC_WIDTH - PYR_PAD_X * 2 - colGap * (n - 1)) / n;
-  const pop = cell * PYR_POP_RATIO;
-  const padTop = pop + PYR_STACK_TOP;
+  const titleBottom = PYR_HEADER_H;
+  const cell = (GRAPHIC_WIDTH - PYR_PAD_X * 2 - colGap * (n - 1)) / n;
+  const padTop = PYR_STACK_TOP;
   const originY = titleBottom + padTop;
-  const stackH = Math.max(n * 72, boardH - PYR_PAD_BOTTOM - originY);
-  let rowGap = n > 1 ? (stackH - n * cell) / (n - 1) : 0;
-  if (n > 1 && rowGap < colGap) {
-    cell = (stackH - (n - 1) * colGap) / n;
-    rowGap = colGap;
-  }
+  const rowGap = n > 1 ? PYR_ROW_GAP : 0;
   return {
     rows,
     rowCount: n,
     slotCount: pyramidSlotCount(n),
     cell,
-    pop: cell * PYR_POP_RATIO,
+    pop: 0,
     rowGap,
     colGap,
     originY,

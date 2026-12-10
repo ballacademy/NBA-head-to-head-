@@ -24,7 +24,10 @@ import {
   coachHasPortrait,
   getCoach,
 } from "../instagramComposer/nbaCoaches";
-import type { StandingRecord } from "../standingsComposer/rankingState";
+import {
+  DEFAULT_BRAND,
+  type StandingRecord,
+} from "../standingsComposer/rankingState";
 import {
   NBA_ACTIVE_PLAYERS,
   type TierPlayer,
@@ -46,15 +49,11 @@ export {
 };
 
 export const DEFAULT_PYRAMID_TITLE = "NBA COY PYRAMID";
-export const PYRAMID_TITLE_TRACK = 0.04;
-export const PYRAMID_HEADSHOT_PAN: PhotoPan = {
-  x: 0.5,
-  y: 0.58,
-  zoom: 1.36,
-  rotate: 0,
-};
+export const PYRAMID_TITLE_TRACK = 0.03;
+export const PYRAMID_HEADSHOT_PAN: PhotoPan = { ...DEFAULT_HEADSHOT_PAN };
 
 export interface PyramidDraft {
+  brand?: string;
   title: string;
   slots: TotwStrip[];
   rows?: number;
@@ -135,6 +134,7 @@ export const isPyramidDraft = (value: unknown): value is PyramidDraft => {
 };
 
 export const defaultPyramidDraft = (): PyramidDraft => ({
+  brand: DEFAULT_BRAND,
   title: DEFAULT_PYRAMID_TITLE,
   slots: createEmptyPyramidSlots(PYR_DEFAULT_ROWS),
   rows: PYR_DEFAULT_ROWS,
@@ -144,8 +144,8 @@ export const defaultPyramidDraft = (): PyramidDraft => ({
   rowLabels: parsePyramidRowLabels(undefined, PYR_DEFAULT_ROWS),
 });
 
-export const pyramidSlotPops = (slot: TotwStrip) =>
-  Boolean(slot.photoSrc) && !hasCustomPhoto(slot);
+/** Heads stay fully inside squares — Andrew uploads custom photos. */
+export const pyramidSlotPops = (_slot?: TotwStrip) => false;
 
 export const applyPyramidPick = (
   slots: TotwStrip[],
@@ -391,4 +391,10 @@ export const fillPyramidFromPlayers = (
   return next;
 };
 
-export { PYR_MIN_ROWS, PYR_MAX_ROWS, PYR_DEFAULT_ROWS, DEFAULT_HEADSHOT_PAN };
+export {
+  DEFAULT_BRAND,
+  PYR_MIN_ROWS,
+  PYR_MAX_ROWS,
+  PYR_DEFAULT_ROWS,
+  DEFAULT_HEADSHOT_PAN,
+};

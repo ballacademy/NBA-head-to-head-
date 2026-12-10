@@ -10,6 +10,7 @@ import {
 } from "../instagramComposer/composerLook";
 import { formatComposerName, useComposerNameStyle } from "../instagramComposer/composerNameStyle";
 import { composerGradeClass } from "../instagramComposer/photoGrade";
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import {
   COMPOSER_TITLE_MAX_LENGTH,
   onComposerTextChange,
@@ -22,10 +23,16 @@ import {
   STORY_DESIGN_HEIGHT,
 } from "../standingsComposer/rankingState";
 import { getTeam } from "../standingsComposer/teams";
-import { pyramidMetrics, PYR_DEFAULT_ROWS } from "./pyramidLayout";
-import { pyramidSlotPops, type PyramidSlot } from "./pyramidState";
+import {
+  PYR_DEFAULT_ROWS,
+  PYR_HEADER_H,
+  PYR_TITLE_H,
+  pyramidMetrics,
+} from "./pyramidLayout";
+import { type PyramidSlot } from "./pyramidState";
 
 interface PyramidGraphicProps {
+  brand: string;
   title: string;
   slots: PyramidSlot[];
   rows?: number;
@@ -38,6 +45,7 @@ interface PyramidGraphicProps {
   showRankPip?: boolean;
   exporting?: boolean;
   story?: boolean;
+  onBrandChange: (value: string) => void;
   onTitleChange: (value: string) => void;
   onPick: (index: number) => void;
   onHover?: (index: number) => void;
@@ -49,6 +57,7 @@ interface PyramidGraphicProps {
 export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
   function PyramidGraphic(
     {
+      brand,
       title,
       slots,
       rows = PYR_DEFAULT_ROWS,
@@ -61,6 +70,7 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
       showRankPip = true,
       exporting = false,
       story = false,
+      onBrandChange,
       onTitleChange,
       onPick,
       onHover,
@@ -132,8 +142,11 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
             ["--pyr-cell" as string]: String(metrics.cell),
             ["--pyr-col-gap" as string]: String(metrics.colGap),
             ["--pyr-row-gap" as string]: String(metrics.rowGap),
-            ["--pyr-pop" as string]: String(metrics.pop),
+            ["--pyr-pop" as string]: "0",
             ["--pyr-pad-top" as string]: String(metrics.padTop),
+            ["--pyr-header-h" as string]: String(PYR_HEADER_H),
+            ["--pyr-title-h" as string]: String(PYR_TITLE_H),
+            ["--ba-clearance" as string]: String(composerBaClearance()),
           } as React.CSSProperties
         }
         aria-label="Instagram pyramid graphic"
@@ -147,6 +160,14 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
           />
         ) : null}
         <header className="pyr-header">
+          <input
+            className="pyr-brand"
+            value={brand}
+            maxLength={24}
+            spellCheck={false}
+            aria-label="Brand label"
+            onChange={(event) => onComposerTextChange(event, onBrandChange, 24)}
+          />
           <div className="pyr-title-plate">
             <input
               className="pyr-title"
@@ -190,7 +211,6 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                     return null;
                   }
                   const empty = !slot.photoSrc;
-                  const pops = pyramidSlotPops(slot);
                   const name = formatComposerName(
                     slot.firstName,
                     slot.lastName,
@@ -234,7 +254,7 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                         pan={slot.pan}
                         custom={slot.customPhoto}
                         empty={empty}
-                        pop={pops}
+                        pop={false}
                         slotSwapEnabled={!exporting && Boolean(onSwap)}
                         onActivate={() => onHover?.(index)}
                         onPan={(pan) => onPan(index, pan)}

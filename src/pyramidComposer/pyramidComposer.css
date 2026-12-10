@@ -1,22 +1,24 @@
-/* Instagram pyramid — 4:5 stack pinned to the bottom, heads pop out. */
+/* Instagram pyramid — 4:5 stack, heads stay in-square. */
 
 .pyr-board {
   --u: 1px;
   --frame-color: #fff;
-  --frame-w: calc(2 * var(--u));
+  --frame-w: calc(4 * var(--u));
   --ig-poster: Montserrat, ui-sans-serif, system-ui, sans-serif;
   --pyr-cell: 248;
   --pyr-col-gap: 12;
-  --pyr-row-gap: 46;
-  --pyr-pop: 74;
+  --pyr-row-gap: 16;
+  --pyr-pop: 0;
   --pyr-pad-x: 28;
-  --pyr-pad-top: 16;
+  --pyr-pad-top: 20;
   --pyr-pad-bottom: 36;
+  --pyr-header-h: 170;
+  --pyr-title-h: 118;
   position: relative;
   aspect-ratio: 4 / 5;
   width: 100%;
   display: grid;
-  grid-template-rows: calc(118 * var(--u)) minmax(0, 1fr);
+  grid-template-rows: calc(var(--pyr-header-h) * var(--u)) minmax(0, 1fr);
   background-color: #0b0b0b;
   background-image: url("/composer-background-texture.png");
   background-size: cover;
@@ -41,21 +43,52 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-height: 0;
-  padding: calc(22 * var(--u)) calc(var(--ba-clearance, 106) * var(--u)) 0;
+  padding: calc(14 * var(--u)) 0 0;
   pointer-events: none;
 }
 
+.pyr-brand,
 .pyr-title-plate,
 .pyr-title {
   pointer-events: auto;
 }
 
+.pyr-brand {
+  margin: 0;
+  width: 70%;
+  height: calc(36 * var(--u));
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  color: #fff;
+  text-align: center;
+  font-family: var(--ig-poster);
+  font-size: calc(26 * var(--u));
+  font-weight: 900;
+  font-synthesis: none;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1;
+  -webkit-font-smoothing: antialiased;
+  text-shadow:
+    calc(1 * var(--u)) calc(1.2 * var(--u)) 0 rgba(0, 0, 0, 0.82),
+    calc(2 * var(--u)) calc(2.4 * var(--u)) 0 rgba(0, 0, 0, 0.32);
+}
+
+.pyr-brand:focus,
+.pyr-title:focus {
+  outline: 1px dashed rgba(255, 255, 255, 0.45);
+  outline-offset: 4px;
+}
+
 .pyr-title-plate {
   box-sizing: border-box;
-  width: 100%;
-  height: calc(96 * var(--u));
+  width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u));
+  height: calc(var(--pyr-title-h, 118) * var(--u));
+  margin-top: calc(2 * var(--u));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -70,25 +103,22 @@
   margin: 0;
   width: 100%;
   height: 100%;
-  padding: 0 calc(16 * var(--u));
+  padding: 0 calc(22 * var(--u));
   border: 0;
   appearance: none;
   background: transparent;
   color: #fff;
   text-align: center;
   font-family: var(--ig-poster);
-  font-size: calc(54 * var(--u));
+  font-size: calc(64 * var(--u));
   font-weight: 900;
   font-synthesis: none;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
   line-height: 1;
   -webkit-font-smoothing: antialiased;
-}
-
-.pyr-title:focus {
-  outline: 1px dashed rgba(255, 255, 255, 0.45);
-  outline-offset: 4px;
+  text-shadow:
+    calc(1.5 * var(--u)) calc(1.8 * var(--u)) 0 rgba(0, 0, 0, 0.78);
 }
 
 .pyr-rows {
@@ -97,12 +127,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: flex-start;
   gap: calc(var(--pyr-row-gap) * var(--u));
   padding: calc(var(--pyr-pad-top) * var(--u)) calc(var(--pyr-pad-x) * var(--u))
     calc(var(--pyr-pad-bottom) * var(--u));
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .pyr-row {
@@ -111,7 +141,7 @@
   grid-template-columns: repeat(var(--cols), calc(var(--pyr-cell) * var(--u)));
   gap: calc(var(--pyr-col-gap) * var(--u));
   height: calc(var(--pyr-cell) * var(--u));
-  overflow: visible;
+  overflow: hidden;
   z-index: var(--z);
 }
 
@@ -121,7 +151,7 @@
   height: calc(var(--pyr-cell) * var(--u));
   min-width: 0;
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
   background: transparent;
 }
 
@@ -151,31 +181,10 @@
   inset: 0;
   border: 0;
   border-radius: 0;
-  overflow: visible;
+  overflow: hidden;
   isolation: isolate;
   touch-action: none;
   cursor: grab;
-  background-color: #161616;
-  background-image: url("/composer-background-texture.png");
-  background-size: cover;
-  background-position: center;
-}
-
-.pyr-cell.has-team .pod-photo {
-  background-color: var(--team-from, #161616);
-  background-image:
-    linear-gradient(
-      158deg,
-      var(--team-from, #2a2a2a) 0%,
-      var(--team-to, #0a0a0a) 100%
-    ),
-    url("/composer-background-texture.png");
-  background-size: auto, cover;
-  background-blend-mode: normal, overlay;
-}
-
-.pyr-board.is-purple .pyr-cell .pod-photo,
-.pyr-board.is-purple .pyr-cell.has-team .pod-photo {
   background-color: #6a00e6;
   background-image:
     linear-gradient(
@@ -196,18 +205,6 @@
   background-blend-mode: normal, overlay, overlay;
 }
 
-/* Top stroke sits behind the head; leftover top shows in transparent pixels. */
-.pyr-cell .pod-photo.is-pop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  border-top: var(--frame-w) solid var(--frame-color);
-  box-sizing: border-box;
-}
-
-/* Empty cells keep a full frame. Popped cells paint L/R/bottom on top of the photo. */
 .pyr-cell .pod-photo::after {
   content: "";
   position: absolute;
@@ -216,12 +213,6 @@
   pointer-events: none;
   box-sizing: border-box;
   box-shadow: inset 0 0 0 var(--frame-w) var(--frame-color);
-}
-
-.pyr-cell .pod-photo.is-pop::after {
-  box-shadow: none;
-  border: var(--frame-w) solid var(--frame-color);
-  border-top: 0;
 }
 
 .pyr-cell__pip {
@@ -277,46 +268,6 @@
     calc(1 * var(--u)) calc(1.1 * var(--u)) 0 rgba(0, 0, 0, 0.88);
 }
 
-.pyr-cell .pod-photo.is-pop .pod-photo__surface {
-  top: calc(var(--pyr-pop) * var(--u) * -1);
-  height: calc(100% + var(--pyr-pop) * var(--u));
-  overflow: hidden;
-  z-index: 2;
-  background: transparent;
-  /* Overlapped hair is paint-only so the square above keeps +/- and pick. */
-  pointer-events: none;
-}
-
-.pyr-cell .pod-photo.is-pop .pod-photo__img {
-  position: relative;
-  z-index: 2;
-}
-
-/* Kyber rim on the popped-out head only — clipped at the cell lip. */
-.pyr-cell .pod-photo.is-pop .pod-photo__pop-rim {
-  position: absolute;
-  left: calc(-12 * var(--u));
-  width: calc(100% + 24 * var(--u));
-  top: calc((var(--pyr-pop) + 16) * var(--u) * -1);
-  height: calc((var(--pyr-pop) + 16) * var(--u));
-  overflow: hidden;
-  z-index: 3;
-  pointer-events: none;
-}
-
-.pyr-cell .pod-photo.is-pop .pod-photo__pop-rim .pod-photo__img {
-  position: absolute;
-  left: calc(12 * var(--u));
-  width: calc(var(--pyr-cell) * var(--u));
-  top: calc(16 * var(--u));
-  height: calc((var(--pyr-cell) + var(--pyr-pop)) * var(--u));
-  filter:
-    drop-shadow(0 0 1px #f7edff)
-    drop-shadow(0 0 2.5px #e0b3ff)
-    drop-shadow(0 0 6px #b026ff)
-    drop-shadow(0 0 11px rgba(176, 38, 255, 0.7));
-}
-
 .pyr-cell .pod-photo__pick {
   font-size: calc(15 * var(--u));
   letter-spacing: 0.06em;
@@ -364,10 +315,6 @@
 .pyr-cell:hover,
 .pyr-cell:focus-within {
   z-index: 2;
-}
-
-.pyr-board:not(.is-purple) .pyr-cell .pod-photo.is-pop .pod-photo__pop-rim {
-  display: none;
 }
 
 .pyr-board.is-exporting .pod-photo__tools {

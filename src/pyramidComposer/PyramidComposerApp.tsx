@@ -48,6 +48,7 @@ import { renderPyramidCanvas } from "./renderPyramidCanvas";
 import { pyramidSlotCount } from "./pyramidLayout";
 import {
   applyPyramidPick,
+  DEFAULT_BRAND,
   expandPyramidTitle,
   clearPyramidSlot,
   coachesFromStandings,
@@ -90,6 +91,7 @@ const loadDraft = (): PyramidDraft => {
     const rows = parsePyramidRows(stored.rows, stored.slots.length);
     return {
       ...stored,
+      brand: stored.brand?.trim() ? stored.brand : DEFAULT_BRAND,
       title: expandPyramidTitle(stored.title),
       rows,
       slots: resizePyramidSlots(stored.slots, rows),
@@ -101,6 +103,7 @@ const loadDraft = (): PyramidDraft => {
   }
   const empty = defaultPyramidDraft();
   return {
+    brand: stored?.brand?.trim() ? stored.brand : empty.brand,
     title: stored?.title?.trim()
       ? expandPyramidTitle(stored.title)
       : empty.title,
@@ -116,6 +119,7 @@ const loadDraft = (): PyramidDraft => {
 export function PyramidComposerApp() {
   const boardRef = useRef<HTMLElement | null>(null);
   const empty = defaultPyramidDraft();
+  const [brand, setBrand] = useState(empty.brand ?? DEFAULT_BRAND);
   const [title, setTitle] = useState(empty.title);
   const [slots, setSlots] = useState<PyramidSlot[]>(empty.slots);
   const [rows, setRows] = useState(empty.rows ?? 4);
@@ -150,6 +154,7 @@ export function PyramidComposerApp() {
 
   useEffect(() => {
     const draft = loadDraft();
+    setBrand(draft.brand?.trim() ? draft.brand : DEFAULT_BRAND);
     setTitle(draft.title);
     setSlots(draft.slots);
     setRows(draft.rows ?? 4);
@@ -165,6 +170,7 @@ export function PyramidComposerApp() {
       return;
     }
     writeJson(STORAGE_KEY, {
+      brand,
       title,
       slots,
       rows,
@@ -173,7 +179,7 @@ export function PyramidComposerApp() {
       showRankPip,
       rowLabels,
     });
-  }, [title, slots, rows, showBa, showNames, showRankPip, rowLabels, hydrated]);
+  }, [brand, title, slots, rows, showBa, showNames, showRankPip, rowLabels, hydrated]);
 
   const fillRanking = useCallback(
     async (force = false, nextTitle = title, nextRows = rows) => {
@@ -243,7 +249,7 @@ export function PyramidComposerApp() {
       await exportPyramidPng(
         node,
         filename ?? exportFilenameFromTitle(title, "pyramid"),
-        { title, slots, rows, rowLabels, look, purpleFlair, photoGrade, showBa, showNames, showRankPip },
+        { brand, title, slots, rows, rowLabels, look, purpleFlair, photoGrade, showBa, showNames, showRankPip },
         story,
         square,
       );
@@ -267,6 +273,7 @@ export function PyramidComposerApp() {
     status: string,
   ) => {
     push({ slots, rows });
+    setBrand(next.brand?.trim() ? next.brand : DEFAULT_BRAND);
     setTitle(next.title);
     setSlots(next.slots);
     setRows(next.rows ?? 4);
@@ -511,9 +518,10 @@ export function PyramidComposerApp() {
         persist={
         <ComposerSaves
           storageKey={SAVES_KEY}
-          board={{ title, slots, rows, showBa, showNames, showRankPip, rowLabels }}
+          board={{ brand, title, slots, rows, showBa, showNames, showRankPip, rowLabels }}
           onLoad={(next) => {
             const nextRows = parsePyramidRows(next.rows, next.slots.length);
+            setBrand(next.brand?.trim() ? next.brand : DEFAULT_BRAND);
             setTitle(next.title);
             setRows(nextRows);
             setSlots(resizePyramidSlots(next.slots, nextRows));
@@ -612,6 +620,7 @@ export function PyramidComposerApp() {
                 try {
                   const feedName = exportFilenameFromTitle(title, "pyramid");
                   const pyramidInput = {
+                    brand,
                     title,
                     slots,
                     rows,
@@ -670,6 +679,7 @@ export function PyramidComposerApp() {
           >
           <PyramidGraphic
             ref={boardRef}
+            brand={brand}
             title={title}
             slots={slots}
             rows={rows}
@@ -682,6 +692,7 @@ export function PyramidComposerApp() {
             showRankPip={showRankPip}
             exporting={exporting}
             story={storyCrop}
+            onBrandChange={setBrand}
             onTitleChange={setTitle}
             onHover={setPhotoTarget}
             onPick={(index) => {
@@ -696,7 +707,7 @@ export function PyramidComposerApp() {
               setPhotoTarget(index);
               setSlots((current) => setStripPhoto(current, index, dataUrl));
               setStatus(
-                "Photo cropped in the square — heads pop out the top. Pinch, scroll, or +/− to scale, drag to pan.",
+                "Photo cropped in the square. Pinch, scroll, or +/− to scale, drag to pan.",
               );
             }}
             onSwap={(from, to) => {
@@ -708,11 +719,11 @@ export function PyramidComposerApp() {
             <StoryCropGuide on={storyCrop} />
           </ComposerBoard>
           <p className="sc-hint">
-            Photo squares in a 1–2–3–4 (or 5 / 6) stack. A small gap under the
-            title keeps popped heads clear of the letters; the bottom row keeps
-            its inset. Stock headshots pop out of the top; custom photos stay
-            in the box. Drag a cell on the preview to swap players. Names off by
-            default. Downloads a 4:5 Instagram PNG — nothing is posted.
+            Photo squares in a 1–2–3–4 (or 5 / 6) stack. BALLACADEMY sits
+            above a punched title plate; a short intentional gap sits under it.
+            Heads stay fully inside the squares. Drag a cell on the preview to
+            swap players. Names off by default. Downloads a 4:5 Instagram PNG —
+            nothing is posted.
           </p>
           {status ? <p className="sc-status">{status}</p> : null}
         </div>

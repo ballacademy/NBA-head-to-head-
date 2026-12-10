@@ -2169,15 +2169,23 @@ describe("composer chrome", () => {
       "utf8",
     );
     expect(pyramidGraphic).toContain('aria-label="Pyramid title"');
+    expect(pyramidGraphic).toContain('aria-label="Brand label"');
+    expect(pyramidGraphic).toContain("className=\"pyr-brand\"");
+    expect(pyramidCanvas).toContain("drawBannerInterior");
+    expect(pyramidCanvas).toContain("standingsBrandLabel");
+    expect(pyramidCanvas).not.toContain("paintPopHeadRim");
+    expect(pyramidCanvas).not.toContain("paintGappedTopStroke");
     expect(pyramidGraphic).not.toContain("pyr-title-word");
     expect(pyramidGraphic).not.toContain("pyr-award-notch");
     expect(pyramidCanvas).not.toContain('fillText("PYRAMID"');
     expect(pyramidCss).not.toContain(".pyr-award-notch");
     expect(pyramidCss).toContain(".pyr-rows");
-    expect(pyramidCss).toContain("overflow: visible");
-    expect(pyramidCss).toContain(
+    expect(pyramidCss).toContain(".pyr-brand");
+    expect(pyramidCss).toContain("overflow: hidden");
+    expect(pyramidCss).not.toContain(
       ".pyr-cell .pod-photo.is-pop .pod-photo__surface",
     );
+    expect(pyramidCss).toContain("#6a00e6");
     expect(pyramidCss).toContain("pointer-events: none");
     expect(pyramidCss).toContain(".pyr-cell:hover .pod-photo:not(.is-empty) .pod-photo__tools");
     expect(pyramidCss).toContain(".pyr-board.is-exporting .pod-photo__tools");
@@ -2204,7 +2212,7 @@ describe("composer chrome", () => {
       "utf8",
     );
     expect(pyramidCss).toContain(
-      "padding: calc(22 * var(--u)) calc(var(--ba-clearance, 106) * var(--u)) 0",
+      "width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u))",
     );
     const smoCss = readFileSync(
       join(root, "sixthManOddsComposer/sixthManOddsComposer.css"),
