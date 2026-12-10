@@ -76,7 +76,7 @@ describe("pyramid composer", () => {
     expect(createEmptyPyramidSlots(6)).toHaveLength(21);
   });
 
-  it("keeps heads in-square under a punched brand+title lockup without stretching the stack", () => {
+  it("keeps heads in-square under a punched brand+title lockup and fills to the bottom inset", () => {
     expect(PYR_BRAND_Y).toBe(14);
     expect(PYR_BRAND_H).toBe(36);
     expect(PYR_TITLE_Y).toBe(PYR_BRAND_Y + PYR_BRAND_H + 2);
@@ -90,20 +90,28 @@ describe("pyramid composer", () => {
     for (const rows of [4, 5, 6] as const) {
       const metrics = pyramidMetrics(rows);
       expect(metrics.pop).toBe(0);
-      expect(metrics.rowGap).toBe(PYR_ROW_GAP);
+      expect(metrics.rowGap).toBeGreaterThanOrEqual(PYR_ROW_GAP);
       expect(metrics.padTop).toBe(PYR_STACK_TOP);
       expect(metrics.originY).toBe(titleBottom + PYR_STACK_TOP);
+      expect(
+        metrics.originY +
+          metrics.rowCount * metrics.cell +
+          (metrics.rowCount - 1) * metrics.rowGap,
+      ).toBeCloseTo(GRAPHIC_HEIGHT - PYR_PAD_BOTTOM);
       const first = pyramidCellRect(0, rows);
       expect(first.y - titleBottom).toBe(PYR_STACK_TOP);
       expect(first.pop).toBe(0);
       expect(first.w).toBe(first.h);
       const last = pyramidCellRect(metrics.slotCount - 1, rows);
-      expect(last.y + last.h).toBeLessThan(GRAPHIC_HEIGHT - PYR_PAD_BOTTOM + 0.5);
+      expect(GRAPHIC_HEIGHT - (last.y + last.h)).toBeCloseTo(PYR_PAD_BOTTOM);
     }
     const story = pyramidMetrics(4, STORY_DESIGN_HEIGHT);
     expect(story.originY).toBe(pyramidMetrics(4).originY);
-    expect(story.rowGap).toBe(PYR_ROW_GAP);
     expect(story.padTop).toBe(PYR_STACK_TOP);
+    expect(story.rowGap).toBeGreaterThan(pyramidMetrics(4).rowGap);
+    expect(
+      story.originY + 4 * story.cell + 3 * story.rowGap,
+    ).toBeCloseTo(STORY_DESIGN_HEIGHT - PYR_PAD_BOTTOM);
     expect(pyramidMetrics(6).cell).toBeLessThan(pyramidMetrics(4).cell);
     expect(PYR_CELL).toBe(pyramidMetrics(PYR_DEFAULT_ROWS).cell);
     expect(PYR_CELL).toBeGreaterThan(200);

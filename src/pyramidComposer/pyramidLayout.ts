@@ -21,6 +21,7 @@ export const PYR_COL_GAP = 12;
 export const PYR_PAD_BOTTOM = 36;
 /** Intentional air between the title plate and row 1 — not leftover metal. */
 export const PYR_STACK_TOP = 20;
+/** Floor between rows; leftover 4:5 / 9:16 height stretches the gap so the stack sits on the bottom inset. */
 export const PYR_ROW_GAP = 16;
 export const PYR_QUIET_FRAME = 4;
 export const PYR_BRAND_Y = 14;
@@ -124,7 +125,7 @@ export interface PyramidMetrics {
 
 export const pyramidMetrics = (
   rowCount = PYR_DEFAULT_ROWS,
-  _boardH = GRAPHIC_HEIGHT,
+  boardH = GRAPHIC_HEIGHT,
 ): PyramidMetrics => {
   const rows = pyramidRowsFor(rowCount);
   const n = rows.length;
@@ -133,7 +134,9 @@ export const pyramidMetrics = (
   const cell = (GRAPHIC_WIDTH - PYR_PAD_X * 2 - colGap * (n - 1)) / n;
   const padTop = PYR_STACK_TOP;
   const originY = titleBottom + padTop;
-  const rowGap = n > 1 ? PYR_ROW_GAP : 0;
+  const stackH = Math.max(n * cell, boardH - originY - PYR_PAD_BOTTOM);
+  const fillGap = n > 1 ? (stackH - n * cell) / (n - 1) : 0;
+  const rowGap = n > 1 ? Math.max(PYR_ROW_GAP, fillGap) : 0;
   return {
     rows,
     rowCount: n,
