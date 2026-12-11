@@ -25,13 +25,21 @@ import {
   STORY_DESIGN_HEIGHT,
 } from "../standingsComposer/rankingState";
 import { getTeam } from "../standingsComposer/teams";
-import { lineupCompareLayout } from "./lineupCompareLayout";
+import {
+  LC_TITLE_CLEAR,
+  LC_TITLE_SIZE,
+  lineupCompareLayout,
+  lineupCompareTitleWidth,
+} from "./lineupCompareLayout";
 import {
   LC_KICKER_MAX,
   LC_NAME_MAX,
   LC_NUM_MAX,
+  LC_SUB_MAX,
   LC_TITLE_MAX,
-  lineupCompareAccentToken,
+  lineupCompareAccentParts,
+  lineupCompareDisplayedKicker,
+  lineupCompareFittedLastName,
   lineupComparePlateColors,
   lineupCompareSlotIndex,
   lineupCompareTitleLines,
@@ -102,9 +110,11 @@ export const LineupCompareGraphic = forwardRef<
     : square
       ? GRAPHIC_WIDTH
       : GRAPHIC_HEIGHT;
-  const layout = lineupCompareLayout(boardH);
-  const accent = lineupCompareAccentToken(draft.accent);
-  const lines = lineupCompareTitleLines(draft.title);
+  const lines = lineupCompareTitleLines(
+    draft.title,
+    lineupCompareTitleWidth() / LC_TITLE_SIZE,
+  );
+  const layout = lineupCompareLayout(boardH, lines.length);
   const slotSwap = useComposerSlotSwap({
     enabled: !exporting,
     onSwap,
@@ -165,6 +175,7 @@ export const LineupCompareGraphic = forwardRef<
           ["--lc-card-h" as string]: String(layout.cardH),
           ["--lc-card-gap" as string]: String(layout.cardGap),
           ["--lc-plate" as string]: String(layout.plateH),
+          ["--lc-title-clear" as string]: String(LC_TITLE_CLEAR),
         } as CSSProperties
       }
       aria-label="Lineup compare graphic"
@@ -182,12 +193,15 @@ export const LineupCompareGraphic = forwardRef<
           <div className="lc-title-face" aria-hidden="true">
             {lines.map((line, index) => (
               <p key={`lc-line-${index}`}>
-                {line.split(/(\s+)/).map((token, tokenIndex) =>
-                  token.toUpperCase() === accent ? (
-                    <em key={`lc-em-${index}-${tokenIndex}`}>{token}</em>
-                  ) : (
-                    token
-                  ),
+                {lineupCompareAccentParts(line, draft.accent).map(
+                  (part, partIndex) =>
+                    part.accent ? (
+                      <em key={`lc-em-${index}-${partIndex}`}>{part.text}</em>
+                    ) : (
+                      <span key={`lc-tx-${index}-${partIndex}`}>
+                        {part.text}
+                      </span>
+                    ),
                 )}
               </p>
             ))}
@@ -215,10 +229,13 @@ export const LineupCompareGraphic = forwardRef<
           const team = getTeam(side.teamId);
           const fills = fillsFor(side.teamId);
           const plates = lineupComparePlateColors(side.teamId);
+          const kickerText = lineupCompareDisplayedKicker(side);
           return (
             <section
               key={`lc-side-${sideIndex}`}
-              className="lc-side"
+              className={["lc-side", team ? "has-team" : ""]
+                .filter(Boolean)
+                .join(" ")}
               style={
                 {
                   ["--lc-from" as string]: fills.from,
@@ -249,10 +266,9 @@ export const LineupCompareGraphic = forwardRef<
                 <div className="lc-kicker-bar">
                   <input
                     className="lc-kicker"
-                    value={side.kicker}
+                    value={kickerText}
                     maxLength={LC_KICKER_MAX}
                     aria-label={`Side ${sideIndex + 1} kicker`}
-                    placeholder="STARTING FIVE"
                     spellCheck={false}
                     onChange={(event) =>
                       onSideChange(sideIndex, { kicker: event.target.value })
@@ -329,15 +345,36 @@ export const LineupCompareGraphic = forwardRef<
                             })
                           }
                         />
-                        <input
-                          className="lc-last"
-                          value={slot.lastName}
-                          maxLength={LC_NAME_MAX}
-                          aria-label={`${label} last name`}
+                        <div className="lc-last-wrap">
+                          <span className="lc-last-face" aria-hidden="true">
+                            {lineupCompareFittedLastName(
+                              slot.lastName,
+                              layout.cardW,
+                            )}
+                          </span>
+                          <input
+                            className="lc-last"
+                            value={slot.lastName}
+                            maxLength={LC_NAME_MAX}
+                            aria-label={`${label} last name`}
+                            spellCheck={false}
+                            onChange={(event) =>
+                              onSlotChange(sideIndex, col, {
+                                lastName: event.target.value,
+                              })
+                            }
+                          />
+                        </div>
+                        <textarea
+                          className="lc-sub"
+                          value={slot.subtitle}
+                          maxLength={LC_SUB_MAX}
+                          rows={2}
+                          aria-label={`${label} subtitle`}
                           spellCheck={false}
                           onChange={(event) =>
                             onSlotChange(sideIndex, col, {
-                              lastName: event.target.value,
+                              subtitle: event.target.value,
                             })
                           }
                         />

@@ -35,16 +35,21 @@ import {
   LC_NAME_SIZE,
   LC_NUM_SIZE,
   LC_TITLE_SIZE,
+  LC_TITLE_TRACK,
   LC_WORD_SIZE,
   lineupCompareBoardHeight,
   lineupCompareCardRect,
   lineupCompareKickerRect,
   lineupCompareLayout,
+  lineupCompareTitleWidth,
 } from "./lineupCompareLayout";
 import {
   DEFAULT_LINEUP_COMPARE_TITLE,
-  lineupCompareAccentToken,
+  lineupCompareAccentParts,
+  lineupCompareDisplayedKicker,
+  lineupCompareFittedLastName,
   lineupComparePlateColors,
+  lineupCompareFitSubtitle,
   lineupCompareTitleLines,
   type LineupCompareDraft,
 } from "./lineupCompareState";
@@ -91,6 +96,24 @@ const paintText = (
   context.restore();
 };
 
+const measureTitleRun = (
+  context: CanvasRenderingContext2D,
+  text: string,
+  size: number,
+) => {
+  context.save();
+  context.font = `italic 900 ${size}px ${POSTER_FONT}`;
+  setTracking(context, size * LC_TITLE_TRACK);
+  const spaces = (text.match(/ /g) ?? []).length;
+  let width = context.measureText(text).width + spaces * size * 0.18;
+  if (/^\s+$/.test(text)) {
+    width = Math.max(width, size * 0.46 * text.length);
+  }
+  setTracking(context, 0);
+  context.restore();
+  return width;
+};
+
 const paintTitle = (
   context: CanvasRenderingContext2D,
   title: string,
@@ -100,35 +123,34 @@ const paintTitle = (
   w: number,
   size: number,
 ) => {
-  const lines = lineupCompareTitleLines(title || DEFAULT_LINEUP_COMPARE_TITLE);
-  const token = lineupCompareAccentToken(accent);
-  const lineH = size * 0.94;
+  const lines = lineupCompareTitleLines(
+    title || DEFAULT_LINEUP_COMPARE_TITLE,
+    w / size,
+  );
+  const lineH = size * 0.92;
   lines.forEach((line, index) => {
-    const words = line.split(/(\s+)/);
-    context.save();
-    context.font = `italic 900 ${size}px ${POSTER_FONT}`;
-    setTracking(context, size * -0.035);
-    const widths = words.map((word) => context.measureText(word).width);
-    setTracking(context, 0);
-    context.restore();
-    let cursor = x;
+    const parts = lineupCompareAccentParts(line, accent);
+    const total = parts.reduce(
+      (sum, part) => sum + measureTitleRun(context, part.text.toUpperCase(), size),
+      0,
+    );
+    let cursor = x + Math.max(0, (w - total) / 2);
     const baseline = y + (index + 1) * lineH;
-    words.forEach((word, wordIndex) => {
-      const fill =
-        word.toUpperCase() === token ? "#ef3b24" : "#ffffff";
+    parts.forEach((part) => {
+      const text = part.text.toUpperCase();
+      const width = measureTitleRun(context, text, size);
       paintText(
         context,
-        word.toUpperCase(),
+        text,
         cursor,
         baseline,
         size,
-        fill,
+        part.accent ? "#ef3b24" : "#ffffff",
         "left",
-        size * -0.035,
+        size * LC_TITLE_TRACK,
         true,
-        w,
       );
-      cursor += widths[wordIndex] ?? 0;
+      cursor += width;
     });
   });
 };
@@ -205,7 +227,11 @@ export const renderLineupCompareCanvas = async (
   }
   await document.fonts?.ready.catch(() => undefined);
   const s = scale;
-  const layout = lineupCompareLayout(boardH);
+  const titleLines = lineupCompareTitleLines(
+    input.title || DEFAULT_LINEUP_COMPARE_TITLE,
+    lineupCompareTitleWidth() / LC_TITLE_SIZE,
+  );
+  const layout = lineupCompareLayout(boardH, titleLines.length);
   const metal = await loadImage(FIELD_TEXTURE_SRC);
   paintBoardField(context, metal, width, height);
   if (metal) {
@@ -258,14 +284,8 @@ export const renderLineupCompareCanvas = async (
     const side = input.sides[sideIndex]!;
     const team = getTeam(side.teamId);
     const kicker = lineupCompareKickerRect(layout, sideIndex);
+    const kickerText = lineupCompareDisplayedKicker(side).toUpperCase();
     if (team) {
-      context.fillStyle = team.cellFrom;
-      context.fillRect(
-        kicker.x * s,
-        (kicker.y + 8) * s,
-        kicker.w * s,
-        28 * s,
-      );
       if (!logos.has(team.logoSrc)) {
         logos.set(team.logoSrc, await loadImage(team.logoSrc));
       }
@@ -283,18 +303,32 @@ export const renderLineupCompareCanvas = async (
         context.restore();
       }
     }
-    if (side.kicker.trim()) {
+    if (kickerText) {
+      context.save();
+      context.font = `900 ${LC_KICKER_SIZE * s}px ${POSTER_FONT}`;
+      setTracking(context, LC_KICKER_SIZE * s * 0.14);
+      const textW = context.measureText(kickerText).width;
+      setTracking(context, 0);
+      context.restore();
+      const barH = 32 * s;
+      const barW = Math.min(kicker.w * s, Math.max(textW + 36 * s, kicker.w * 0.74 * s));
+      const barX = kicker.x * s + (kicker.w * s - barW) / 2;
+      const barY = (kicker.y + 8) * s;
+      if (team) {
+        context.fillStyle = team.cellFrom;
+        context.fillRect(barX, barY, barW, barH);
+      }
       paintText(
         context,
-        side.kicker.toUpperCase(),
-        (kicker.x + 16) * s,
-        (kicker.y + 30) * s,
+        kickerText,
+        kicker.x * s + (kicker.w * s) / 2,
+        barY + 24 * s,
         LC_KICKER_SIZE * s,
         "#fff",
-        "left",
+        "center",
         LC_KICKER_SIZE * s * 0.14,
         false,
-        kicker.w * s,
+        barW - 20 * s,
       );
     }
 
@@ -370,21 +404,34 @@ export const renderLineupCompareCanvas = async (
         context,
         slot.number,
         x + w / 2,
-        py + 24 * s,
+        py + 22 * s,
         LC_NUM_SIZE * s,
         plate.ink,
         "center",
       );
       paintText(
         context,
-        slot.lastName.toUpperCase(),
+        lineupCompareFittedLastName(slot.lastName, rect.w),
         x + w / 2,
-        py + 44 * s,
+        py + 40 * s,
         LC_NAME_SIZE * s,
         plate.ink,
         "center",
-        LC_NAME_SIZE * s * 0.08,
+        LC_NAME_SIZE * s * 0.04,
       );
+      const fittedSub = lineupCompareFitSubtitle(slot.subtitle, rect.w);
+      fittedSub.lines.forEach((line, subIndex) => {
+        paintText(
+          context,
+          line,
+          x + w / 2,
+          py + 56 * s + subIndex * (fittedSub.size + 2) * s,
+          fittedSub.size * s,
+          plate.ink,
+          "center",
+          fittedSub.size * s * 0.02,
+        );
+      });
       paintCellFrame(context, x, y, w, h, input.look, s);
     }
   }

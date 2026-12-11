@@ -2478,6 +2478,9 @@ describe("composer chrome", () => {
     expect(layout).toContain("LC_TITLE_CLEAR");
     expect(css).toContain('url("/composer-background-texture.png")');
     expect(css).toContain(".lc-card.has-team");
+    expect(css).toContain("word-spacing");
+    expect(css).toContain("white-space: pre-wrap");
+    expect(css).toContain(".lc-sub");
     expect(css).toContain(".lc-board.is-exporting .pod-photo__pick");
     expect(css).not.toContain("Boost post");
     expect(css).not.toContain("For you");
@@ -2487,6 +2490,9 @@ describe("composer chrome", () => {
     expect(state).toContain("DEFAULT_LINEUP_COMPARE_TITLE");
     expect(state).toContain("BEST-OF-7");
     expect(state).toContain("setLineupCompareSideTeam");
+    expect(state).toContain("lineupCompareDisplayedKicker");
+    expect(state).toContain("subtitle");
+    expect(graphic).toContain("lc-sub");
     expect(pack).toContain("Fill A starters");
     expect(pack).toContain("includeCoaches");
     expect(pack).not.toContain("Instagram");

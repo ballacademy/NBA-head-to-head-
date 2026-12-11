@@ -5,6 +5,7 @@ import { getTeam } from "../standingsComposer/teams";
 import {
   LC_TITLE_CLEAR,
   lineupCompareCardRect,
+  lineupCompareHeaderHeight,
   lineupCompareLayout,
 } from "./lineupCompareLayout";
 import {
@@ -14,6 +15,10 @@ import {
   fillLineupCompareSide,
   jerseyNumberForPlayer,
   jerseyWordmark,
+  lineupCompareDisplayedKicker,
+  lineupCompareFittedLastName,
+  lineupCompareFitSubtitle,
+  lineupCompareTitleLines,
   setLineupCompareSideTeam,
   teamCityName,
 } from "./lineupCompareState";
@@ -106,11 +111,67 @@ describe("lineup compare", () => {
   it("insets the title from the circled BA", () => {
     const layout = lineupCompareLayout(GRAPHIC_HEIGHT);
     expect(LC_TITLE_CLEAR).toBe(composerBaClearance());
+    expect(layout.title.x).toBe(composerBaClearance());
     expect(layout.title.x + layout.title.w).toBeLessThanOrEqual(
       GRAPHIC_WIDTH - composerBaClearance() + 1,
     );
     const card = lineupCompareCardRect(layout, 0, 0);
     expect(card.w).toBeGreaterThan(100);
     expect(card.h).toBeGreaterThan(card.w);
+    expect(layout.header.h).toBe(lineupCompareHeaderHeight(2));
+    expect(layout.header.h).toBeLessThan(240);
+  });
+
+  it("keeps typed title spaces and wraps on words", () => {
+    const title = "DOES ATLANTA HAVE THE OKC CHAMPIONSHIP RECIPE?";
+    const lines = lineupCompareTitleLines(title, 18);
+    expect(lines.join(" ")).toContain("DOES ATLANTA");
+    expect(lines.join("")).not.toContain("DOESATLANTA");
+    expect(lines.every((line) => !line.includes("DOESATLANTA"))).toBe(true);
+    expect(lines.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("gives each side its own team kicker and unique players", () => {
+    let draft = setLineupCompareSideTeam(defaultLineupCompareDraft(), 0, "ATL");
+    draft = setLineupCompareSideTeam(draft, 1, "OKC");
+    expect(lineupCompareDisplayedKicker(draft.sides[0]!)).toBe(
+      "HAWKS STARTING FIVE",
+    );
+    expect(lineupCompareDisplayedKicker(draft.sides[1]!)).toBe(
+      "THUNDER STARTING FIVE",
+    );
+    draft = applyLineupComparePlayer(
+      draft,
+      0,
+      2,
+      player("dort", "Luguentz Dort", "OKC"),
+      false,
+    );
+    draft = applyLineupComparePlayer(
+      draft,
+      1,
+      2,
+      player("dort", "Luguentz Dort", "OKC"),
+      false,
+    );
+    expect(draft.sides[0]!.slots[2]!.playerId).toBeNull();
+    expect(draft.sides[1]!.slots[2]!.playerId).toBe("dort");
+  });
+
+  it("fits long last names and long subtitles", () => {
+    expect(
+      lineupCompareFittedLastName("Gilgeous-Alexander", 220).length,
+    ).toBeLessThan("GILGEOUS-ALEXANDER".length);
+    expect(lineupCompareFittedLastName("Gilgeous-Alexander", 220)).toMatch(
+      /GILGEOUS|G\.-ALEXANDER/,
+    );
+    const sub = lineupCompareFitSubtitle(
+      "non-rebounding but elite-shooting center",
+      220,
+    );
+    expect(sub.lines.join(" ").toLowerCase()).toContain("non-rebounding");
+    expect(sub.lines.length).toBeGreaterThanOrEqual(1);
+    expect(sub.lines.length).toBeLessThanOrEqual(3);
+    expect(sub.size).toBeLessThanOrEqual(11);
   });
 });

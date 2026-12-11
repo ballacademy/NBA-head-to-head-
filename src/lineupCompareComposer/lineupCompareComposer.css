@@ -5,13 +5,14 @@
   --frame-color: #fff;
   --frame-w: calc(4 * var(--u));
   --ig-poster: Montserrat, ui-sans-serif, system-ui, sans-serif;
-  --lc-header: 318;
-  --lc-kicker: 44;
+  --lc-header: 200;
+  --lc-kicker: 48;
   --lc-pad-x: 22;
   --lc-card-w: 220;
   --lc-card-h: 520;
   --lc-card-gap: 10;
-  --lc-plate: 54;
+  --lc-plate: 86;
+  --lc-title-clear: 106;
   position: relative;
   aspect-ratio: 4 / 5;
   width: 100%;
@@ -46,7 +47,7 @@
   position: relative;
   z-index: 8;
   min-height: 0;
-  padding: calc(14 * var(--u)) calc(28 * var(--u)) 0;
+  padding: calc(12 * var(--u)) 0 0;
   pointer-events: none;
 }
 
@@ -78,9 +79,8 @@
 
 .lc-title-wrap {
   position: relative;
-  margin-top: calc(10 * var(--u));
-  width: calc(100% - 106 * var(--u) + 28 * var(--u));
-  max-width: calc(100% - 78 * var(--u));
+  margin: calc(4 * var(--u)) calc(var(--lc-title-clear) * var(--u)) 0;
+  width: auto;
 }
 
 .lc-title-face,
@@ -88,13 +88,17 @@
   margin: 0;
   width: 100%;
   font-family: var(--ig-poster);
-  font-size: calc(62 * var(--u));
+  font-size: calc(58 * var(--u));
   font-weight: 900;
   font-style: italic;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
+  word-spacing: 0.18em;
   line-height: 0.92;
   text-transform: uppercase;
-  text-align: left;
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: normal;
+  word-break: normal;
 }
 
 .lc-title-face {
@@ -108,6 +112,11 @@
 
 .lc-title-face p {
   margin: 0;
+  white-space: pre-wrap;
+}
+
+.lc-title-face span {
+  white-space: pre-wrap;
 }
 
 .lc-title-face em {
@@ -150,10 +159,16 @@
   flex: 1;
 }
 
+.lc-side:not(.has-team) .lc-kicker-bar {
+  background: transparent;
+  box-shadow: none;
+}
+
 .lc-kicker-row {
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
   height: calc(var(--lc-kicker) * var(--u));
   min-height: calc(var(--lc-kicker) * var(--u));
 }
@@ -163,39 +178,37 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  width: 100%;
-  height: calc(28 * var(--u));
-  padding: 0 calc(14 * var(--u));
+  justify-content: center;
+  width: 74%;
+  max-width: calc(860 * var(--u));
+  height: calc(32 * var(--u));
+  padding: 0 calc(18 * var(--u));
   background: var(--lc-from, #2a2a2a);
   box-shadow: inset 0 0 0 calc(1 * var(--u)) rgba(255, 255, 255, 0.12);
 }
 
 .lc-kicker {
   width: 100%;
-  min-width: 12ch;
+  min-width: 0;
   height: calc(22 * var(--u));
   padding: 0;
   border: 0;
   background: transparent;
   color: #fff;
   font-family: var(--ig-poster);
-  font-size: calc(20 * var(--u));
+  font-size: calc(18 * var(--u));
   font-weight: 900;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
+  text-align: center;
   outline: none;
 }
 
 .lc-kicker::placeholder,
 .lc-num::placeholder,
-.lc-last::placeholder {
+.lc-last::placeholder,
+.lc-sub::placeholder {
   color: transparent;
-}
-
-.lc-kicker:focus::placeholder,
-.lc-num:focus::placeholder,
-.lc-last:focus::placeholder {
-  color: rgba(255, 255, 255, 0.28);
 }
 
 .lc-kicker-logo {
@@ -240,7 +253,7 @@
 
 .lc-card__word {
   position: absolute;
-  inset: 8% -20% 28%;
+  inset: 8% -20% 34%;
   z-index: 0;
   display: flex;
   align-items: center;
@@ -276,7 +289,7 @@
 
 .lc-card .pod-photo {
   position: absolute;
-  inset: 0;
+  inset: 0 0 calc(var(--lc-plate) * var(--u));
   z-index: 1;
   border: 0;
   border-radius: 0;
@@ -316,7 +329,8 @@
 }
 
 .lc-num,
-.lc-last {
+.lc-last,
+.lc-sub {
   width: 100%;
   padding: 0;
   border: 0;
@@ -330,17 +344,57 @@
 }
 
 .lc-num {
-  height: calc(22 * var(--u));
-  font-size: calc(22 * var(--u));
+  height: calc(20 * var(--u));
+  font-size: calc(20 * var(--u));
   letter-spacing: 0.04em;
   line-height: 1;
+  flex: 0 0 auto;
+}
+
+.lc-last-wrap {
+  position: relative;
+  width: 100%;
+  height: calc(16 * var(--u));
+  flex: 0 0 auto;
+}
+
+.lc-last-face,
+.lc-last {
+  position: absolute;
+  inset: 0;
+  font-size: calc(15 * var(--u));
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lc-last-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .lc-last {
-  height: calc(16 * var(--u));
-  font-size: calc(15 * var(--u));
-  letter-spacing: 0.08em;
-  line-height: 1;
+  z-index: 1;
+  color: transparent;
+  caret-color: inherit;
+}
+
+.lc-sub {
+  flex: 1 1 auto;
+  min-height: calc(28 * var(--u));
+  height: calc(28 * var(--u));
+  margin-top: calc(2 * var(--u));
+  resize: none;
+  overflow: hidden;
+  font-size: calc(11 * var(--u));
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.12;
+  text-transform: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .lc-board.is-exporting .pod-photo__tools,

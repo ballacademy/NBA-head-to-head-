@@ -5,22 +5,25 @@ import {
   STORY_DESIGN_HEIGHT,
 } from "../standingsComposer/rankingState";
 
-export const LC_HEADER = 318;
 export const LC_BRAND_H = 32;
-export const LC_KICKER = 44;
+export const LC_KICKER = 48;
 export const LC_PAD_X = 22;
-export const LC_PAD_BOTTOM = 28;
-export const LC_SECTION_GAP = 16;
+export const LC_PAD_BOTTOM = 22;
+export const LC_SECTION_GAP = 10;
 export const LC_CARD_GAP = 10;
-export const LC_PLATE_H = 54;
-export const LC_TITLE_SIZE = 62;
-export const LC_TITLE_TRACK = -0.035;
+export const LC_PLATE_H = 86;
+export const LC_TITLE_SIZE = 58;
+export const LC_TITLE_TRACK = -0.02;
+export const LC_TITLE_WORD = 0.18;
+export const LC_TITLE_LINE = LC_TITLE_SIZE * 0.92;
+export const LC_TITLE_TOP = 50;
+export const LC_TITLE_BOTTOM = 12;
 export const LC_BRAND_SIZE = 22;
-export const LC_KICKER_SIZE = 20;
+export const LC_KICKER_SIZE = 18;
 export const LC_NAME_SIZE = 15;
-export const LC_NUM_SIZE = 22;
+export const LC_NUM_SIZE = 20;
+export const LC_SUB_SIZE = 11;
 export const LC_WORD_SIZE = 72;
-export const LC_TITLE_INSET_X = 28;
 export const LC_TITLE_CLEAR = composerBaClearance();
 
 export interface LcRect {
@@ -52,10 +55,19 @@ export const lineupCompareBoardHeight = (story = false, square = false) => {
   return GRAPHIC_HEIGHT;
 };
 
+export const lineupCompareTitleWidth = () =>
+  GRAPHIC_WIDTH - LC_TITLE_CLEAR * 2;
+
+export const lineupCompareHeaderHeight = (titleLines = 2) => {
+  const lines = Math.max(1, Math.min(4, titleLines));
+  return LC_TITLE_TOP + lines * LC_TITLE_LINE + LC_TITLE_BOTTOM;
+};
+
 export const lineupCompareLayout = (
   boardH = GRAPHIC_HEIGHT,
+  titleLines = 2,
 ): LcBoardLayout => {
-  const headerH = LC_HEADER;
+  const headerH = lineupCompareHeaderHeight(titleLines);
   const padX = LC_PAD_X;
   const kickerH = LC_KICKER;
   const bodyH = Math.max(0, boardH - headerH - LC_PAD_BOTTOM);
@@ -64,13 +76,14 @@ export const lineupCompareLayout = (
   const cardW =
     (GRAPHIC_WIDTH - padX * 2 - LC_CARD_GAP * 4) / 5;
   const sectionW = GRAPHIC_WIDTH;
+  const titleW = lineupCompareTitleWidth();
   return {
     header: { x: 0, y: 0, w: GRAPHIC_WIDTH, h: headerH },
     title: {
-      x: LC_TITLE_INSET_X,
-      y: 52,
-      w: GRAPHIC_WIDTH - LC_TITLE_INSET_X - LC_TITLE_CLEAR,
-      h: headerH - 60,
+      x: LC_TITLE_CLEAR,
+      y: LC_TITLE_TOP,
+      w: titleW,
+      h: Math.max(1, Math.min(4, titleLines)) * LC_TITLE_LINE,
     },
     sections: [
       { x: 0, y: headerH, w: sectionW, h: sectionH },

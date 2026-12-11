@@ -1,7 +1,17 @@
 import { isBlankPersonId } from "../instagramComposer/blankPerson";
 import { splitComposerPersonName } from "../instagramComposer/composerNameStyle";
 import type { ComposerStatsSample } from "../instagramComposer/composerStatsSample";
+import { abbreviateOverflowName } from "../instagramComposer/nameFit";
+import { measureTitleAdvance } from "../instagramComposer/titleLayout";
 import jerseyData from "../../data/nba-jersey-numbers.json";
+import {
+  LC_NAME_SIZE,
+  LC_SUB_SIZE,
+  LC_TITLE_SIZE,
+  LC_TITLE_TRACK,
+  LC_TITLE_WORD,
+  lineupCompareTitleWidth,
+} from "./lineupCompareLayout";
 import { getTeamColors } from "../lib/teamColors";
 import {
   DEFAULT_CUSTOM_PAN,
@@ -24,18 +34,20 @@ export const DEFAULT_LINEUP_COMPARE_TITLE =
 export const DEFAULT_LINEUP_COMPARE_ACCENT = "FIVE";
 export const LC_SIDE_COUNT = 2;
 export const LC_SLOT_COUNT = 5;
-export const LC_TITLE_MAX = 96;
+export const LC_TITLE_MAX = 120;
 export const LC_KICKER_MAX = 36;
 export const LC_WORD_MAX = 18;
-export const LC_NAME_MAX = 18;
+export const LC_NAME_MAX = 24;
 export const LC_NUM_MAX = 3;
 export const LC_ACCENT_MAX = 16;
+export const LC_SUB_MAX = 72;
 
 export interface LineupCompareSlot {
   playerId: string | null;
   firstName: string;
   lastName: string;
   number: string;
+  subtitle: string;
   photoSrc: string | null;
   customPhoto: boolean;
   pan: PhotoPan;
@@ -89,6 +101,7 @@ export const emptyLineupCompareSlot = (): LineupCompareSlot => ({
   firstName: "",
   lastName: "",
   number: "",
+  subtitle: "",
   photoSrc: null,
   customPhoto: false,
   pan: { ...DEFAULT_HEADSHOT_PAN },
@@ -140,6 +153,7 @@ const normalizeSlot = (value: unknown): LineupCompareSlot => {
     firstName: String(row.firstName ?? "").slice(0, LC_NAME_MAX),
     lastName: String(row.lastName ?? "").slice(0, LC_NAME_MAX),
     number: String(row.number ?? "").slice(0, LC_NUM_MAX),
+    subtitle: String(row.subtitle ?? "").slice(0, LC_SUB_MAX),
   };
 };
 
@@ -292,15 +306,45 @@ export const applyLineupComparePlayer = (
   const names = splitComposerPersonName(player.name);
   const teamId = next.sides[sideIndex]!.teamId;
   const number = blank ? "" : jerseyNumberForPlayer(player, teamId);
-  return patchLineupCompareSlot(next, sideIndex, slotIndex, {
+  next = patchLineupCompareSlot(next, sideIndex, slotIndex, {
     playerId: player.id,
     firstName: names.firstName.slice(0, LC_NAME_MAX),
     lastName: names.lastName.slice(0, LC_NAME_MAX),
     number,
+    subtitle: keep ? slot.subtitle : "",
     photoSrc: keep ? slot.photoSrc : blank ? null : player.headshotUrl || null,
     customPhoto: Boolean(keep),
     pan: keep ? { ...slot.pan } : { ...DEFAULT_HEADSHOT_PAN },
   });
+  return clearLineupComparePlayerUses(next, player.id, sideIndex, slotIndex);
+};
+
+const clearLineupComparePlayerUses = (
+  draft: LineupCompareDraft,
+  playerId: string,
+  keepSide: number,
+  keepSlot: number,
+) => {
+  if (!playerId || isBlankPersonId(playerId)) {
+    return draft;
+  }
+  let next = draft;
+  next.sides.forEach((side, sideIndex) => {
+    side.slots.forEach((slot, col) => {
+      if (sideIndex === keepSide && col === keepSlot) {
+        return;
+      }
+      if (slot.playerId === playerId) {
+        next = patchLineupCompareSlot(
+          next,
+          sideIndex,
+          col,
+          emptyLineupCompareSlot(),
+        );
+      }
+    });
+  });
+  return next;
 };
 
 const setLineupCompareTeamIfEmpty = (
@@ -341,9 +385,17 @@ export const fillLineupCompareSide = (
   if (!side) {
     return draft;
   }
+  const used = new Set(
+    draft.sides.flatMap((row, index) =>
+      index === sideIndex
+        ? []
+        : row.slots.map((slot) => slot.playerId).filter(Boolean),
+    ),
+  );
+  const fills = starters.filter((player) => !used.has(player.id));
   const slots = Array.from({ length: LC_SLOT_COUNT }, (_, index) => {
     const current = side.slots[index] ?? emptyLineupCompareSlot();
-    const fill = starters[index];
+    const fill = fills[index];
     if (!fill) {
       return emptyLineupCompareSlot();
     }
@@ -358,6 +410,8 @@ export const fillLineupCompareSide = (
         { name: fill.name, team: side.teamId ?? "" },
         side.teamId,
       ),
+      subtitle:
+        keep && current.playerId === fill.id ? current.subtitle : "",
       photoSrc: keep ? current.photoSrc : fill.headshotUrl || null,
       customPhoto: Boolean(keep),
       pan: keep ? { ...current.pan } : { ...DEFAULT_HEADSHOT_PAN },
@@ -389,15 +443,133 @@ export const swapLineupCompareSlots = (
 export const lineupCompareSlotIndex = (sideIndex: number, col: number) =>
   sideIndex * LC_SLOT_COUNT + col;
 
-export const lineupCompareTitleLines = (title: string) =>
-  title
-    .replace(/\r/g, "")
-    .split("\n")
-    .map((line) => line.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
+export const lineupCompareTitleAdvance = (text: string) => {
+  const upper = text.toUpperCase();
+  const base = measureTitleAdvance(upper, LC_TITLE_TRACK);
+  const spaces = (upper.match(/ /g) ?? []).length;
+  return base + spaces * LC_TITLE_WORD;
+};
+
+export const lineupCompareTitleLines = (
+  title: string,
+  maxEm = lineupCompareTitleWidth() / LC_TITLE_SIZE,
+) => {
+  const paragraphs = title.replace(/\r/g, "").split("\n");
+  const lines: string[] = [];
+  paragraphs.forEach((paragraph) => {
+    const tokens = paragraph.split(/(\s+)/);
+    let current = "";
+    tokens.forEach((token) => {
+      const next = `${current}${token}`;
+      if (
+        current.trim() &&
+        token.trim() &&
+        lineupCompareTitleAdvance(next) > maxEm
+      ) {
+        lines.push(current.replace(/\s+$/g, ""));
+        current = token.replace(/^\s+/g, "");
+        return;
+      }
+      current = next;
+    });
+    if (current.length > 0) {
+      lines.push(current.replace(/\s+$/g, ""));
+    }
+  });
+  return lines.length > 0 ? lines : [""];
+};
+
+export const lineupCompareAccentParts = (line: string, accent: string) => {
+  const token = lineupCompareAccentToken(accent);
+  if (!token || !line) {
+    return [{ text: line, accent: false }];
+  }
+  const escaped = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return line
+    .split(new RegExp(`(${escaped})`, "gi"))
+    .filter((part) => part.length > 0)
+    .map((part) => ({
+      text: part,
+      accent: part.toUpperCase() === token,
+    }));
+};
 
 export const lineupCompareAccentToken = (accent: string) =>
   accent.trim().toUpperCase();
+
+export const lineupCompareDisplayedKicker = (side: LineupCompareSide) => {
+  const team = getTeam(side.teamId);
+  const auto = defaultSideKicker(team);
+  const typed = side.kicker.trim();
+  if (!typed) {
+    return auto;
+  }
+  const looksAuto = NBA_TEAMS.some(
+    (club) =>
+      defaultSideKicker(club).toUpperCase() === typed.toUpperCase(),
+  );
+  return looksAuto ? auto : typed;
+};
+
+export const lineupCompareFittedLastName = (
+  lastName: string,
+  cardW: number,
+) =>
+  abbreviateOverflowName(
+    lastName,
+    Math.max(4, (cardW - 14) / (LC_NAME_SIZE * 1.2)),
+    (value) => measureTitleAdvance(value, 0.04),
+  );
+
+const wrapSubtitle = (text: string, maxEm: number, maxLines: number) => {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let current = "";
+  words.forEach((word) => {
+    const next = current ? `${current} ${word}` : word;
+    if (current && measureTitleAdvance(next.toUpperCase(), 0.02) > maxEm) {
+      if (lines.length >= maxLines - 1) {
+        current = next;
+        return;
+      }
+      lines.push(current);
+      current = word;
+      return;
+    }
+    current = next;
+  });
+  if (current) {
+    lines.push(current);
+  }
+  return lines.slice(0, maxLines);
+};
+
+export const lineupCompareFitSubtitle = (subtitle: string, cardW: number) => {
+  const text = subtitle.replace(/\r/g, "").trim();
+  if (!text) {
+    return { lines: [] as string[], size: LC_SUB_SIZE };
+  }
+  for (const size of [LC_SUB_SIZE, 10, 9, 8]) {
+    const lines = wrapSubtitle(
+      text,
+      Math.max(4, (cardW - 10) / size),
+      size >= 10 ? 2 : 3,
+    );
+    const fits = lines.every(
+      (line) => measureTitleAdvance(line.toUpperCase(), 0.02) <= (cardW - 10) / size,
+    );
+    if (fits && lines.length <= (size >= 10 ? 2 : 3)) {
+      return { lines, size };
+    }
+  }
+  return {
+    lines: wrapSubtitle(text, Math.max(4, (cardW - 10) / 8), 3),
+    size: 8,
+  };
+};
+
+export const lineupCompareSubtitleLines = (subtitle: string, cardW: number) =>
+  lineupCompareFitSubtitle(subtitle, cardW).lines;
 
 export const lineupComparePlateColors = (teamId: string | null) => {
   if (!teamId) {

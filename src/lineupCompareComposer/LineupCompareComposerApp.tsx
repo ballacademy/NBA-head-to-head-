@@ -62,6 +62,7 @@ import {
   lineupCompareCaption,
   listTeamStarters,
   normalizeLineupCompareDraft,
+  emptyLineupCompareSlot,
   patchLineupCompareSide,
   patchLineupCompareSlot,
   setLineupComparePhoto,
@@ -625,14 +626,7 @@ export function LineupCompareComposerApp() {
                 current,
                 pickerSide,
                 pickerCol,
-                {
-                  playerId: null,
-                  firstName: "",
-                  lastName: "",
-                  number: "",
-                  photoSrc: null,
-                  customPhoto: false,
-                },
+                emptyLineupCompareSlot(),
               ),
             );
             setPickerOpen(false);
