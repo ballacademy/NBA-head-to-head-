@@ -146,7 +146,7 @@ describe("lineup compare", () => {
     expect(lines.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("gives each side its own team kicker and unique players", () => {
+  it("gives each side its own team kicker and lets the same player sit on both rows", () => {
     let draft = setLineupCompareSideTeam(defaultLineupCompareDraft(), 0, "ATL");
     draft = setLineupCompareSideTeam(draft, 1, "OKC");
     expect(lineupCompareDisplayedKicker(draft.sides[0]!)).toBe(
@@ -169,6 +169,16 @@ describe("lineup compare", () => {
       player("dort", "Luguentz Dort", "OKC"),
       false,
     );
+    expect(draft.sides[0]!.slots[2]!.playerId).toBe("dort");
+    expect(draft.sides[1]!.slots[2]!.playerId).toBe("dort");
+    draft = applyLineupComparePlayer(
+      draft,
+      0,
+      0,
+      player("dort", "Luguentz Dort", "OKC"),
+      false,
+    );
+    expect(draft.sides[0]!.slots[0]!.playerId).toBe("dort");
     expect(draft.sides[0]!.slots[2]!.playerId).toBeNull();
     expect(draft.sides[1]!.slots[2]!.playerId).toBe("dort");
   });

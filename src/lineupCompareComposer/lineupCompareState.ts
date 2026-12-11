@@ -389,21 +389,23 @@ const clearLineupComparePlayerUses = (
   if (!playerId || isBlankPersonId(playerId)) {
     return draft;
   }
+  const side = draft.sides[keepSide];
+  if (!side) {
+    return draft;
+  }
   let next = draft;
-  next.sides.forEach((side, sideIndex) => {
-    side.slots.forEach((slot, col) => {
-      if (sideIndex === keepSide && col === keepSlot) {
-        return;
-      }
-      if (slot.playerId === playerId) {
-        next = patchLineupCompareSlot(
-          next,
-          sideIndex,
-          col,
-          emptyLineupCompareSlot(),
-        );
-      }
-    });
+  side.slots.forEach((slot, col) => {
+    if (col === keepSlot) {
+      return;
+    }
+    if (slot.playerId === playerId) {
+      next = patchLineupCompareSlot(
+        next,
+        keepSide,
+        col,
+        emptyLineupCompareSlot(),
+      );
+    }
   });
   return next;
 };
@@ -446,14 +448,7 @@ export const fillLineupCompareSide = (
   if (!side) {
     return draft;
   }
-  const used = new Set(
-    draft.sides.flatMap((row, index) =>
-      index === sideIndex
-        ? []
-        : row.slots.map((slot) => slot.playerId).filter(Boolean),
-    ),
-  );
-  const fills = starters.filter((player) => !used.has(player.id));
+  const fills = starters;
   const slotCount = lineupCompareSlotCount(draft);
   const starterCap = Math.min(LC_SLOT_COUNT, slotCount);
   const filledIds = new Set(fills.map((player) => player.id));

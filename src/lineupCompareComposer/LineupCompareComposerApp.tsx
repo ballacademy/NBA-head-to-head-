@@ -244,14 +244,12 @@ export function LineupCompareComposerApp() {
   }, [photoTarget]);
 
   const usedLabels = Object.fromEntries(
-    draft.sides.flatMap((side) =>
-      side.slots
-        .filter((slot) => slot.playerId)
-        .map((slot) => [
-          slot.playerId!,
-          slot.lastName || slot.firstName || "Used",
-        ]),
-    ),
+    (draft.sides[pickerSide]?.slots ?? [])
+      .filter((slot) => slot.playerId)
+      .map((slot) => [
+        slot.playerId!,
+        slot.lastName || slot.firstName || "Used",
+      ]),
   );
   const currentSlot = draft.sides[pickerSide]?.slots[pickerCol];
 
