@@ -369,12 +369,13 @@
   width: 100%;
   flex: 0 0 auto;
   margin-top: calc(var(--lc-sub-gap, 0) * var(--u));
+  overflow: visible;
   height: calc(
-    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.15) *
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.25) *
       var(--u)
   );
   min-height: calc(
-    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.15) *
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.25) *
       var(--u)
   );
 }
@@ -383,17 +384,17 @@
 .lc-card:focus-within .lc-sub-wrap {
   min-height: calc(
     max(2, var(--lc-sub-lines, 0)) * var(--lc-sub-size, 13) *
-      var(--lc-sub-line, 1.15) * var(--u)
+      var(--lc-sub-line, 1.25) * var(--u)
   );
 }
 
 .lc-board.is-exporting .lc-sub-wrap {
   min-height: calc(
-    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.15) *
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.25) *
       var(--u)
   );
   height: calc(
-    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.15) *
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.25) *
       var(--u)
   );
 }
@@ -404,15 +405,12 @@
   inset: 0;
   width: 100%;
   resize: none;
-  overflow: hidden;
   font-family: var(--ig-poster);
   font-size: calc(var(--lc-sub-size, 13) * var(--u));
   font-weight: var(--lc-sub-weight, 800);
   letter-spacing: 0.02em;
-  line-height: var(--lc-sub-line, 1.15);
+  line-height: var(--lc-sub-line, 1.25);
   text-transform: none;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
   color: var(--lc-plate-sub, var(--lc-plate-ink, #fff));
 }
 
@@ -421,6 +419,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  overflow: visible;
   pointer-events: none;
   z-index: 0;
 }
@@ -428,7 +427,16 @@
 .lc-sub-face span {
   display: block;
   width: 100%;
+  padding: 0 calc(2 * var(--u));
   text-align: center;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.lc-sub {
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .lc-sub {

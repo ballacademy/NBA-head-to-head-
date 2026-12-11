@@ -2478,6 +2478,7 @@ describe("composer chrome", () => {
     expect(layout).toContain("lineupComparePlateTypeLayout");
     expect(layout).toContain("LC_TITLE_CLEAR");
     expect(layout).toContain("LC_SUB_LINE");
+    expect(layout).toContain("LC_SUB_FIT");
     expect(css).toContain('url("/composer-background-texture.png")');
     expect(css).toContain(".lc-card.has-team");
     expect(css).toContain("word-spacing");

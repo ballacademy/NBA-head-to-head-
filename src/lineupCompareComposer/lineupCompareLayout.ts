@@ -29,13 +29,14 @@ export const LC_NUM_H = 20;
 export const LC_NUM_TRACK = 0.04;
 export const LC_SUB_SIZE = 13;
 export const LC_SUB_GAP = 2;
-export const LC_SUB_LINE = 1.15;
+export const LC_SUB_LINE = 1.25;
 export const LC_SUB_TRACK = 0.02;
+export const LC_SUB_FIT = 1.24;
 export const LC_SUB_WEIGHT = 800;
 export const LC_NAME_WEIGHT = 900;
 export const LC_WORD_SIZE = 72;
 export const LC_TITLE_CLEAR = composerBaClearance();
-export const LC_PLATE_TEXT_INSET = LC_PLATE_PAD * 2;
+export const LC_PLATE_TEXT_INSET = LC_PLATE_PAD * 2 + 10;
 
 export const lineupComparePlateTypeLayout = (
   plateH: number,

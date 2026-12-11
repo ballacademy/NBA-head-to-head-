@@ -181,6 +181,15 @@ describe("lineup compare", () => {
     expect(sub.lines.length).toBe(2);
     expect(sub.size).toBeGreaterThanOrEqual(10);
     expect(sub.size).toBeLessThanOrEqual(13);
+    const last = lineupCompareFitSubtitle("DEFENSIVE, SHOOTING CENTER", 220);
+    expect(last.lines.length).toBe(2);
+    expect(last.lines.join(" ").toUpperCase()).toContain("CENTER");
+    expect(last.lines[0]!.toUpperCase()).not.toContain("CENTER");
+    last.lines.forEach((line) => {
+      expect(line.toUpperCase().length).toBeLessThan(
+        "DEFENSIVE, SHOOTING CENTER".length,
+      );
+    });
   });
 
   it("shares one plate type stack so 1-line and 2-line subs center the same way", () => {

@@ -37,6 +37,7 @@ import {
   LC_NAME_WEIGHT,
   LC_NUM_SIZE,
   LC_NUM_TRACK,
+  LC_PLATE_TEXT_INSET,
   LC_SUB_TRACK,
   LC_SUB_WEIGHT,
   LC_TITLE_SIZE,
@@ -111,6 +112,7 @@ const paintPlateText = (
   fill: string,
   weight: number,
   tracking: number,
+  maxW?: number,
 ) => {
   context.save();
   context.fillStyle = fill;
@@ -119,7 +121,7 @@ const paintPlateText = (
   context.font = `${weight} ${size}px ${POSTER_FONT}`;
   setTracking(context, tracking);
   context.shadowColor = "transparent";
-  context.fillText(text, x, y);
+  context.fillText(text, x, y, maxW);
   setTracking(context, 0);
   context.restore();
 };
@@ -416,6 +418,7 @@ export const renderLineupCompareCanvas = async (
         fittedSub.lines.length,
         fittedSub.size,
       );
+      const textW = Math.max(8, w - LC_PLATE_TEXT_INSET * s);
       paintPlateText(
         context,
         slot.number,
@@ -425,6 +428,7 @@ export const renderLineupCompareCanvas = async (
         plate.ink,
         LC_NAME_WEIGHT,
         LC_NUM_TRACK * LC_NUM_SIZE * s,
+        textW,
       );
       paintPlateText(
         context,
@@ -435,6 +439,7 @@ export const renderLineupCompareCanvas = async (
         plate.ink,
         LC_NAME_WEIGHT,
         LC_NAME_TRACK * LC_NAME_SIZE * s,
+        textW,
       );
       fittedSub.lines.forEach((line, subIndex) => {
         paintPlateText(
@@ -446,6 +451,7 @@ export const renderLineupCompareCanvas = async (
           plate.sub,
           LC_SUB_WEIGHT,
           LC_SUB_TRACK * fittedSub.size * s,
+          textW,
         );
       });
       paintCellFrame(context, x, y, w, h, input.look, s);

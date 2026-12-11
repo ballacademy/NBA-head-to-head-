@@ -7,6 +7,7 @@ import jerseyData from "../../data/nba-jersey-numbers.json";
 import {
   LC_NAME_SIZE,
   LC_PLATE_TEXT_INSET,
+  LC_SUB_FIT,
   LC_SUB_SIZE,
   LC_SUB_TRACK,
   LC_TITLE_SIZE,
@@ -523,13 +524,16 @@ export const lineupCompareFittedLastName = (
     (value) => measureTitleAdvance(value, 0.04),
   );
 
+export const measureSubtitleAdvance = (text: string) =>
+  measureTitleAdvance(text, LC_SUB_TRACK) * LC_SUB_FIT;
+
 const wrapSubtitle = (text: string, maxEm: number, maxLines: number) => {
   const words = text.split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let current = "";
   words.forEach((word) => {
     const next = current ? `${current} ${word}` : word;
-    if (current && measureTitleAdvance(next, LC_SUB_TRACK) > maxEm) {
+    if (current && measureSubtitleAdvance(next) > maxEm) {
       if (lines.length >= maxLines - 1) {
         current = next;
         return;
@@ -556,7 +560,7 @@ export const lineupCompareFitSubtitle = (subtitle: string, cardW: number) => {
   for (const size of [LC_SUB_SIZE, 12, 11, 10]) {
     const lines = wrapSubtitle(text, maxEm(size), 2);
     const fits = lines.every(
-      (line) => measureTitleAdvance(line, LC_SUB_TRACK) <= maxEm(size),
+      (line) => measureSubtitleAdvance(line) <= maxEm(size),
     );
     if (fits && lines.length <= 2) {
       return { lines, size };
