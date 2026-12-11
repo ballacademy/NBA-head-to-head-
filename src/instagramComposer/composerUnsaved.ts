@@ -13,6 +13,7 @@ export const COMPOSER_DRAFT_KEYS: Partial<Record<ComposerMode, string[]>> = {
   plot: ["ddgm:plot-composer"],
   "ranked-lineups": ["ddgm:ranked-lineups-composer"],
   lineup: ["ddgm:lineup-composer"],
+  "lineup-compare": ["ddgm:lineup-compare-composer"],
   "stat-card": ["ddgm:stat-card-composer"],
   "stat-card-cover": ["ddgm:stat-card-cover-composer"],
   compare: ["ddgm:compare-composer"],

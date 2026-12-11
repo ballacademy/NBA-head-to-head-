@@ -1,0 +1,437 @@
+import { isBlankPersonId } from "../instagramComposer/blankPerson";
+import { splitComposerPersonName } from "../instagramComposer/composerNameStyle";
+import type { ComposerStatsSample } from "../instagramComposer/composerStatsSample";
+import jerseyData from "../../data/nba-jersey-numbers.json";
+import { getTeamColors } from "../lib/teamColors";
+import {
+  DEFAULT_CUSTOM_PAN,
+  DEFAULT_HEADSHOT_PAN,
+  isPhotoPan,
+  type PhotoPan,
+} from "../playerOfTheDayComposer/playerOfTheDayState";
+import {
+  listRosterPlayers,
+  type EveryTeamRosterPlayer,
+} from "../everyTeamComposer/historicalRosters";
+import { DEFAULT_BRAND } from "../standingsComposer/rankingState";
+import { getTeam, NBA_TEAMS, type NbaTeam } from "../standingsComposer/teams";
+import type { TierPlayer } from "../tierListComposer/nbaActivePlayers";
+
+export const LINEUP_COMPARE_STORAGE_KEY = "ddgm:lineup-compare-composer";
+export const LINEUP_COMPARE_SAVES_KEY = "ddgm:lineup-compare-composer:saves";
+export const DEFAULT_LINEUP_COMPARE_TITLE =
+  "WHICH ALL-TIME STARTING\nFIVE WINS IN A BEST-OF-7?";
+export const DEFAULT_LINEUP_COMPARE_ACCENT = "FIVE";
+export const LC_SIDE_COUNT = 2;
+export const LC_SLOT_COUNT = 5;
+export const LC_TITLE_MAX = 96;
+export const LC_KICKER_MAX = 36;
+export const LC_WORD_MAX = 18;
+export const LC_NAME_MAX = 18;
+export const LC_NUM_MAX = 3;
+export const LC_ACCENT_MAX = 16;
+
+export interface LineupCompareSlot {
+  playerId: string | null;
+  firstName: string;
+  lastName: string;
+  number: string;
+  photoSrc: string | null;
+  customPhoto: boolean;
+  pan: PhotoPan;
+}
+
+export interface LineupCompareSide {
+  teamId: string | null;
+  kicker: string;
+  wordmark: string;
+  slots: LineupCompareSlot[];
+}
+
+export interface LineupCompareDraft {
+  brand: string;
+  title: string;
+  accent: string;
+  sides: [LineupCompareSide, LineupCompareSide];
+  season: string;
+  showBa?: boolean;
+}
+
+const isNullable = (value: unknown) =>
+  typeof value === "string" || value === null;
+
+const POS_RANK: Record<string, number> = {
+  PG: 0,
+  G: 0.4,
+  SG: 1,
+  SF: 2,
+  F: 2.4,
+  PF: 3,
+  C: 4,
+  HC: 9,
+};
+
+export const teamCityName = (team: NbaTeam) =>
+  team.name
+    .replace(new RegExp(`\\s+${team.shortName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i"), "")
+    .trim();
+
+export const jerseyWordmark = (team: NbaTeam) => {
+  const city = teamCityName(team).toUpperCase().replace(/\s+/g, " ");
+  return city.length <= 10 ? city : team.shortName.toUpperCase();
+};
+
+export const defaultSideKicker = (team: NbaTeam | null) =>
+  team ? `${team.shortName.toUpperCase()} STARTING FIVE` : "";
+
+export const emptyLineupCompareSlot = (): LineupCompareSlot => ({
+  playerId: null,
+  firstName: "",
+  lastName: "",
+  number: "",
+  photoSrc: null,
+  customPhoto: false,
+  pan: { ...DEFAULT_HEADSHOT_PAN },
+});
+
+export const emptyLineupCompareSide = (): LineupCompareSide => ({
+  teamId: null,
+  kicker: "",
+  wordmark: "",
+  slots: Array.from({ length: LC_SLOT_COUNT }, emptyLineupCompareSlot),
+});
+
+export const defaultLineupCompareDraft = (
+  season = "2026-27",
+): LineupCompareDraft => ({
+  brand: DEFAULT_BRAND,
+  title: DEFAULT_LINEUP_COMPARE_TITLE,
+  accent: DEFAULT_LINEUP_COMPARE_ACCENT,
+  sides: [emptyLineupCompareSide(), emptyLineupCompareSide()],
+  season,
+  showBa: true,
+});
+
+const isSlot = (value: unknown): value is LineupCompareSlot =>
+  Boolean(value && typeof value === "object");
+
+const isSide = (value: unknown): value is LineupCompareSide =>
+  Boolean(value && typeof value === "object");
+
+export const isLineupCompareDraft = (
+  value: unknown,
+): value is LineupCompareDraft =>
+  Boolean(
+    value &&
+      typeof value === "object" &&
+      typeof (value as LineupCompareDraft).title === "string" &&
+      Array.isArray((value as LineupCompareDraft).sides),
+  );
+
+const normalizeSlot = (value: unknown): LineupCompareSlot => {
+  const row = isSlot(value) ? value : emptyLineupCompareSlot();
+  return {
+    ...emptyLineupCompareSlot(),
+    ...row,
+    customPhoto: row.customPhoto === true,
+    pan: isPhotoPan(row.pan) ? row.pan : { ...DEFAULT_HEADSHOT_PAN },
+    photoSrc: isNullable(row.photoSrc) ? row.photoSrc : null,
+    playerId: isNullable(row.playerId) ? row.playerId : null,
+    firstName: String(row.firstName ?? "").slice(0, LC_NAME_MAX),
+    lastName: String(row.lastName ?? "").slice(0, LC_NAME_MAX),
+    number: String(row.number ?? "").slice(0, LC_NUM_MAX),
+  };
+};
+
+const normalizeSide = (value: unknown): LineupCompareSide => {
+  const side = isSide(value) ? value : emptyLineupCompareSide();
+  const slots = Array.from({ length: LC_SLOT_COUNT }, (_, index) =>
+    normalizeSlot(Array.isArray(side.slots) ? side.slots[index] : null),
+  );
+  return {
+    teamId: isNullable(side.teamId) ? side.teamId : null,
+    kicker: String(side.kicker ?? "").slice(0, LC_KICKER_MAX),
+    wordmark: String(side.wordmark ?? "").slice(0, LC_WORD_MAX),
+    slots,
+  };
+};
+
+export const normalizeLineupCompareDraft = (
+  value: Partial<LineupCompareDraft>,
+  fallback = defaultLineupCompareDraft(),
+): LineupCompareDraft => {
+  const rawSides = Array.isArray(value.sides) ? value.sides : fallback.sides;
+  return {
+    ...fallback,
+    ...value,
+    brand: String(value.brand ?? fallback.brand).slice(0, 24),
+    title: String(value.title ?? fallback.title).slice(0, LC_TITLE_MAX),
+    accent: String(value.accent ?? fallback.accent).slice(0, LC_ACCENT_MAX),
+    sides: [normalizeSide(rawSides[0]), normalizeSide(rawSides[1])],
+    showBa: value.showBa !== false,
+  };
+};
+
+export const patchLineupCompareSlot = (
+  draft: LineupCompareDraft,
+  sideIndex: number,
+  slotIndex: number,
+  patch: Partial<LineupCompareSlot>,
+): LineupCompareDraft => {
+  if (sideIndex < 0 || sideIndex > 1) {
+    return draft;
+  }
+  if (slotIndex < 0 || slotIndex >= LC_SLOT_COUNT) {
+    return draft;
+  }
+  const sides = draft.sides.map((side, index) => {
+    if (index !== sideIndex) {
+      return side;
+    }
+    const slots = side.slots.map((slot, col) =>
+      col === slotIndex ? { ...slot, ...patch } : slot,
+    );
+    return { ...side, slots };
+  }) as [LineupCompareSide, LineupCompareSide];
+  return { ...draft, sides };
+};
+
+export const patchLineupCompareSide = (
+  draft: LineupCompareDraft,
+  sideIndex: number,
+  patch: Partial<LineupCompareSide>,
+): LineupCompareDraft => {
+  if (sideIndex < 0 || sideIndex > 1) {
+    return draft;
+  }
+  const sides = draft.sides.map((side, index) =>
+    index === sideIndex ? { ...side, ...patch } : side,
+  ) as [LineupCompareSide, LineupCompareSide];
+  return { ...draft, sides };
+};
+
+export const setLineupCompareSideTeam = (
+  draft: LineupCompareDraft,
+  sideIndex: number,
+  teamId: string | null,
+): LineupCompareDraft => {
+  const team = getTeam(teamId);
+  return patchLineupCompareSide(draft, sideIndex, {
+    teamId: team?.id ?? null,
+    kicker: defaultSideKicker(team),
+    wordmark: team ? jerseyWordmark(team) : "",
+  });
+};
+
+export const hasCustomLineupComparePhoto = (slot: LineupCompareSlot) =>
+  Boolean(slot.customPhoto && slot.photoSrc);
+
+export const setLineupComparePhoto = (
+  slot: LineupCompareSlot,
+  dataUrl: string,
+): LineupCompareSlot => ({
+  ...slot,
+  photoSrc: dataUrl,
+  customPhoto: true,
+  pan: { ...DEFAULT_CUSTOM_PAN },
+});
+
+const JERSEY_FILE = jerseyData as {
+  byPlayerId: Record<string, { jerseyNumber: number; team: string; name?: string }>;
+};
+
+const jerseyByTeamName = new Map<string, number>();
+const jerseyByName = new Map<string, number>();
+for (const entry of Object.values(JERSEY_FILE.byPlayerId)) {
+  const name = entry.name?.trim().toLowerCase();
+  if (!name) {
+    continue;
+  }
+  jerseyByName.set(name, entry.jerseyNumber);
+  if (entry.team) {
+    jerseyByTeamName.set(`${entry.team}|${name}`, entry.jerseyNumber);
+  }
+}
+
+export const jerseyNumberForPlayer = (
+  player: Pick<TierPlayer, "name" | "team">,
+  teamId: string | null,
+) => {
+  const name = player.name.trim().toLowerCase();
+  if (!name) {
+    return "";
+  }
+  const club = teamId || player.team;
+  const found =
+    (club ? jerseyByTeamName.get(`${club}|${name}`) : undefined) ??
+    jerseyByName.get(name);
+  return found == null ? "" : String(found).slice(0, LC_NUM_MAX);
+};
+
+export const applyLineupComparePlayer = (
+  draft: LineupCompareDraft,
+  sideIndex: number,
+  slotIndex: number,
+  player: TierPlayer,
+  keepPhoto: boolean,
+): LineupCompareDraft => {
+  const side = draft.sides[sideIndex];
+  if (!side) {
+    return draft;
+  }
+  let next = draft;
+  const blank = isBlankPersonId(player.id);
+  if (!side.teamId && !blank) {
+    const teamId = getTeam(player.team)?.id ?? player.team ?? null;
+    if (teamId) {
+      next = setLineupCompareTeamIfEmpty(next, sideIndex, teamId);
+    }
+  }
+  const slot = next.sides[sideIndex]!.slots[slotIndex]!;
+  const keep = keepPhoto && hasCustomLineupComparePhoto(slot);
+  const names = splitComposerPersonName(player.name);
+  const teamId = next.sides[sideIndex]!.teamId;
+  const number = blank ? "" : jerseyNumberForPlayer(player, teamId);
+  return patchLineupCompareSlot(next, sideIndex, slotIndex, {
+    playerId: player.id,
+    firstName: names.firstName.slice(0, LC_NAME_MAX),
+    lastName: names.lastName.slice(0, LC_NAME_MAX),
+    number,
+    photoSrc: keep ? slot.photoSrc : blank ? null : player.headshotUrl || null,
+    customPhoto: Boolean(keep),
+    pan: keep ? { ...slot.pan } : { ...DEFAULT_HEADSHOT_PAN },
+  });
+};
+
+const setLineupCompareTeamIfEmpty = (
+  draft: LineupCompareDraft,
+  sideIndex: number,
+  teamId: string,
+) => {
+  const side = draft.sides[sideIndex];
+  if (!side || side.teamId) {
+    return draft;
+  }
+  return setLineupCompareSideTeam(draft, sideIndex, teamId);
+};
+
+export const listTeamStarters = (
+  teamId: string,
+  season: string,
+  sample: ComposerStatsSample = "regular",
+): EveryTeamRosterPlayer[] => {
+  const roster = listRosterPlayers(teamId, season, sample);
+  return roster
+    .filter((player) => player.depth === 1)
+    .sort(
+      (left, right) =>
+        (POS_RANK[left.position] ?? 5) - (POS_RANK[right.position] ?? 5) ||
+        left.name.localeCompare(right.name),
+    )
+    .slice(0, LC_SLOT_COUNT);
+};
+
+export const fillLineupCompareSide = (
+  draft: LineupCompareDraft,
+  sideIndex: number,
+  starters: EveryTeamRosterPlayer[],
+  keepPhotos = false,
+): LineupCompareDraft => {
+  const side = draft.sides[sideIndex];
+  if (!side) {
+    return draft;
+  }
+  const slots = Array.from({ length: LC_SLOT_COUNT }, (_, index) => {
+    const current = side.slots[index] ?? emptyLineupCompareSlot();
+    const fill = starters[index];
+    if (!fill) {
+      return emptyLineupCompareSlot();
+    }
+    const keep = keepPhotos && hasCustomLineupComparePhoto(current);
+    const names = splitComposerPersonName(fill.name);
+    return {
+      ...emptyLineupCompareSlot(),
+      playerId: fill.id,
+      firstName: names.firstName.slice(0, LC_NAME_MAX),
+      lastName: names.lastName.slice(0, LC_NAME_MAX),
+      number: jerseyNumberForPlayer(
+        { name: fill.name, team: side.teamId ?? "" },
+        side.teamId,
+      ),
+      photoSrc: keep ? current.photoSrc : fill.headshotUrl || null,
+      customPhoto: Boolean(keep),
+      pan: keep ? { ...current.pan } : { ...DEFAULT_HEADSHOT_PAN },
+    };
+  });
+  return patchLineupCompareSide(draft, sideIndex, { slots });
+};
+
+export const swapLineupCompareSlots = (
+  draft: LineupCompareDraft,
+  from: number,
+  to: number,
+): LineupCompareDraft => {
+  const fromSide = Math.floor(from / LC_SLOT_COUNT);
+  const toSide = Math.floor(to / LC_SLOT_COUNT);
+  if (fromSide !== toSide || fromSide < 0 || fromSide > 1) {
+    return draft;
+  }
+  const a = from % LC_SLOT_COUNT;
+  const b = to % LC_SLOT_COUNT;
+  const side = draft.sides[fromSide]!;
+  const slots = side.slots.slice();
+  const held = slots[a]!;
+  slots[a] = slots[b]!;
+  slots[b] = held;
+  return patchLineupCompareSide(draft, fromSide, { slots });
+};
+
+export const lineupCompareSlotIndex = (sideIndex: number, col: number) =>
+  sideIndex * LC_SLOT_COUNT + col;
+
+export const lineupCompareTitleLines = (title: string) =>
+  title
+    .replace(/\r/g, "")
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+export const lineupCompareAccentToken = (accent: string) =>
+  accent.trim().toUpperCase();
+
+export const lineupComparePlateColors = (teamId: string | null) => {
+  if (!teamId) {
+    return { fill: "#2a2a2a", ink: "#fff" };
+  }
+  const colors = getTeamColors(teamId);
+  const fill = colors.secondary || "#c4ced4";
+  const parse = (hex: string) => {
+    const raw = hex.replace("#", "");
+    const n = Number.parseInt(raw, 16);
+    if (!Number.isFinite(n)) {
+      return 128;
+    }
+    const r = (n >> 16) & 255;
+    const g = (n >> 8) & 255;
+    const b = n & 255;
+    return 0.299 * r + 0.587 * g + 0.114 * b;
+  };
+  return {
+    fill,
+    ink: parse(fill) > 160 ? "#111" : "#fff",
+  };
+};
+
+export const lineupCompareCaption = (draft: LineupCompareDraft) => {
+  const names = draft.sides.flatMap((side) =>
+    side.slots
+      .map((slot) => `${slot.firstName} ${slot.lastName}`.replace(/\s+/g, " ").trim())
+      .filter(Boolean),
+  );
+  return [draft.title.replace(/\n/g, " ").trim(), ...names];
+};
+
+export const LINEUP_COMPARE_TEAM_OPTIONS = [
+  { value: "", label: "None" },
+  ...NBA_TEAMS.map((team) => ({ value: team.id, label: team.name })),
+];

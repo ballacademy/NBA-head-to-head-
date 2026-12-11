@@ -37,6 +37,7 @@ import { LeaderBarsComposerApp } from "../leaderBarsComposer/LeaderBarsComposerA
 import { LeaderSplitComposerApp } from "../leaderSplitComposer/LeaderSplitComposerApp";
 import { SplitBoardComposerApp } from "../splitBoardComposer/SplitBoardComposerApp";
 import { SixthManOddsComposerApp } from "../sixthManOddsComposer/SixthManOddsComposerApp";
+import { LineupCompareComposerApp } from "../lineupCompareComposer/LineupCompareComposerApp";
 import { PosterNewsComposerApp } from "../posterNewsComposer/PosterNewsComposerApp";
 import { DualRanksComposerApp } from "../dualRanksComposer/DualRanksComposerApp";
 import {
@@ -94,6 +95,7 @@ import "../leaderBarsComposer/leaderBarsComposer.css";
 import "../leaderSplitComposer/leaderSplitComposer.css";
 import "../splitBoardComposer/splitBoardComposer.css";
 import "../sixthManOddsComposer/sixthManOddsComposer.css";
+import "../lineupCompareComposer/lineupCompareComposer.css";
 import "../posterNewsComposer/posterNewsComposer.css";
 import "../dualRanksComposer/dualRanksComposer.css";
 import "../gridComposer/gridComposer.css";
@@ -272,6 +274,8 @@ export function ComposerHub() {
         <RankedLineupsComposerApp />
       ) : mode === "lineup" ? (
         <RankedLineupsComposerApp unranked />
+      ) : mode === "lineup-compare" ? (
+        <LineupCompareComposerApp />
       ) : mode === "compare" ? (
         <CompareComposerApp />
       ) : mode === "quote" ? (

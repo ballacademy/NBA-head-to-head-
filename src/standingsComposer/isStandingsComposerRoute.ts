@@ -48,6 +48,10 @@ export const isStandingsComposerPath = (pathname: string): boolean => {
     path === "/ranked-lineup" ||
     path === "/lineups" ||
     path === "/lineup" ||
+    path === "/lineup-compare" ||
+    path === "/starting-five" ||
+    path === "/starting-fives" ||
+    path === "/all-time-five" ||
     path === "/starting-lineup" ||
     path === "/compare" ||
     path === "/comparison" ||

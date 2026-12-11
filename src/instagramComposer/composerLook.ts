@@ -16,6 +16,7 @@ export const TEAM_OF_THE_WEEK_PLUS_LOOK_KEY =
   "ddgm:team-of-the-week-plus-composer-look";
 export const RANKED_LINEUPS_LOOK_KEY = "ddgm:ranked-lineups-composer-look";
 export const LINEUP_LOOK_KEY = "ddgm:lineup-composer-look";
+export const LINEUP_COMPARE_LOOK_KEY = "ddgm:lineup-compare-composer-look";
 export const PYRAMID_LOOK_KEY = "ddgm:pyramid-composer-look";
 export const PLOT_LOOK_KEY = "ddgm:plot-composer-look";
 export const HEADLINE_LOOK_KEY = "ddgm:headline-composer-look";

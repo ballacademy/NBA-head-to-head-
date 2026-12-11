@@ -19,6 +19,7 @@ export const COMPOSER_LIBRARY_KEYS = [
   "ddgm:every-team-composer:saves",
   "ddgm:ranked-lineups-composer:saves",
   "ddgm:lineup-composer:saves",
+  "ddgm:lineup-compare-composer:saves",
   "ddgm:team-of-the-week-composer:saves",
   "ddgm:team-of-the-week-plus-composer:saves",
   "ddgm:player-of-the-day-composer:saves",

@@ -1,0 +1,116 @@
+import { describe, expect, it } from "vitest";
+import { GRAPHIC_HEIGHT, GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
+import { getTeam } from "../standingsComposer/teams";
+import {
+  LC_TITLE_CLEAR,
+  lineupCompareCardRect,
+  lineupCompareLayout,
+} from "./lineupCompareLayout";
+import {
+  applyLineupComparePlayer,
+  defaultLineupCompareDraft,
+  DEFAULT_LINEUP_COMPARE_TITLE,
+  fillLineupCompareSide,
+  jerseyNumberForPlayer,
+  jerseyWordmark,
+  setLineupCompareSideTeam,
+  teamCityName,
+} from "./lineupCompareState";
+import type { TierPlayer } from "../tierListComposer/nbaActivePlayers";
+
+const player = (
+  id: string,
+  name: string,
+  team: string,
+): TierPlayer => ({
+  id,
+  name,
+  team,
+  headshotUrl: `https://example.test/${id}.png`,
+  age: 25,
+  heightInches: 78,
+  displayHeight: "6-6",
+  position: "G",
+  positionGroup: "G",
+  division: "Atlantic",
+  conference: "East",
+  draftYear: 2018,
+  draftRound: 1,
+  draftPick: 1,
+  country: "USA",
+  experienceYears: 6,
+  allStar: false,
+  ppg: 20,
+});
+
+describe("lineup compare", () => {
+  it("defaults an empty 4:5 two-by-five board with Andrew’s question", () => {
+    const draft = defaultLineupCompareDraft();
+    expect(draft.title).toBe(DEFAULT_LINEUP_COMPARE_TITLE);
+    expect(draft.accent).toBe("FIVE");
+    expect(draft.sides).toHaveLength(2);
+    expect(draft.sides[0]!.slots).toHaveLength(5);
+    expect(draft.sides[1]!.slots).toHaveLength(5);
+    expect(
+      draft.sides.every((side) =>
+        side.slots.every((slot) => !slot.photoSrc && slot.playerId === null),
+      ),
+    ).toBe(true);
+    expect(GRAPHIC_WIDTH / GRAPHIC_HEIGHT).toBeCloseTo(0.8);
+  });
+
+  it("keeps jersey wordmarks short: NEW YORK and SPURS", () => {
+    expect(teamCityName(getTeam("NYK")!).toUpperCase()).toBe("NEW YORK");
+    expect(jerseyWordmark(getTeam("NYK")!)).toBe("NEW YORK");
+    expect(jerseyWordmark(getTeam("SAS")!)).toBe("SPURS");
+  });
+
+  it("sets a side’s team without clearing the five", () => {
+    let draft = defaultLineupCompareDraft();
+    draft = applyLineupComparePlayer(
+      draft,
+      0,
+      0,
+      player("brunson", "Jalen Brunson", "NYK"),
+      false,
+    );
+    expect(draft.sides[0]!.teamId).toBe("NYK");
+    expect(draft.sides[0]!.slots[0]!.lastName).toBe("Brunson");
+    draft = setLineupCompareSideTeam(draft, 0, "SAS");
+    expect(draft.sides[0]!.teamId).toBe("SAS");
+    expect(draft.sides[0]!.kicker).toBe("SPURS STARTING FIVE");
+    expect(draft.sides[0]!.wordmark).toBe("SPURS");
+    expect(draft.sides[0]!.slots[0]!.playerId).toBe("brunson");
+    expect(draft.sides[0]!.slots[0]!.lastName).toBe("Brunson");
+    expect(draft.sides[0]!.slots[0]!.number).toBe("11");
+  });
+
+  it("looks up real jersey numbers instead of hashing ESPN ids", () => {
+    expect(
+      jerseyNumberForPlayer({ name: "Jalen Brunson", team: "NYK" }, "NYK"),
+    ).toBe("11");
+    expect(
+      jerseyNumberForPlayer({ name: "Victor Wembanyama", team: "SAS" }, "SAS"),
+    ).toBe("1");
+  });
+
+  it("does not rewrite the question title when filling starters", () => {
+    let draft = setLineupCompareSideTeam(defaultLineupCompareDraft(), 0, "NYK");
+    const title = draft.title;
+    draft = fillLineupCompareSide(draft, 0, []);
+    expect(draft.title).toBe(title);
+    expect(draft.title).toContain("BEST-OF-7");
+  });
+
+  it("insets the title from the circled BA", () => {
+    const layout = lineupCompareLayout(GRAPHIC_HEIGHT);
+    expect(LC_TITLE_CLEAR).toBe(composerBaClearance());
+    expect(layout.title.x + layout.title.w).toBeLessThanOrEqual(
+      GRAPHIC_WIDTH - composerBaClearance() + 1,
+    );
+    const card = lineupCompareCardRect(layout, 0, 0);
+    expect(card.w).toBeGreaterThan(100);
+    expect(card.h).toBeGreaterThan(card.w);
+  });
+});

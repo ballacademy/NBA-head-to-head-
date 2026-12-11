@@ -30,6 +30,7 @@ const isMode = (value: unknown): value is ComposerMode =>
     "team-of-the-week-plus",
     "ranked-lineups",
     "lineup",
+    "lineup-compare",
     "pyramid",
     "headline",
     "compare",

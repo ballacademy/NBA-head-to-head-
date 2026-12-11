@@ -88,6 +88,7 @@ describe("composer mode", () => {
       "plot",
       "ranked-lineups",
       "lineup",
+      "lineup-compare",
       "leader-bars",
       "leader-split",
       "split-board",
@@ -121,7 +122,7 @@ describe("composer mode", () => {
       group.tabs.map((tab) => tab.mode),
     );
     expect(new Set(modes).size).toBe(modes.length);
-    expect(modes).toHaveLength(32);
+    expect(modes).toHaveLength(33);
   });
 
   it("opens pyramid and headline from path or query", () => {
@@ -197,6 +198,14 @@ describe("composer mode", () => {
     expect(readComposerMode("", "/rim-finishers")).toBe("split-board");
     expect(readComposerMode("?composer=split-board", "/")).toBe("split-board");
     expect(composerHref("split-board")).toBe("/split-board");
+    expect(readComposerMode("", "/lineup-compare")).toBe("lineup-compare");
+    expect(readComposerMode("", "/starting-five")).toBe("lineup-compare");
+    expect(readComposerMode("", "/starting-fives")).toBe("lineup-compare");
+    expect(readComposerMode("", "/all-time-five")).toBe("lineup-compare");
+    expect(readComposerMode("?composer=lineup-compare", "/")).toBe(
+      "lineup-compare",
+    );
+    expect(composerHref("lineup-compare")).toBe("/lineup-compare");
     expect(readComposerMode("", "/6moy-odds")).toBe("6moy-odds");
     expect(readComposerMode("", "/sixth-man-odds")).toBe("6moy-odds");
     expect(readComposerMode("", "/6moy")).toBe("6moy-odds");

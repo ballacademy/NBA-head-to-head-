@@ -1,0 +1,355 @@
+/* Graphic-only two-team starting-five poster. No Instagram/X chrome. */
+
+.lc-board {
+  --u: 1px;
+  --frame-color: #fff;
+  --frame-w: calc(4 * var(--u));
+  --ig-poster: Montserrat, ui-sans-serif, system-ui, sans-serif;
+  --lc-header: 318;
+  --lc-kicker: 44;
+  --lc-pad-x: 22;
+  --lc-card-w: 220;
+  --lc-card-h: 520;
+  --lc-card-gap: 10;
+  --lc-plate: 54;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  display: grid;
+  grid-template-rows: calc(var(--lc-header) * var(--u)) minmax(0, 1fr);
+  background-color: #0b0b0b;
+  background-image: url("/composer-background-texture.png");
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  overflow: hidden;
+  user-select: none;
+}
+
+.lc-board.is-story {
+  aspect-ratio: 9 / 16;
+}
+
+.lc-board.is-square {
+  aspect-ratio: 1 / 1;
+}
+
+.lc-board.is-black {
+  --frame-color: #0a0a0a;
+}
+
+.lc-board.is-none {
+  --frame-w: 0px;
+}
+
+.lc-header {
+  position: relative;
+  z-index: 8;
+  min-height: 0;
+  padding: calc(14 * var(--u)) calc(28 * var(--u)) 0;
+  pointer-events: none;
+}
+
+.lc-brand,
+.lc-title-wrap {
+  pointer-events: auto;
+}
+
+.lc-brand {
+  margin: 0 auto;
+  display: block;
+  width: 70%;
+  height: calc(32 * var(--u));
+  padding: 0;
+  border: 0;
+  appearance: none;
+  background: transparent;
+  color: #fff;
+  text-align: center;
+  font-family: var(--ig-poster);
+  font-size: calc(22 * var(--u));
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1;
+  text-shadow:
+    calc(1 * var(--u)) calc(1.2 * var(--u)) 0 rgba(0, 0, 0, 0.82);
+}
+
+.lc-title-wrap {
+  position: relative;
+  margin-top: calc(10 * var(--u));
+  width: calc(100% - 106 * var(--u) + 28 * var(--u));
+  max-width: calc(100% - 78 * var(--u));
+}
+
+.lc-title-face,
+.lc-title-edit {
+  margin: 0;
+  width: 100%;
+  font-family: var(--ig-poster);
+  font-size: calc(62 * var(--u));
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.035em;
+  line-height: 0.92;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+.lc-title-face {
+  position: relative;
+  z-index: 0;
+  pointer-events: none;
+  color: #fff;
+  text-shadow:
+    calc(2 * var(--u)) calc(2 * var(--u)) 0 rgba(0, 0, 0, 0.55);
+}
+
+.lc-title-face p {
+  margin: 0;
+}
+
+.lc-title-face em {
+  font-style: italic;
+  color: #ef3b24;
+}
+
+.lc-title-edit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  resize: none;
+  overflow: hidden;
+  background: transparent;
+  color: transparent;
+  caret-color: #fff;
+  outline: none;
+}
+
+.lc-board .composer-ba {
+  top: calc(22 * var(--u));
+  right: calc(22 * var(--u));
+}
+
+.lc-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: calc(16 * var(--u));
+  padding: 0 calc(var(--lc-pad-x) * var(--u)) calc(28 * var(--u));
+  min-height: 0;
+}
+
+.lc-side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.lc-kicker-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(var(--lc-kicker) * var(--u));
+  min-height: calc(var(--lc-kicker) * var(--u));
+}
+
+.lc-kicker-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: calc(28 * var(--u));
+  padding: 0 calc(14 * var(--u));
+  background: var(--lc-from, #2a2a2a);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) rgba(255, 255, 255, 0.12);
+}
+
+.lc-kicker {
+  width: 100%;
+  min-width: 12ch;
+  height: calc(22 * var(--u));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-family: var(--ig-poster);
+  font-size: calc(20 * var(--u));
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.lc-kicker::placeholder,
+.lc-num::placeholder,
+.lc-last::placeholder {
+  color: transparent;
+}
+
+.lc-kicker:focus::placeholder,
+.lc-num:focus::placeholder,
+.lc-last:focus::placeholder {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.lc-kicker-logo {
+  position: absolute;
+  right: calc(8 * var(--u));
+  top: 50%;
+  width: calc(88 * var(--u));
+  height: calc(88 * var(--u));
+  transform: translateY(-52%);
+  opacity: 0.42;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lc-kicker-logo.is-left {
+  right: auto;
+  left: calc(8 * var(--u));
+}
+
+.lc-cards {
+  display: grid;
+  grid-template-columns: repeat(5, calc(var(--lc-card-w) * var(--u)));
+  gap: calc(var(--lc-card-gap) * var(--u));
+  height: calc(var(--lc-card-h) * var(--u));
+}
+
+.lc-card {
+  position: relative;
+  width: calc(var(--lc-card-w) * var(--u));
+  height: calc(var(--lc-card-h) * var(--u));
+  overflow: hidden;
+  background: #161616;
+}
+
+.lc-card.has-team {
+  background: linear-gradient(
+    180deg,
+    var(--lc-from, #222) 0%,
+    var(--lc-to, #0a0a0a) 100%
+  );
+}
+
+.lc-card__word {
+  position: absolute;
+  inset: 8% -20% 28%;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.22);
+  font-family: var(--ig-poster);
+  font-size: calc(72 * var(--u));
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: rotate(-12deg);
+  pointer-events: none;
+  text-shadow: 0 0 calc(8 * var(--u)) rgba(0, 0, 0, 0.35);
+}
+
+.lc-card__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0.28;
+}
+
+.lc-card__backdrop .ig-slot__logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lc-card .pod-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #161616;
+}
+
+.lc-card.has-team .pod-photo {
+  background: transparent;
+}
+
+.lc-card .pod-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 var(--frame-w) var(--frame-color);
+}
+
+.lc-plate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: calc(var(--lc-plate) * var(--u));
+  padding: calc(4 * var(--u)) calc(4 * var(--u)) calc(6 * var(--u));
+  background: var(--lc-plate-fill, #2a2a2a);
+  color: var(--lc-plate-ink, #fff);
+  pointer-events: auto;
+}
+
+.lc-num,
+.lc-last {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: center;
+  font-family: var(--ig-poster);
+  font-weight: 900;
+  text-transform: uppercase;
+  outline: none;
+}
+
+.lc-num {
+  height: calc(22 * var(--u));
+  font-size: calc(22 * var(--u));
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+.lc-last {
+  height: calc(16 * var(--u));
+  font-size: calc(15 * var(--u));
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+.lc-board.is-exporting .pod-photo__tools,
+.lc-board.is-exporting .pod-photo__pick,
+.lc-board.is-exporting .pod-photo__zoom {
+  display: none;
+}
+
+.lc-card:hover .pod-photo:not(.is-empty) .pod-photo__tools,
+.lc-card:focus-within .pod-photo:not(.is-empty) .pod-photo__tools {
+  opacity: 1;
+}

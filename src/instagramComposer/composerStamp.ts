@@ -11,6 +11,7 @@ export const COMPOSER_STAMP_MODES = new Set<ComposerMode>([
   "pyramid",
   "ranked-lineups",
   "lineup",
+  "lineup-compare",
   "headline",
   "quote",
   "mock-trade",

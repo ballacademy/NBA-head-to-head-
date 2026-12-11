@@ -30,7 +30,8 @@ export type ComposerMode =
   | "poster-news"
   | "dual-ranks"
   | "quad"
-  | "scratch";
+  | "scratch"
+  | "lineup-compare";
 
 const TIER_PATHS = new Set(["/tier-list", "/tiers", "/tierlist"]);
 const TIER_QUERY = new Set(["tier", "tiers", "tier-list", "tierlist"]);
@@ -98,6 +99,18 @@ const RANKED_LINEUPS_QUERY = new Set([
 ]);
 const LINEUP_PATHS = new Set(["/lineup", "/starting-lineup"]);
 const LINEUP_QUERY = new Set(["lineup", "starting-lineup"]);
+const LINEUP_COMPARE_PATHS = new Set([
+  "/lineup-compare",
+  "/starting-five",
+  "/starting-fives",
+  "/all-time-five",
+]);
+const LINEUP_COMPARE_QUERY = new Set([
+  "lineup-compare",
+  "starting-five",
+  "starting-fives",
+  "all-time-five",
+]);
 const PYRAMID_PATHS = new Set(["/pyramid", "/coy-pyramid"]);
 const PYRAMID_QUERY = new Set(["pyramid", "coy-pyramid"]);
 const HEADLINE_PATHS = new Set(["/headline", "/hot-take", "/hottake"]);
@@ -366,6 +379,12 @@ export const isLineupPath = (pathname: string) =>
 
 export const isLineupQuery = (search: string) => LINEUP_QUERY.has(queryToken(search));
 
+export const isLineupComparePath = (pathname: string) =>
+  LINEUP_COMPARE_PATHS.has(normalizePath(pathname));
+
+export const isLineupCompareQuery = (search: string) =>
+  LINEUP_COMPARE_QUERY.has(queryToken(search));
+
 export const isComparePath = (pathname: string) =>
   COMPARE_PATHS.has(normalizePath(pathname));
 
@@ -509,6 +528,9 @@ export const readComposerMode = (
   if (isSplitBoardPath(pathname)) {
     return "split-board";
   }
+  if (isLineupComparePath(pathname)) {
+    return "lineup-compare";
+  }
   if (isSixthManOddsPath(pathname)) {
     return "6moy-odds";
   }
@@ -601,6 +623,9 @@ export const readComposerMode = (
   }
   if (isSplitBoardQuery(search)) {
     return "split-board";
+  }
+  if (isLineupCompareQuery(search)) {
+    return "lineup-compare";
   }
   if (isSixthManOddsQuery(search)) {
     return "6moy-odds";
@@ -707,6 +732,9 @@ export const composerHref = (mode: ComposerMode) => {
   }
   if (mode === "lineup") {
     return "/lineup";
+  }
+  if (mode === "lineup-compare") {
+    return "/lineup-compare";
   }
   if (mode === "pyramid") {
     return "/pyramid";

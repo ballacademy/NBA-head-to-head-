@@ -993,6 +993,7 @@ describe("composer chrome", () => {
     expect(tabs).toContain('mode: "leader-split"');
     expect(tabs).toContain('mode: "split-board"');
     expect(tabs).toContain('mode: "6moy-odds"');
+    expect(tabs).toContain('mode: "lineup-compare"');
     expect(tabs).toContain('mode: "poster-news"');
     expect(tabs).toContain('mode: "dual-ranks"');
     expect(tabs).toContain('mode: "quad"');
@@ -1004,6 +1005,7 @@ describe("composer chrome", () => {
     expect(hub).toContain("LeaderSplitComposerApp");
     expect(hub).toContain("SplitBoardComposerApp");
     expect(hub).toContain("SixthManOddsComposerApp");
+    expect(hub).toContain("LineupCompareComposerApp");
     expect(hub).toContain("PosterNewsComposerApp");
     expect(hub).toContain("DualRanksComposerApp");
     expect(hub).toContain("QuadComposerApp");
@@ -2444,6 +2446,49 @@ describe("composer chrome", () => {
     expect(state).toContain("isSixthManDepth");
     expect(pack).toContain("listSixthManLeaders");
     expect(pack).toContain("includeCoaches={false}");
+    expect(pack).not.toContain("Instagram");
+  });
+
+  it("ships a graphic-only two-team starting-five lineup compare", () => {
+    const layout = readFileSync(
+      join(root, "lineupCompareComposer/lineupCompareLayout.ts"),
+      "utf8",
+    );
+    const css = readFileSync(
+      join(root, "lineupCompareComposer/lineupCompareComposer.css"),
+      "utf8",
+    );
+    const graphic = readFileSync(
+      join(root, "lineupCompareComposer/LineupCompareGraphic.tsx"),
+      "utf8",
+    );
+    const canvas = readFileSync(
+      join(root, "lineupCompareComposer/renderLineupCompareCanvas.ts"),
+      "utf8",
+    );
+    const state = readFileSync(
+      join(root, "lineupCompareComposer/lineupCompareState.ts"),
+      "utf8",
+    );
+    const pack = readFileSync(
+      join(root, "lineupCompareComposer/LineupCompareComposerApp.tsx"),
+      "utf8",
+    );
+    expect(layout).toContain("lineupCompareLayout");
+    expect(layout).toContain("LC_TITLE_CLEAR");
+    expect(css).toContain('url("/composer-background-texture.png")');
+    expect(css).toContain(".lc-card.has-team");
+    expect(css).toContain(".lc-board.is-exporting .pod-photo__pick");
+    expect(css).not.toContain("Boost post");
+    expect(css).not.toContain("For you");
+    expect(graphic).toContain('aria-label="Lineup compare graphic"');
+    expect(canvas).toContain("lineupCompareLayout");
+    expect(canvas).toContain("drawCoveredLogo");
+    expect(state).toContain("DEFAULT_LINEUP_COMPARE_TITLE");
+    expect(state).toContain("BEST-OF-7");
+    expect(state).toContain("setLineupCompareSideTeam");
+    expect(pack).toContain("Fill A starters");
+    expect(pack).toContain("includeCoaches");
     expect(pack).not.toContain("Instagram");
   });
 

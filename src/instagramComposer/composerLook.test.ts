@@ -104,6 +104,9 @@ describe("composer look", () => {
     expect(COMPOSER_LIBRARY_KEYS).toContain("ddgm:leader-split-composer:saves");
     expect(COMPOSER_LIBRARY_KEYS).toContain("ddgm:split-board-composer:saves");
     expect(COMPOSER_LIBRARY_KEYS).toContain("ddgm:6moy-odds-composer:saves");
+    expect(COMPOSER_LIBRARY_KEYS).toContain(
+      "ddgm:lineup-compare-composer:saves",
+    );
     expect(COMPOSER_LIBRARY_KEYS).toContain("ddgm:poster-news-composer:saves");
     expect(COMPOSER_LIBRARY_KEYS).toContain("ddgm:dual-ranks-composer:saves");
     expect(COMPOSER_LIBRARY_KEYS).toContain("ddgm:quad-composer:saves");
