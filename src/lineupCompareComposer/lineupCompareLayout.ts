@@ -37,6 +37,28 @@ export const LC_NAME_WEIGHT = 900;
 export const LC_WORD_SIZE = 72;
 export const LC_TITLE_CLEAR = composerBaClearance();
 export const LC_PLATE_TEXT_INSET = LC_PLATE_PAD * 2 + 10;
+export const LC_SLOT_MIN = 5;
+export const LC_SLOT_MAX = 7;
+export const LC_SLOT_COUNT = 5;
+export type LineupCompareSlotCount = 5 | 6 | 7;
+
+export const clampLineupCompareSlotCount = (
+  value: unknown,
+  fallback: LineupCompareSlotCount = LC_SLOT_COUNT,
+): LineupCompareSlotCount => {
+  const n = typeof value === "number" ? value : Number(value);
+  if (!Number.isFinite(n)) {
+    return fallback;
+  }
+  const rounded = Math.round(n);
+  if (rounded <= LC_SLOT_MIN) {
+    return 5;
+  }
+  if (rounded >= LC_SLOT_MAX) {
+    return 7;
+  }
+  return 6;
+};
 
 export const lineupComparePlateTypeLayout = (
   plateH: number,
@@ -80,6 +102,7 @@ export interface LcBoardLayout {
   cardGap: number;
   padX: number;
   plateH: number;
+  cols: LineupCompareSlotCount;
 }
 
 export const lineupCompareBoardHeight = (story = false, square = false) => {
@@ -103,7 +126,9 @@ export const lineupCompareHeaderHeight = (titleLines = 2) => {
 export const lineupCompareLayout = (
   boardH = GRAPHIC_HEIGHT,
   titleLines = 2,
+  slotCount: number = LC_SLOT_COUNT,
 ): LcBoardLayout => {
+  const cols = clampLineupCompareSlotCount(slotCount);
   const headerH = lineupCompareHeaderHeight(titleLines);
   const padX = LC_PAD_X;
   const kickerH = LC_KICKER;
@@ -111,7 +136,7 @@ export const lineupCompareLayout = (
   const sectionH = Math.max(kickerH + 80, (bodyH - LC_SECTION_GAP) / 2);
   const cardH = Math.max(80, sectionH - kickerH);
   const cardW =
-    (GRAPHIC_WIDTH - padX * 2 - LC_CARD_GAP * 4) / 5;
+    (GRAPHIC_WIDTH - padX * 2 - LC_CARD_GAP * (cols - 1)) / cols;
   const sectionW = GRAPHIC_WIDTH;
   const titleW = lineupCompareTitleWidth();
   return {
@@ -137,6 +162,7 @@ export const lineupCompareLayout = (
     cardGap: LC_CARD_GAP,
     padX,
     plateH: LC_PLATE_H,
+    cols,
   };
 };
 

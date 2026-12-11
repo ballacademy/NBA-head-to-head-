@@ -36,6 +36,7 @@ import {
   LC_SUB_WEIGHT,
   LC_TITLE_CLEAR,
   LC_TITLE_SIZE,
+  clampLineupCompareSlotCount,
   lineupCompareLayout,
   lineupCompareTitleWidth,
 } from "./lineupCompareLayout";
@@ -123,12 +124,13 @@ export const LineupCompareGraphic = forwardRef<
     draft.title,
     lineupCompareTitleWidth() / LC_TITLE_SIZE,
   );
-  const layout = lineupCompareLayout(boardH, lines.length);
+  const cols = clampLineupCompareSlotCount(draft.slotCount);
+  const layout = lineupCompareLayout(boardH, lines.length, cols);
   const slotSwap = useComposerSlotSwap({
     enabled: !exporting,
     onSwap,
     canSwap: (from, to) =>
-      Math.floor(from / 5) === Math.floor(to / 5),
+      Math.floor(from / cols) === Math.floor(to / cols),
   });
 
   const setRefs = (node: HTMLElement | null) => {
@@ -181,6 +183,7 @@ export const LineupCompareGraphic = forwardRef<
           ["--lc-kicker" as string]: String(layout.kickerH),
           ["--lc-pad-x" as string]: String(layout.padX),
           ["--lc-card-w" as string]: String(layout.cardW),
+          ["--lc-cols" as string]: String(layout.cols),
           ["--lc-card-h" as string]: String(layout.cardH),
           ["--lc-card-gap" as string]: String(layout.cardGap),
           ["--lc-plate" as string]: String(layout.plateH),
@@ -279,7 +282,7 @@ export const LineupCompareGraphic = forwardRef<
               </div>
               <div className="lc-cards">
                 {side.slots.map((slot, col) => {
-                  const index = lineupCompareSlotIndex(sideIndex, col);
+                  const index = lineupCompareSlotIndex(sideIndex, col, cols);
                   const empty = !slot.photoSrc;
                   const label =
                     `${slot.firstName} ${slot.lastName}`.trim() ||

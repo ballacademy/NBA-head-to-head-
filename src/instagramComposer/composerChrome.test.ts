@@ -2508,6 +2508,10 @@ describe("composer chrome", () => {
     expect(canvas).toContain("LC_SUB_WEIGHT");
     expect(canvas).not.toContain("globalAlpha = 0.42");
     expect(pack).toContain("Fill A starters");
+    expect(pack).toContain("Players per row");
+    expect(pack).toContain("setLineupCompareSlotCount");
+    expect(css).toContain("--lc-cols");
+    expect(layout).toContain("clampLineupCompareSlotCount");
     expect(pack).toContain("includeCoaches");
     expect(pack).not.toContain("Instagram");
   });

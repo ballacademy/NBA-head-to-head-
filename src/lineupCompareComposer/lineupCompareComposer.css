@@ -9,6 +9,7 @@
   --lc-kicker: 48;
   --lc-pad-x: 22;
   --lc-card-w: 220;
+  --lc-cols: 5;
   --lc-card-h: 520;
   --lc-card-gap: 10;
   --lc-plate: 86;
@@ -213,7 +214,10 @@
 
 .lc-cards {
   display: grid;
-  grid-template-columns: repeat(5, calc(var(--lc-card-w) * var(--u)));
+  grid-template-columns: repeat(
+    var(--lc-cols, 5),
+    calc(var(--lc-card-w) * var(--u))
+  );
   gap: calc(var(--lc-card-gap) * var(--u));
   height: calc(var(--lc-card-h) * var(--u));
 }

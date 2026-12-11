@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BaMarkToggle } from "../instagramComposer/BaMarkToggle";
 import { ComposerBoard } from "../instagramComposer/ComposerBoard";
+import { ComposerHudSelect } from "../instagramComposer/ComposerHudSelect";
 import { ComposerLookToggle } from "../instagramComposer/ComposerLookToggle";
 import { ComposerSaves } from "../instagramComposer/ComposerSaves";
 import { ComposerToolbar } from "../instagramComposer/ComposerToolbar";
@@ -55,14 +56,17 @@ import {
   hasCustomLineupComparePhoto,
   isLineupCompareDraft,
   LC_ACCENT_MAX,
+  LC_SLOT_OPTIONS,
   LC_TITLE_MAX,
   LINEUP_COMPARE_SAVES_KEY,
   LINEUP_COMPARE_STORAGE_KEY,
   LINEUP_COMPARE_TEAM_OPTIONS,
   lineupCompareCaption,
   listTeamStarters,
+  lineupCompareSlotCount,
   normalizeLineupCompareDraft,
   emptyLineupCompareSlot,
+  setLineupCompareSlotCount,
   patchLineupCompareSide,
   patchLineupCompareSlot,
   setLineupComparePhoto,
@@ -384,6 +388,23 @@ export function LineupCompareComposerApp() {
         }
         board={
           <>
+            <ComposerHudSelect
+              label="Players per row"
+              ariaLabel="Players per row"
+              value={String(
+                lineupCompareSlotCount(draft),
+              ) as (typeof LC_SLOT_OPTIONS)[number]}
+              options={LC_SLOT_OPTIONS.map((value) => ({
+                value,
+                label: value,
+              }))}
+              onChange={(value) => {
+                push(draft);
+                setDraft((current) =>
+                  setLineupCompareSlotCount(current, Number(value)),
+                );
+              }}
+            />
             <PurpleFlairToggle on={purpleFlair} onChange={setPurpleFlair} />
             <PhotoGradeToggle
               on={photoGrade}

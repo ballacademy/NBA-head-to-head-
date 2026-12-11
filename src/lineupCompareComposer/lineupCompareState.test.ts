@@ -5,7 +5,9 @@ import { getTeam, NBA_TEAMS } from "../standingsComposer/teams";
 import {
   LC_NAME_H,
   LC_NUM_H,
+  LC_PAD_X,
   LC_PLATE_H,
+  LC_SLOT_COUNT,
   LC_SUB_GAP,
   LC_SUB_LINE,
   LC_TITLE_CLEAR,
@@ -18,6 +20,7 @@ import {
   applyLineupComparePlayer,
   defaultLineupCompareDraft,
   DEFAULT_LINEUP_COMPARE_TITLE,
+  emptyLineupCompareSlot,
   fillLineupCompareSide,
   jerseyNumberForPlayer,
   jerseyWordmark,
@@ -26,8 +29,11 @@ import {
   lineupCompareFittedLastName,
   lineupCompareFitSubtitle,
   lineupComparePlateColors,
+  lineupCompareSlotIndex,
   lineupCompareTitleLines,
   setLineupCompareSideTeam,
+  setLineupCompareSlotCount,
+  swapLineupCompareSlots,
   teamCityName,
 } from "./lineupCompareState";
 import type { TierPlayer } from "../tierListComposer/nbaActivePlayers";
@@ -63,6 +69,7 @@ describe("lineup compare", () => {
     expect(draft.title).toBe(DEFAULT_LINEUP_COMPARE_TITLE);
     expect(draft.accent).toBe("FIVE");
     expect(draft.sides).toHaveLength(2);
+    expect(draft.slotCount).toBe(LC_SLOT_COUNT);
     expect(draft.sides[0]!.slots).toHaveLength(5);
     expect(draft.sides[1]!.slots).toHaveLength(5);
     expect(
@@ -190,6 +197,94 @@ describe("lineup compare", () => {
         "DEFENSIVE, SHOOTING CENTER".length,
       );
     });
+  });
+
+  it("pads empty extra slots when the row grows to 6 or 7", () => {
+    let draft = defaultLineupCompareDraft();
+    draft = applyLineupComparePlayer(
+      draft,
+      0,
+      0,
+      player("brunson", "Jalen Brunson", "NYK"),
+      false,
+    );
+    draft = setLineupCompareSlotCount(draft, 6);
+    expect(draft.slotCount).toBe(6);
+    expect(draft.sides[0]!.slots).toHaveLength(6);
+    expect(draft.sides[1]!.slots).toHaveLength(6);
+    expect(draft.sides[0]!.slots[0]!.playerId).toBe("brunson");
+    expect(draft.sides[0]!.slots[5]!.playerId).toBeNull();
+    expect(draft.sides[0]!.slots[5]!.photoSrc).toBeNull();
+    draft = setLineupCompareSlotCount(draft, 7);
+    expect(draft.slotCount).toBe(7);
+    expect(draft.sides[0]!.slots).toHaveLength(7);
+    expect(draft.sides[0]!.slots[6]!.playerId).toBeNull();
+    draft = setLineupCompareSlotCount(draft, 5);
+    expect(draft.slotCount).toBe(5);
+    expect(draft.sides[0]!.slots).toHaveLength(5);
+    expect(draft.sides[0]!.slots[0]!.playerId).toBe("brunson");
+  });
+
+  it("keeps Fill extras empty and last-card subtitles inside 6- and 7-wide plates", () => {
+    let draft = setLineupCompareSlotCount(defaultLineupCompareDraft(), 7);
+    draft = setLineupCompareSideTeam(draft, 0, "NYK");
+    const extras = [
+      { ...emptyLineupCompareSlot(), playerId: "sixth", lastName: "Sixth" },
+      { ...emptyLineupCompareSlot(), playerId: "seventh", lastName: "Seventh" },
+    ];
+    draft = {
+      ...draft,
+      sides: [
+        {
+          ...draft.sides[0]!,
+          slots: [
+            ...draft.sides[0]!.slots.slice(0, 5),
+            extras[0]!,
+            extras[1]!,
+          ],
+        },
+        draft.sides[1]!,
+      ],
+    };
+    draft = fillLineupCompareSide(draft, 0, []);
+    expect(draft.sides[0]!.slots).toHaveLength(7);
+    expect(draft.sides[0]!.slots.slice(0, 5).every((slot) => !slot.playerId)).toBe(
+      true,
+    );
+    expect(draft.sides[0]!.slots[5]!.playerId).toBe("sixth");
+    expect(draft.sides[0]!.slots[6]!.playerId).toBe("seventh");
+    const six = lineupCompareLayout(GRAPHIC_HEIGHT, 2, 6);
+    const seven = lineupCompareLayout(GRAPHIC_HEIGHT, 2, 7);
+    expect(six.cols).toBe(6);
+    expect(seven.cols).toBe(7);
+    expect(six.cardW).toBeLessThan(lineupCompareLayout().cardW);
+    expect(seven.cardW).toBeLessThan(six.cardW);
+    const lastCol = lineupCompareCardRect(seven, 0, 6);
+    expect(lastCol.x + lastCol.w).toBeLessThanOrEqual(
+      GRAPHIC_WIDTH - LC_PAD_X + 0.01,
+    );
+    for (const cardW of [six.cardW, seven.cardW]) {
+      const last = lineupCompareFitSubtitle(
+        "DEFENSIVE, SHOOTING CENTER",
+        cardW,
+      );
+      expect(last.lines.length).toBe(2);
+      expect(last.lines.join(" ").toUpperCase()).toContain("CENTER");
+      expect(last.size).toBeGreaterThanOrEqual(10);
+      expect(last.size).toBeLessThanOrEqual(13);
+      last.lines.forEach((line) => {
+        expect(line.toUpperCase().length).toBeLessThan(
+          "DEFENSIVE, SHOOTING CENTER".length,
+        );
+      });
+    }
+    const swapped = swapLineupCompareSlots(
+      draft,
+      lineupCompareSlotIndex(0, 5, 7),
+      lineupCompareSlotIndex(0, 6, 7),
+    );
+    expect(swapped.sides[0]!.slots[5]!.playerId).toBe("seventh");
+    expect(swapped.sides[0]!.slots[6]!.playerId).toBe("sixth");
   });
 
   it("shares one plate type stack so 1-line and 2-line subs center the same way", () => {

@@ -43,6 +43,7 @@ import {
   LC_TITLE_SIZE,
   LC_TITLE_TRACK,
   LC_WORD_SIZE,
+  clampLineupCompareSlotCount,
   lineupCompareBoardHeight,
   lineupComparePlateTypeLayout,
   lineupCompareCardRect,
@@ -52,6 +53,7 @@ import {
 } from "./lineupCompareLayout";
 import {
   DEFAULT_LINEUP_COMPARE_TITLE,
+  emptyLineupCompareSlot,
   lineupCompareAccentParts,
   lineupCompareDisplayedKicker,
   lineupCompareFittedLastName,
@@ -261,7 +263,8 @@ export const renderLineupCompareCanvas = async (
     input.title || DEFAULT_LINEUP_COMPARE_TITLE,
     lineupCompareTitleWidth() / LC_TITLE_SIZE,
   );
-  const layout = lineupCompareLayout(boardH, titleLines.length);
+  const cols = clampLineupCompareSlotCount(input.slotCount);
+  const layout = lineupCompareLayout(boardH, titleLines.length, cols);
   const metal = await loadImage(FIELD_TEXTURE_SRC);
   paintBoardField(context, metal, width, height);
   if (metal) {
@@ -344,8 +347,8 @@ export const renderLineupCompareCanvas = async (
       );
     }
 
-    for (let col = 0; col < 5; col += 1) {
-      const slot = side.slots[col]!;
+    for (let col = 0; col < cols; col += 1) {
+      const slot = side.slots[col] ?? emptyLineupCompareSlot();
       const rect = lineupCompareCardRect(layout, sideIndex, col);
       const x = rect.x * s;
       const y = rect.y * s;

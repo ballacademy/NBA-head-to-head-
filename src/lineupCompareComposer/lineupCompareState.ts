@@ -7,13 +7,18 @@ import jerseyData from "../../data/nba-jersey-numbers.json";
 import {
   LC_NAME_SIZE,
   LC_PLATE_TEXT_INSET,
+  LC_SLOT_COUNT,
+  LC_SLOT_MAX,
+  LC_SLOT_MIN,
   LC_SUB_FIT,
   LC_SUB_SIZE,
   LC_SUB_TRACK,
   LC_TITLE_SIZE,
   LC_TITLE_TRACK,
   LC_TITLE_WORD,
+  clampLineupCompareSlotCount,
   lineupCompareTitleWidth,
+  type LineupCompareSlotCount,
 } from "./lineupCompareLayout";
 import { getTeamColors } from "../lib/teamColors";
 import {
@@ -36,7 +41,14 @@ export const DEFAULT_LINEUP_COMPARE_TITLE =
   "WHICH ALL-TIME STARTING\nFIVE WINS IN A BEST-OF-7?";
 export const DEFAULT_LINEUP_COMPARE_ACCENT = "FIVE";
 export const LC_SIDE_COUNT = 2;
-export const LC_SLOT_COUNT = 5;
+export {
+  LC_SLOT_COUNT,
+  LC_SLOT_MAX,
+  LC_SLOT_MIN,
+  clampLineupCompareSlotCount,
+};
+export type { LineupCompareSlotCount };
+export const LC_SLOT_OPTIONS = ["5", "6", "7"] as const;
 export const LC_TITLE_MAX = 120;
 export const LC_KICKER_MAX = 36;
 export const LC_WORD_MAX = 18;
@@ -69,6 +81,7 @@ export interface LineupCompareDraft {
   accent: string;
   sides: [LineupCompareSide, LineupCompareSide];
   season: string;
+  slotCount: LineupCompareSlotCount;
   showBa?: boolean;
 }
 
@@ -110,12 +123,46 @@ export const emptyLineupCompareSlot = (): LineupCompareSlot => ({
   pan: { ...DEFAULT_HEADSHOT_PAN },
 });
 
-export const emptyLineupCompareSide = (): LineupCompareSide => ({
+export const emptyLineupCompareSide = (
+  slotCount: number = LC_SLOT_COUNT,
+): LineupCompareSide => ({
   teamId: null,
   kicker: "",
   wordmark: "",
-  slots: Array.from({ length: LC_SLOT_COUNT }, emptyLineupCompareSlot),
+  slots: Array.from(
+    { length: clampLineupCompareSlotCount(slotCount) },
+    emptyLineupCompareSlot,
+  ),
 });
+
+export const lineupCompareSlotCount = (
+  draft: Pick<LineupCompareDraft, "slotCount">,
+) => clampLineupCompareSlotCount(draft.slotCount);
+
+const resizeSideSlots = (
+  side: LineupCompareSide,
+  slotCount: LineupCompareSlotCount,
+): LineupCompareSide => ({
+  ...side,
+  slots: Array.from({ length: slotCount }, (_, index) =>
+    side.slots[index] ?? emptyLineupCompareSlot(),
+  ),
+});
+
+export const setLineupCompareSlotCount = (
+  draft: LineupCompareDraft,
+  next: number,
+): LineupCompareDraft => {
+  const slotCount = clampLineupCompareSlotCount(next);
+  return {
+    ...draft,
+    slotCount,
+    sides: [
+      resizeSideSlots(draft.sides[0]!, slotCount),
+      resizeSideSlots(draft.sides[1]!, slotCount),
+    ],
+  };
+};
 
 export const defaultLineupCompareDraft = (
   season = "2026-27",
@@ -125,6 +172,7 @@ export const defaultLineupCompareDraft = (
   accent: DEFAULT_LINEUP_COMPARE_ACCENT,
   sides: [emptyLineupCompareSide(), emptyLineupCompareSide()],
   season,
+  slotCount: LC_SLOT_COUNT,
   showBa: true,
 });
 
@@ -160,9 +208,12 @@ const normalizeSlot = (value: unknown): LineupCompareSlot => {
   };
 };
 
-const normalizeSide = (value: unknown): LineupCompareSide => {
-  const side = isSide(value) ? value : emptyLineupCompareSide();
-  const slots = Array.from({ length: LC_SLOT_COUNT }, (_, index) =>
+const normalizeSide = (
+  value: unknown,
+  slotCount: LineupCompareSlotCount,
+): LineupCompareSide => {
+  const side = isSide(value) ? value : emptyLineupCompareSide(slotCount);
+  const slots = Array.from({ length: slotCount }, (_, index) =>
     normalizeSlot(Array.isArray(side.slots) ? side.slots[index] : null),
   );
   return {
@@ -178,13 +229,20 @@ export const normalizeLineupCompareDraft = (
   fallback = defaultLineupCompareDraft(),
 ): LineupCompareDraft => {
   const rawSides = Array.isArray(value.sides) ? value.sides : fallback.sides;
+  const slotCount = clampLineupCompareSlotCount(
+    value.slotCount ?? fallback.slotCount,
+  );
   return {
     ...fallback,
     ...value,
     brand: String(value.brand ?? fallback.brand).slice(0, 24),
     title: String(value.title ?? fallback.title).slice(0, LC_TITLE_MAX),
     accent: String(value.accent ?? fallback.accent).slice(0, LC_ACCENT_MAX),
-    sides: [normalizeSide(rawSides[0]), normalizeSide(rawSides[1])],
+    slotCount,
+    sides: [
+      normalizeSide(rawSides[0], slotCount),
+      normalizeSide(rawSides[1], slotCount),
+    ],
     showBa: value.showBa !== false,
   };
 };
@@ -198,7 +256,7 @@ export const patchLineupCompareSlot = (
   if (sideIndex < 0 || sideIndex > 1) {
     return draft;
   }
-  if (slotIndex < 0 || slotIndex >= LC_SLOT_COUNT) {
+  if (slotIndex < 0 || slotIndex >= lineupCompareSlotCount(draft)) {
     return draft;
   }
   const sides = draft.sides.map((side, index) => {
@@ -396,8 +454,17 @@ export const fillLineupCompareSide = (
     ),
   );
   const fills = starters.filter((player) => !used.has(player.id));
-  const slots = Array.from({ length: LC_SLOT_COUNT }, (_, index) => {
+  const slotCount = lineupCompareSlotCount(draft);
+  const starterCap = Math.min(LC_SLOT_COUNT, slotCount);
+  const filledIds = new Set(fills.map((player) => player.id));
+  const slots = Array.from({ length: slotCount }, (_, index) => {
     const current = side.slots[index] ?? emptyLineupCompareSlot();
+    if (index >= starterCap) {
+      if (current.playerId && filledIds.has(current.playerId)) {
+        return emptyLineupCompareSlot();
+      }
+      return current;
+    }
     const fill = fills[index];
     if (!fill) {
       return emptyLineupCompareSlot();
@@ -428,13 +495,14 @@ export const swapLineupCompareSlots = (
   from: number,
   to: number,
 ): LineupCompareDraft => {
-  const fromSide = Math.floor(from / LC_SLOT_COUNT);
-  const toSide = Math.floor(to / LC_SLOT_COUNT);
+  const n = lineupCompareSlotCount(draft);
+  const fromSide = Math.floor(from / n);
+  const toSide = Math.floor(to / n);
   if (fromSide !== toSide || fromSide < 0 || fromSide > 1) {
     return draft;
   }
-  const a = from % LC_SLOT_COUNT;
-  const b = to % LC_SLOT_COUNT;
+  const a = from % n;
+  const b = to % n;
   const side = draft.sides[fromSide]!;
   const slots = side.slots.slice();
   const held = slots[a]!;
@@ -443,8 +511,11 @@ export const swapLineupCompareSlots = (
   return patchLineupCompareSide(draft, fromSide, { slots });
 };
 
-export const lineupCompareSlotIndex = (sideIndex: number, col: number) =>
-  sideIndex * LC_SLOT_COUNT + col;
+export const lineupCompareSlotIndex = (
+  sideIndex: number,
+  col: number,
+  slotCount: number = LC_SLOT_COUNT,
+) => sideIndex * clampLineupCompareSlotCount(slotCount) + col;
 
 export const lineupCompareTitleAdvance = (text: string) => {
   const upper = text.toUpperCase();
