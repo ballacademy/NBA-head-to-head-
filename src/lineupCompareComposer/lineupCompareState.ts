@@ -575,38 +575,65 @@ const parseHex = (hex: string) => {
   const raw = hex.replace("#", "");
   const n = Number.parseInt(raw.length === 3 ? raw.replace(/(.)/g, "$1$1") : raw, 16);
   if (!Number.isFinite(n)) {
-    return { r: 128, g: 128, b: 128, lum: 128 };
+    return { r: 128, g: 128, b: 128 };
   }
-  const r = (n >> 16) & 255;
-  const g = (n >> 8) & 255;
-  const b = n & 255;
-  return { r, g, b, lum: 0.299 * r + 0.587 * g + 0.114 * b };
+  return {
+    r: (n >> 16) & 255,
+    g: (n >> 8) & 255,
+    b: n & 255,
+  };
 };
 
-const mixHex = (from: string, to: string, amount: number) => {
-  const a = parseHex(from);
-  const b = parseHex(to);
-  const mix = (x: number, y: number) => Math.round(x + (y - x) * amount);
-  const hex = [mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b)]
-    .map((value) => value.toString(16).padStart(2, "0"))
-    .join("");
-  return `#${hex}`;
+const srgbToLin = (channel: number) => {
+  const s = channel / 255;
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+};
+
+const relativeLuminance = (hex: string) => {
+  const { r, g, b } = parseHex(hex);
+  return 0.2126 * srgbToLin(r) + 0.7152 * srgbToLin(g) + 0.0722 * srgbToLin(b);
+};
+
+export const lineupCompareContrastRatio = (a: string, b: string) => {
+  const l1 = relativeLuminance(a);
+  const l2 = relativeLuminance(b);
+  const [hi, lo] = l1 > l2 ? [l1, l2] : [l2, l1];
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+const DARK_INK = "#111111";
+const LIGHT_INK = "#ffffff";
+const DARK_SUBS = ["#3a3a3a", "#2c2c2c", "#1a1a1a", "#111111"] as const;
+const LIGHT_SUBS = ["#d6d6d6", "#e8e8e8", "#f4f4f4", "#ffffff"] as const;
+const CONTRAST_FLOOR = 4.5;
+
+const pickNeutral = (fill: string, candidates: readonly string[]) => {
+  const passing = candidates.find(
+    (color) => lineupCompareContrastRatio(fill, color) >= CONTRAST_FLOOR,
+  );
+  if (passing) {
+    return passing;
+  }
+  return candidates.reduce((best, color) =>
+    lineupCompareContrastRatio(fill, color) >
+    lineupCompareContrastRatio(fill, best)
+      ? color
+      : best,
+  );
 };
 
 export const lineupComparePlateColors = (teamId: string | null) => {
-  if (!teamId) {
-    return { fill: "#2a2a2a", ink: "#fff", sub: "#c8c8c8" };
-  }
-  const colors = getTeamColors(teamId);
-  const fill = colors.secondary || "#c4ced4";
-  const lum = parseHex(fill).lum;
-  const ink = lum > 160 ? "#111" : "#fff";
-  const primary = getTeam(teamId)?.cellFrom || colors.primary || ink;
-  const sub =
-    lum > 70
-      ? mixHex(primary, "#000000", 0.46)
-      : mixHex("#ffffff", primary, 0.3);
-  return { fill, ink, sub };
+  const fill = teamId
+    ? getTeamColors(teamId).secondary || "#c4ced4"
+    : "#2a2a2a";
+  const darkBetter =
+    lineupCompareContrastRatio(fill, DARK_INK) >=
+    lineupCompareContrastRatio(fill, LIGHT_INK);
+  return {
+    fill,
+    ink: darkBetter ? DARK_INK : LIGHT_INK,
+    sub: pickNeutral(fill, darkBetter ? DARK_SUBS : LIGHT_SUBS),
+  };
 };
 
 export const lineupCompareSubtitleColor = (teamId: string | null) =>

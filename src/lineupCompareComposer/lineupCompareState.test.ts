@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GRAPHIC_HEIGHT, GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
 import { composerBaClearance } from "../instagramComposer/composerBaMark";
-import { getTeam } from "../standingsComposer/teams";
+import { getTeam, NBA_TEAMS } from "../standingsComposer/teams";
 import {
   LC_TITLE_CLEAR,
   lineupCompareCardRect,
@@ -16,6 +16,7 @@ import {
   jerseyNumberForPlayer,
   jerseyWordmark,
   lineupCompareDisplayedKicker,
+  lineupCompareContrastRatio,
   lineupCompareFittedLastName,
   lineupCompareFitSubtitle,
   lineupComparePlateColors,
@@ -176,14 +177,48 @@ describe("lineup compare", () => {
     expect(sub.size).toBeLessThanOrEqual(13);
   });
 
-  it("paints plate subtitles in a distinct color from the name ink", () => {
+  it("uses one dark/light subtitle treatment with readable plate contrast", () => {
+    const gray = (hex: string) => {
+      const raw = hex.replace("#", "");
+      const n = Number.parseInt(raw, 16);
+      return {
+        r: (n >> 16) & 255,
+        g: (n >> 8) & 255,
+        b: n & 255,
+      };
+    };
     const hawks = lineupComparePlateColors("ATL");
     const thunder = lineupComparePlateColors("OKC");
     expect(hawks.fill.toLowerCase()).toBe("#c1d32f");
-    expect(hawks.ink).toBe("#111");
-    expect(hawks.sub.toLowerCase()).not.toBe(hawks.ink);
-    expect(hawks.sub.toLowerCase()).not.toBe(hawks.fill.toLowerCase());
-    expect(thunder.sub.toLowerCase()).not.toBe(thunder.ink);
-    expect(thunder.sub.toLowerCase()).not.toBe(thunder.fill.toLowerCase());
+    expect(hawks.ink.toLowerCase()).toBe("#111111");
+    expect(thunder.ink.toLowerCase()).toBe("#111111");
+    expect(hawks.sub.toLowerCase()).toBe("#3a3a3a");
+    expect(thunder.sub.toLowerCase()).toBe("#111111");
+    expect(lineupCompareContrastRatio(hawks.fill, hawks.ink)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(lineupCompareContrastRatio(hawks.fill, hawks.sub)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    expect(lineupCompareContrastRatio(thunder.fill, thunder.ink)).toBeGreaterThan(
+      lineupCompareContrastRatio(thunder.fill, "#ffffff"),
+    );
+    expect(lineupCompareContrastRatio(thunder.fill, thunder.sub)).toBeGreaterThanOrEqual(
+      4.5,
+    );
+    for (const team of NBA_TEAMS) {
+      const plate = lineupComparePlateColors(team.id);
+      const ink = plate.ink.toLowerCase();
+      const sub = gray(plate.sub);
+      expect(["#111111", "#ffffff"]).toContain(ink);
+      expect(sub.r).toBe(sub.g);
+      expect(sub.g).toBe(sub.b);
+      expect(lineupCompareContrastRatio(plate.fill, plate.ink)).toBeGreaterThanOrEqual(
+        lineupCompareContrastRatio(
+          plate.fill,
+          ink === "#111111" ? "#ffffff" : "#111111",
+        ),
+      );
+    }
   });
 });
