@@ -18,6 +18,7 @@ import {
   lineupCompareDisplayedKicker,
   lineupCompareFittedLastName,
   lineupCompareFitSubtitle,
+  lineupComparePlateColors,
   lineupCompareTitleLines,
   setLineupCompareSideTeam,
   teamCityName,
@@ -166,12 +167,23 @@ describe("lineup compare", () => {
       /GILGEOUS|G\.-ALEXANDER/,
     );
     const sub = lineupCompareFitSubtitle(
-      "non-rebounding but elite-shooting center",
+      "DEFENSIVE, SHOOTING, NON-REBOUNDING CENTER",
       220,
     );
-    expect(sub.lines.join(" ").toLowerCase()).toContain("non-rebounding");
-    expect(sub.lines.length).toBeGreaterThanOrEqual(1);
-    expect(sub.lines.length).toBeLessThanOrEqual(3);
-    expect(sub.size).toBeLessThanOrEqual(11);
+    expect(sub.lines.join(" ").toUpperCase()).toContain("NON-REBOUNDING");
+    expect(sub.lines.length).toBe(2);
+    expect(sub.size).toBeGreaterThanOrEqual(10);
+    expect(sub.size).toBeLessThanOrEqual(13);
+  });
+
+  it("paints plate subtitles in a distinct color from the name ink", () => {
+    const hawks = lineupComparePlateColors("ATL");
+    const thunder = lineupComparePlateColors("OKC");
+    expect(hawks.fill.toLowerCase()).toBe("#c1d32f");
+    expect(hawks.ink).toBe("#111");
+    expect(hawks.sub.toLowerCase()).not.toBe(hawks.ink);
+    expect(hawks.sub.toLowerCase()).not.toBe(hawks.fill.toLowerCase());
+    expect(thunder.sub.toLowerCase()).not.toBe(thunder.ink);
+    expect(thunder.sub.toLowerCase()).not.toBe(thunder.fill.toLowerCase());
   });
 });

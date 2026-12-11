@@ -40,6 +40,7 @@ import {
   lineupCompareAccentParts,
   lineupCompareDisplayedKicker,
   lineupCompareFittedLastName,
+  lineupCompareFitSubtitle,
   lineupComparePlateColors,
   lineupCompareSlotIndex,
   lineupCompareTitleLines,
@@ -242,27 +243,11 @@ export const LineupCompareGraphic = forwardRef<
                   ["--lc-to" as string]: fills.to,
                   ["--lc-plate-fill" as string]: plates.fill,
                   ["--lc-plate-ink" as string]: plates.ink,
+                  ["--lc-plate-sub" as string]: plates.sub,
                 } as CSSProperties
               }
             >
               <div className="lc-kicker-row">
-                {team ? (
-                  <div
-                    className={[
-                      "lc-kicker-logo",
-                      sideIndex === 1 ? "" : "is-left",
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    aria-hidden="true"
-                  >
-                    <TeamLogo
-                      src={team.logoSrc}
-                      label={team.id}
-                      shadow={0}
-                    />
-                  </div>
-                ) : null}
                 <div className="lc-kicker-bar">
                   <input
                     className="lc-kicker"
@@ -283,6 +268,10 @@ export const LineupCompareGraphic = forwardRef<
                   const label =
                     `${slot.firstName} ${slot.lastName}`.trim() ||
                     `slot ${index + 1}`;
+                  const fittedSub = lineupCompareFitSubtitle(
+                    slot.subtitle,
+                    layout.cardW,
+                  );
                   return (
                     <div
                       key={`lc-card-${index}`}
@@ -332,7 +321,19 @@ export const LineupCompareGraphic = forwardRef<
                         onActivate={() => onActivate(sideIndex, col)}
                         slotSwapEnabled
                       />
-                      <div className="lc-plate">
+                      <div
+                        className="lc-plate"
+                        style={
+                          {
+                            ["--lc-sub-lines" as string]: String(
+                              fittedSub.lines.length,
+                            ),
+                            ["--lc-sub-size" as string]: String(fittedSub.size),
+                            ["--lc-sub-gap" as string]:
+                              fittedSub.lines.length > 0 ? "2" : "0",
+                          } as CSSProperties
+                        }
+                      >
                         <input
                           className="lc-num"
                           value={slot.number}
@@ -365,19 +366,26 @@ export const LineupCompareGraphic = forwardRef<
                             }
                           />
                         </div>
-                        <textarea
-                          className="lc-sub"
-                          value={slot.subtitle}
-                          maxLength={LC_SUB_MAX}
-                          rows={2}
-                          aria-label={`${label} subtitle`}
-                          spellCheck={false}
-                          onChange={(event) =>
-                            onSlotChange(sideIndex, col, {
-                              subtitle: event.target.value,
-                            })
-                          }
-                        />
+                        <div className="lc-sub-wrap">
+                          <span className="lc-sub-face" aria-hidden="true">
+                            {fittedSub.lines.map((line) => (
+                              <span key={`${index}-${line}`}>{line}</span>
+                            ))}
+                          </span>
+                          <textarea
+                            className="lc-sub"
+                            value={slot.subtitle}
+                            maxLength={LC_SUB_MAX}
+                            rows={2}
+                            aria-label={`${label} subtitle`}
+                            spellCheck={false}
+                            onChange={(event) =>
+                              onSlotChange(sideIndex, col, {
+                                subtitle: event.target.value,
+                              })
+                            }
+                          />
+                        </div>
                       </div>
                     </div>
                   );

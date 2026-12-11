@@ -2481,6 +2481,8 @@ describe("composer chrome", () => {
     expect(css).toContain("word-spacing");
     expect(css).toContain("white-space: pre-wrap");
     expect(css).toContain(".lc-sub");
+    expect(css).toContain("--lc-plate-sub");
+    expect(css).not.toContain(".lc-kicker-logo");
     expect(css).toContain(".lc-board.is-exporting .pod-photo__pick");
     expect(css).not.toContain("Boost post");
     expect(css).not.toContain("For you");
@@ -2493,6 +2495,10 @@ describe("composer chrome", () => {
     expect(state).toContain("lineupCompareDisplayedKicker");
     expect(state).toContain("subtitle");
     expect(graphic).toContain("lc-sub");
+    expect(graphic).toContain("lc-sub-face");
+    expect(graphic).not.toContain("lc-kicker-logo");
+    expect(canvas).toContain("plate.sub");
+    expect(canvas).not.toContain("globalAlpha = 0.42");
     expect(pack).toContain("Fill A starters");
     expect(pack).toContain("includeCoaches");
     expect(pack).not.toContain("Instagram");

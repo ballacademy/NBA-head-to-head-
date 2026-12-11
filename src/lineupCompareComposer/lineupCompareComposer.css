@@ -211,23 +211,6 @@
   color: transparent;
 }
 
-.lc-kicker-logo {
-  position: absolute;
-  right: calc(8 * var(--u));
-  top: 50%;
-  width: calc(88 * var(--u));
-  height: calc(88 * var(--u));
-  transform: translateY(-52%);
-  opacity: 0.42;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.lc-kicker-logo.is-left {
-  right: auto;
-  left: calc(8 * var(--u));
-}
-
 .lc-cards {
   display: grid;
   grid-template-columns: repeat(5, calc(var(--lc-card-w) * var(--u)));
@@ -322,7 +305,7 @@
   justify-content: center;
   align-items: center;
   height: calc(var(--lc-plate) * var(--u));
-  padding: calc(4 * var(--u)) calc(4 * var(--u)) calc(6 * var(--u));
+  padding: calc(4 * var(--u)) calc(4 * var(--u));
   background: var(--lc-plate-fill, #2a2a2a);
   color: var(--lc-plate-ink, #fff);
   pointer-events: auto;
@@ -381,20 +364,72 @@
   caret-color: inherit;
 }
 
+.lc-sub-wrap {
+  position: relative;
+  width: 100%;
+  flex: 0 0 auto;
+  margin-top: calc(var(--lc-sub-gap, 0) * var(--u));
+  height: calc(
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+  );
+  min-height: calc(
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+  );
+}
+
+.lc-card:hover .lc-sub-wrap,
+.lc-card:focus-within .lc-sub-wrap {
+  min-height: calc(
+    max(2, var(--lc-sub-lines, 0)) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+  );
+}
+
+.lc-board.is-exporting .lc-sub-wrap {
+  min-height: calc(
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+  );
+  height: calc(
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+  );
+}
+
+.lc-sub-face,
 .lc-sub {
-  flex: 1 1 auto;
-  min-height: calc(28 * var(--u));
-  height: calc(28 * var(--u));
-  margin-top: calc(2 * var(--u));
+  position: absolute;
+  inset: 0;
+  width: 100%;
   resize: none;
   overflow: hidden;
-  font-size: calc(11 * var(--u));
+  font-family: var(--ig-poster);
+  font-size: calc(var(--lc-sub-size, 13) * var(--u));
   font-weight: 800;
   letter-spacing: 0.02em;
-  line-height: 1.12;
+  line-height: 1.15;
   text-transform: none;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  color: var(--lc-plate-sub, var(--lc-plate-ink, #fff));
+}
+
+.lc-sub-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.lc-sub-face span {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+.lc-sub {
+  z-index: 1;
+  color: transparent;
+  caret-color: var(--lc-plate-sub, var(--lc-plate-ink, #fff));
 }
 
 .lc-board.is-exporting .pod-photo__tools,

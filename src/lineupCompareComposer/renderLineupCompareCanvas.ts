@@ -285,24 +285,6 @@ export const renderLineupCompareCanvas = async (
     const team = getTeam(side.teamId);
     const kicker = lineupCompareKickerRect(layout, sideIndex);
     const kickerText = lineupCompareDisplayedKicker(side).toUpperCase();
-    if (team) {
-      if (!logos.has(team.logoSrc)) {
-        logos.set(team.logoSrc, await loadImage(team.logoSrc));
-      }
-      const logo = logos.get(team.logoSrc) ?? null;
-      if (logo) {
-        const mark = 88 * s;
-        const mx =
-          sideIndex === 0
-            ? (kicker.x + 8) * s
-            : (kicker.x + kicker.w) * s - mark;
-        const my = kicker.y * s + (kicker.h * s - mark) / 2;
-        context.save();
-        context.globalAlpha = 0.42;
-        context.drawImage(logo, mx, my, mark, mark);
-        context.restore();
-      }
-    }
     if (kickerText) {
       context.save();
       context.font = `900 ${LC_KICKER_SIZE * s}px ${POSTER_FONT}`;
@@ -400,11 +382,19 @@ export const renderLineupCompareCanvas = async (
       const py = y + h - layout.plateH * s;
       context.fillStyle = plate.fill;
       context.fillRect(x, py, w, layout.plateH * s);
+      const fittedSub = lineupCompareFitSubtitle(slot.subtitle, rect.w);
+      const numBand = LC_NUM_SIZE * s;
+      const nameBand = 16 * s;
+      const subLine = fittedSub.size * 1.15 * s;
+      const subBand = fittedSub.lines.length * subLine;
+      const subGap = fittedSub.lines.length > 0 ? 2 * s : 0;
+      const stack = numBand + nameBand + subGap + subBand;
+      const start = py + (layout.plateH * s - stack) / 2;
       paintText(
         context,
         slot.number,
         x + w / 2,
-        py + 22 * s,
+        start + numBand * 0.86,
         LC_NUM_SIZE * s,
         plate.ink,
         "center",
@@ -413,21 +403,20 @@ export const renderLineupCompareCanvas = async (
         context,
         lineupCompareFittedLastName(slot.lastName, rect.w),
         x + w / 2,
-        py + 40 * s,
+        start + numBand + nameBand * 0.82,
         LC_NAME_SIZE * s,
         plate.ink,
         "center",
         LC_NAME_SIZE * s * 0.04,
       );
-      const fittedSub = lineupCompareFitSubtitle(slot.subtitle, rect.w);
       fittedSub.lines.forEach((line, subIndex) => {
         paintText(
           context,
           line,
           x + w / 2,
-          py + 56 * s + subIndex * (fittedSub.size + 2) * s,
+          start + numBand + nameBand + subGap + (subIndex + 0.82) * subLine,
           fittedSub.size * s,
-          plate.ink,
+          plate.sub,
           "center",
           fittedSub.size * s * 0.02,
         );

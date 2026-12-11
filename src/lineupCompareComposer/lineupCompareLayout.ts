@@ -22,7 +22,7 @@ export const LC_BRAND_SIZE = 22;
 export const LC_KICKER_SIZE = 18;
 export const LC_NAME_SIZE = 15;
 export const LC_NUM_SIZE = 20;
-export const LC_SUB_SIZE = 11;
+export const LC_SUB_SIZE = 13;
 export const LC_WORD_SIZE = 72;
 export const LC_TITLE_CLEAR = composerBaClearance();
 

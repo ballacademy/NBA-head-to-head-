@@ -549,50 +549,68 @@ export const lineupCompareFitSubtitle = (subtitle: string, cardW: number) => {
   if (!text) {
     return { lines: [] as string[], size: LC_SUB_SIZE };
   }
-  for (const size of [LC_SUB_SIZE, 10, 9, 8]) {
+  for (const size of [LC_SUB_SIZE, 12, 11, 10]) {
     const lines = wrapSubtitle(
       text,
       Math.max(4, (cardW - 10) / size),
-      size >= 10 ? 2 : 3,
+      2,
     );
     const fits = lines.every(
       (line) => measureTitleAdvance(line.toUpperCase(), 0.02) <= (cardW - 10) / size,
     );
-    if (fits && lines.length <= (size >= 10 ? 2 : 3)) {
+    if (fits && lines.length <= 2) {
       return { lines, size };
     }
   }
   return {
-    lines: wrapSubtitle(text, Math.max(4, (cardW - 10) / 8), 3),
-    size: 8,
+    lines: wrapSubtitle(text, Math.max(4, (cardW - 10) / 10), 2),
+    size: 10,
   };
 };
 
 export const lineupCompareSubtitleLines = (subtitle: string, cardW: number) =>
   lineupCompareFitSubtitle(subtitle, cardW).lines;
 
+const parseHex = (hex: string) => {
+  const raw = hex.replace("#", "");
+  const n = Number.parseInt(raw.length === 3 ? raw.replace(/(.)/g, "$1$1") : raw, 16);
+  if (!Number.isFinite(n)) {
+    return { r: 128, g: 128, b: 128, lum: 128 };
+  }
+  const r = (n >> 16) & 255;
+  const g = (n >> 8) & 255;
+  const b = n & 255;
+  return { r, g, b, lum: 0.299 * r + 0.587 * g + 0.114 * b };
+};
+
+const mixHex = (from: string, to: string, amount: number) => {
+  const a = parseHex(from);
+  const b = parseHex(to);
+  const mix = (x: number, y: number) => Math.round(x + (y - x) * amount);
+  const hex = [mix(a.r, b.r), mix(a.g, b.g), mix(a.b, b.b)]
+    .map((value) => value.toString(16).padStart(2, "0"))
+    .join("");
+  return `#${hex}`;
+};
+
 export const lineupComparePlateColors = (teamId: string | null) => {
   if (!teamId) {
-    return { fill: "#2a2a2a", ink: "#fff" };
+    return { fill: "#2a2a2a", ink: "#fff", sub: "#c8c8c8" };
   }
   const colors = getTeamColors(teamId);
   const fill = colors.secondary || "#c4ced4";
-  const parse = (hex: string) => {
-    const raw = hex.replace("#", "");
-    const n = Number.parseInt(raw, 16);
-    if (!Number.isFinite(n)) {
-      return 128;
-    }
-    const r = (n >> 16) & 255;
-    const g = (n >> 8) & 255;
-    const b = n & 255;
-    return 0.299 * r + 0.587 * g + 0.114 * b;
-  };
-  return {
-    fill,
-    ink: parse(fill) > 160 ? "#111" : "#fff",
-  };
+  const lum = parseHex(fill).lum;
+  const ink = lum > 160 ? "#111" : "#fff";
+  const primary = getTeam(teamId)?.cellFrom || colors.primary || ink;
+  const sub =
+    lum > 70
+      ? mixHex(primary, "#000000", 0.46)
+      : mixHex("#ffffff", primary, 0.3);
+  return { fill, ink, sub };
 };
+
+export const lineupCompareSubtitleColor = (teamId: string | null) =>
+  lineupComparePlateColors(teamId).sub;
 
 export const lineupCompareCaption = (draft: LineupCompareDraft) => {
   const names = draft.sides.flatMap((side) =>
