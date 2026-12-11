@@ -17,6 +17,7 @@ import {
 } from "../instagramComposer/titleLayout";
 import { PhotoFrame } from "../playerOfTheDayComposer/PhotoFrame";
 import type { PhotoPan } from "../playerOfTheDayComposer/playerOfTheDayState";
+import { TeamLogo } from "../standingsComposer/TeamLogo";
 import {
   GRAPHIC_HEIGHT,
   GRAPHIC_WIDTH,
@@ -235,6 +236,7 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                         .filter(Boolean)
                         .join(" ")}
                       data-composer-slot={index}
+                      data-team={team?.id}
                       style={
                         team
                           ? ({
@@ -250,6 +252,16 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                         slotSwap.startDrag(index, event);
                       }}
                     >
+                      {team ? (
+                        <div className="pyr-cell__backdrop" aria-hidden="true">
+                          <TeamLogo
+                            src={team.logoSrc}
+                            label={team.id}
+                            shadow={0}
+                            cover
+                          />
+                        </div>
+                      ) : null}
                       <PhotoFrame
                         src={slot.photoSrc}
                         label={label}

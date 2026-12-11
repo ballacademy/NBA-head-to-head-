@@ -2186,6 +2186,15 @@ describe("composer chrome", () => {
       ".pyr-cell .pod-photo.is-pop .pod-photo__surface",
     );
     expect(pyramidCss).toContain("#6a00e6");
+    expect(pyramidCss).toContain(".pyr-cell.has-team");
+    expect(pyramidCss).toContain(".pyr-cell.has-team .pod-photo");
+    expect(pyramidCss).toContain(".pyr-cell__backdrop");
+    expect(pyramidGraphic).toContain("pyr-cell__backdrop");
+    expect(pyramidGraphic).toContain("TeamLogo");
+    expect(pyramidCanvas).toContain("paintPyramidTeamFill");
+    expect(pyramidCanvas).toContain("drawCoveredLogo");
+    expect(pyramidCanvas).toContain("everyTeamLogoBackdrop");
+    expect(pyramidCanvas).toContain("getTeam");
     expect(pyramidCss).toContain("pointer-events: none");
     expect(pyramidCss).toContain(".pyr-cell:hover .pod-photo:not(.is-empty) .pod-photo__tools");
     expect(pyramidCss).toContain(".pyr-board.is-exporting .pod-photo__tools");

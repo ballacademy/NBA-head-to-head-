@@ -143,7 +143,7 @@ describe("pyramid composer", () => {
     expect(draft.showRankPip).toBe(true);
   });
 
-  it("fills each square with a shinier kyber violet, not magenta studs", () => {
+  it("fills empty squares with a shinier kyber violet, not magenta studs", () => {
     expect(PYR_CELL_FILL.toLowerCase()).toBe("#6a00e6");
     const fillR = Number.parseInt(PYR_CELL_FILL.slice(1, 3), 16);
     const fillB = Number.parseInt(PYR_CELL_FILL.slice(5, 7), 16);
@@ -172,6 +172,7 @@ describe("pyramid composer", () => {
     const next = applyPyramidPick(createEmptyPyramidSlots(), 6, luka);
     expect(next).toHaveLength(10);
     expect(next[6]?.playerId).toBe(luka.id);
+    expect(next[6]?.teamId).toBe(luka.team);
     expect(next[6]?.pan).toEqual(PYRAMID_HEADSHOT_PAN);
     expect(usedPyramidPlayerIds(next)[luka.id]).toMatch(/^Slot /);
     expect(pyramidSlotPops(next[6]!)).toBe(false);

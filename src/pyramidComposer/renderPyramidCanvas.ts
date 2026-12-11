@@ -1,4 +1,6 @@
+import { everyTeamLogoBackdrop } from "../everyTeamComposer/everyTeamLayout";
 import {
+  clipToInnerFrame,
   paintCellFrame,
   paintPurpleBaGlow,
   paintPurpleCornerBloom,
@@ -26,7 +28,9 @@ import {
   drawCoveredTexture,
   paintBoardField,
 } from "../standingsComposer/headerTexture";
+import { drawCoveredLogo } from "../standingsComposer/logoDraw";
 import { canvasToPngBlob } from "../standingsComposer/renderStandingsCanvas";
+import { getTeam, type NbaTeam } from "../standingsComposer/teams";
 import {
   STORY_DESIGN_HEIGHT,
   standingsBrandLabel,
@@ -104,6 +108,55 @@ const paintPyramidCellFill = (
       context.arc(px + inset + size / 2, py + inset + size / 2, size / 2, 0, Math.PI * 2);
       context.fill();
     }
+  }
+  context.restore();
+};
+
+const paintPyramidTeamFill = (
+  context: CanvasRenderingContext2D,
+  team: NbaTeam,
+  logo: HTMLImageElement | null,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  scale: number,
+  look?: ComposerLook,
+) => {
+  const gradient = context.createLinearGradient(x, y, x + w, y + h);
+  gradient.addColorStop(0, team.cellFrom);
+  gradient.addColorStop(1, team.cellTo);
+  context.fillStyle = gradient;
+  context.fillRect(x, y, w, h);
+  if (!logo) {
+    return;
+  }
+  context.save();
+  const inner = clipToInnerFrame(context, x, y, w, h, scale, look);
+  const lift = everyTeamLogoBackdrop(team.id);
+  context.filter =
+    lift.brightness === 1 ? "none" : `brightness(${lift.brightness})`;
+  context.globalAlpha = lift.alpha;
+  drawCoveredLogo(context, logo, inner.x, inner.y, inner.w, inner.h, {
+    cacheKey: `${team.logoSrc}-cover`,
+  });
+  context.filter = "none";
+  if (lift.brightness > 1) {
+    const veil = context.createRadialGradient(
+      inner.x + inner.w * 0.5,
+      inner.y + inner.h * 0.42,
+      inner.w * 0.08,
+      inner.x + inner.w * 0.5,
+      inner.y + inner.h * 0.42,
+      inner.w * 0.64,
+    );
+    veil.addColorStop(0, "rgba(247, 251, 255, 0.22)");
+    veil.addColorStop(1, "rgba(247, 251, 255, 0)");
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = "screen";
+    context.fillStyle = veil;
+    context.fillRect(inner.x, inner.y, inner.w, inner.h);
+    context.globalCompositeOperation = "source-over";
   }
   context.restore();
 };
@@ -228,6 +281,7 @@ export const renderPyramidCanvas = async (
   const title = pyramidTitle(input.title);
   const rowCount = input.rows ?? PYR_DEFAULT_ROWS;
   const slotCount = Math.min(input.slots.length, pyramidSlotCount(rowCount));
+  const teamLogos = new Map<string, HTMLImageElement | null>();
   for (let index = 0; index < slotCount; index += 1) {
     const slot = input.slots[index]!;
     const rect = pyramidCellRect(index, rowCount, boardH);
@@ -235,7 +289,25 @@ export const renderPyramidCanvas = async (
     const y = rect.y * s;
     const w = rect.w * s;
     const h = rect.h * s;
-    paintPyramidCellFill(context, fieldTexture, x, y, w, h, s);
+    const team = getTeam(slot.teamId);
+    if (team) {
+      if (!teamLogos.has(team.logoSrc)) {
+        teamLogos.set(team.logoSrc, await loadImage(team.logoSrc));
+      }
+      paintPyramidTeamFill(
+        context,
+        team,
+        teamLogos.get(team.logoSrc) ?? null,
+        x,
+        y,
+        w,
+        h,
+        s,
+        input.look,
+      );
+    } else {
+      paintPyramidCellFill(context, fieldTexture, x, y, w, h, s);
+    }
     let photo: HTMLImageElement | null = null;
     if (slot?.photoSrc) {
       photo = slot.photoSrc.startsWith("data:")

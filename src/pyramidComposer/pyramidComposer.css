@@ -177,6 +177,49 @@
     calc(1 * var(--u)) calc(1.2 * var(--u)) 0 rgba(0, 0, 0, 0.85);
 }
 
+.pyr-cell.has-team {
+  background: linear-gradient(
+    135deg,
+    var(--team-from, #161616) 0%,
+    var(--team-to, #0a0a0a) 100%
+  );
+}
+
+.pyr-cell__backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.34;
+}
+
+.pyr-cell[data-team="UTA"] .pyr-cell__backdrop {
+  opacity: 0.5;
+  filter: brightness(1.2) contrast(1.06);
+}
+
+.pyr-cell[data-team="UTA"] .pyr-cell__backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(247, 251, 255, 0.22),
+    transparent 64%
+  );
+  mix-blend-mode: screen;
+}
+
+.pyr-cell__backdrop .ig-slot__logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .pyr-cell .pod-photo {
   position: absolute;
   inset: 0;
@@ -186,6 +229,7 @@
   isolation: isolate;
   touch-action: none;
   cursor: grab;
+  z-index: 1;
   background-color: #6a00e6;
   background-image:
     linear-gradient(
@@ -204,6 +248,10 @@
     cover;
   background-position: center;
   background-blend-mode: normal, overlay, overlay;
+}
+
+.pyr-cell.has-team .pod-photo {
+  background: transparent;
 }
 
 .pyr-cell .pod-photo::after {
