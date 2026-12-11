@@ -3,10 +3,16 @@ import { GRAPHIC_HEIGHT, GRAPHIC_WIDTH } from "../standingsComposer/rankingState
 import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import { getTeam, NBA_TEAMS } from "../standingsComposer/teams";
 import {
+  LC_NAME_H,
+  LC_NUM_H,
+  LC_PLATE_H,
+  LC_SUB_GAP,
+  LC_SUB_LINE,
   LC_TITLE_CLEAR,
   lineupCompareCardRect,
   lineupCompareHeaderHeight,
   lineupCompareLayout,
+  lineupComparePlateTypeLayout,
 } from "./lineupCompareLayout";
 import {
   applyLineupComparePlayer,
@@ -175,6 +181,18 @@ describe("lineup compare", () => {
     expect(sub.lines.length).toBe(2);
     expect(sub.size).toBeGreaterThanOrEqual(10);
     expect(sub.size).toBeLessThanOrEqual(13);
+  });
+
+  it("shares one plate type stack so 1-line and 2-line subs center the same way", () => {
+    const one = lineupComparePlateTypeLayout(LC_PLATE_H, 1, 13);
+    const two = lineupComparePlateTypeLayout(LC_PLATE_H, 2, 13);
+    expect(two.stack).toBe(
+      LC_NUM_H + LC_NAME_H + LC_SUB_GAP + 2 * 13 * LC_SUB_LINE,
+    );
+    expect(two.stack).toBeGreaterThan(one.stack);
+    expect(one.start).toBeGreaterThan(two.start);
+    expect(one.numberY).toBeGreaterThan(two.numberY);
+    expect(one.nameY - one.numberY).toBe(two.nameY - two.numberY);
   });
 
   it("uses one dark/light subtitle treatment with readable plate contrast", () => {

@@ -12,6 +12,7 @@ export const LC_PAD_BOTTOM = 22;
 export const LC_SECTION_GAP = 10;
 export const LC_CARD_GAP = 10;
 export const LC_PLATE_H = 86;
+export const LC_PLATE_PAD = 4;
 export const LC_TITLE_SIZE = 58;
 export const LC_TITLE_TRACK = -0.02;
 export const LC_TITLE_WORD = 0.18;
@@ -21,10 +22,45 @@ export const LC_TITLE_BOTTOM = 12;
 export const LC_BRAND_SIZE = 22;
 export const LC_KICKER_SIZE = 18;
 export const LC_NAME_SIZE = 15;
+export const LC_NAME_H = 16;
+export const LC_NAME_TRACK = 0.04;
 export const LC_NUM_SIZE = 20;
+export const LC_NUM_H = 20;
+export const LC_NUM_TRACK = 0.04;
 export const LC_SUB_SIZE = 13;
+export const LC_SUB_GAP = 2;
+export const LC_SUB_LINE = 1.15;
+export const LC_SUB_TRACK = 0.02;
+export const LC_SUB_WEIGHT = 800;
+export const LC_NAME_WEIGHT = 900;
 export const LC_WORD_SIZE = 72;
 export const LC_TITLE_CLEAR = composerBaClearance();
+export const LC_PLATE_TEXT_INSET = LC_PLATE_PAD * 2;
+
+export const lineupComparePlateTypeLayout = (
+  plateH: number,
+  subLines: number,
+  subSize: number,
+) => {
+  const lines = Math.max(0, subLines);
+  const size = subLines > 0 ? subSize : 0;
+  const subBand =
+    lines > 0 ? LC_SUB_GAP + lines * size * LC_SUB_LINE : 0;
+  const stack = LC_NUM_H + LC_NAME_H + subBand;
+  const start = (plateH - stack) / 2;
+  return {
+    stack,
+    start,
+    numberY: start + LC_NUM_H / 2,
+    nameY: start + LC_NUM_H + LC_NAME_H / 2,
+    subY: (index: number) =>
+      start +
+      LC_NUM_H +
+      LC_NAME_H +
+      LC_SUB_GAP +
+      (index + 0.5) * size * LC_SUB_LINE,
+  };
+};
 
 export interface LcRect {
   x: number;

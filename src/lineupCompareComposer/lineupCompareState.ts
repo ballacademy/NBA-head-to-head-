@@ -6,7 +6,9 @@ import { measureTitleAdvance } from "../instagramComposer/titleLayout";
 import jerseyData from "../../data/nba-jersey-numbers.json";
 import {
   LC_NAME_SIZE,
+  LC_PLATE_TEXT_INSET,
   LC_SUB_SIZE,
+  LC_SUB_TRACK,
   LC_TITLE_SIZE,
   LC_TITLE_TRACK,
   LC_TITLE_WORD,
@@ -527,7 +529,7 @@ const wrapSubtitle = (text: string, maxEm: number, maxLines: number) => {
   let current = "";
   words.forEach((word) => {
     const next = current ? `${current} ${word}` : word;
-    if (current && measureTitleAdvance(next.toUpperCase(), 0.02) > maxEm) {
+    if (current && measureTitleAdvance(next, LC_SUB_TRACK) > maxEm) {
       if (lines.length >= maxLines - 1) {
         current = next;
         return;
@@ -549,21 +551,19 @@ export const lineupCompareFitSubtitle = (subtitle: string, cardW: number) => {
   if (!text) {
     return { lines: [] as string[], size: LC_SUB_SIZE };
   }
+  const maxEm = (size: number) =>
+    Math.max(4, (cardW - LC_PLATE_TEXT_INSET) / size);
   for (const size of [LC_SUB_SIZE, 12, 11, 10]) {
-    const lines = wrapSubtitle(
-      text,
-      Math.max(4, (cardW - 10) / size),
-      2,
-    );
+    const lines = wrapSubtitle(text, maxEm(size), 2);
     const fits = lines.every(
-      (line) => measureTitleAdvance(line.toUpperCase(), 0.02) <= (cardW - 10) / size,
+      (line) => measureTitleAdvance(line, LC_SUB_TRACK) <= maxEm(size),
     );
     if (fits && lines.length <= 2) {
       return { lines, size };
     }
   }
   return {
-    lines: wrapSubtitle(text, Math.max(4, (cardW - 10) / 10), 2),
+    lines: wrapSubtitle(text, maxEm(10), 2),
     size: 10,
   };
 };

@@ -26,6 +26,14 @@ import {
 } from "../standingsComposer/rankingState";
 import { getTeam } from "../standingsComposer/teams";
 import {
+  LC_NAME_H,
+  LC_NAME_SIZE,
+  LC_NUM_H,
+  LC_NUM_SIZE,
+  LC_PLATE_PAD,
+  LC_SUB_LINE,
+  LC_SUB_SIZE,
+  LC_SUB_WEIGHT,
   LC_TITLE_CLEAR,
   LC_TITLE_SIZE,
   lineupCompareLayout,
@@ -176,6 +184,14 @@ export const LineupCompareGraphic = forwardRef<
           ["--lc-card-h" as string]: String(layout.cardH),
           ["--lc-card-gap" as string]: String(layout.cardGap),
           ["--lc-plate" as string]: String(layout.plateH),
+          ["--lc-plate-pad" as string]: String(LC_PLATE_PAD),
+          ["--lc-num-h" as string]: String(LC_NUM_H),
+          ["--lc-num-size" as string]: String(LC_NUM_SIZE),
+          ["--lc-name-h" as string]: String(LC_NAME_H),
+          ["--lc-name-size" as string]: String(LC_NAME_SIZE),
+          ["--lc-sub-line" as string]: String(LC_SUB_LINE),
+          ["--lc-sub-size-base" as string]: String(LC_SUB_SIZE),
+          ["--lc-sub-weight" as string]: String(LC_SUB_WEIGHT),
           ["--lc-title-clear" as string]: String(LC_TITLE_CLEAR),
         } as CSSProperties
       }

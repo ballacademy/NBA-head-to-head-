@@ -305,7 +305,7 @@
   justify-content: center;
   align-items: center;
   height: calc(var(--lc-plate) * var(--u));
-  padding: calc(4 * var(--u)) calc(4 * var(--u));
+  padding: calc(var(--lc-plate-pad, 4) * var(--u));
   background: var(--lc-plate-fill, #2a2a2a);
   color: var(--lc-plate-ink, #fff);
   pointer-events: auto;
@@ -327,8 +327,8 @@
 }
 
 .lc-num {
-  height: calc(20 * var(--u));
-  font-size: calc(20 * var(--u));
+  height: calc(var(--lc-num-h, 20) * var(--u));
+  font-size: calc(var(--lc-num-size, 20) * var(--u));
   letter-spacing: 0.04em;
   line-height: 1;
   flex: 0 0 auto;
@@ -337,7 +337,7 @@
 .lc-last-wrap {
   position: relative;
   width: 100%;
-  height: calc(16 * var(--u));
+  height: calc(var(--lc-name-h, 16) * var(--u));
   flex: 0 0 auto;
 }
 
@@ -345,7 +345,7 @@
 .lc-last {
   position: absolute;
   inset: 0;
-  font-size: calc(15 * var(--u));
+  font-size: calc(var(--lc-name-size, 15) * var(--u));
   letter-spacing: 0.04em;
   line-height: 1;
   white-space: nowrap;
@@ -370,26 +370,31 @@
   flex: 0 0 auto;
   margin-top: calc(var(--lc-sub-gap, 0) * var(--u));
   height: calc(
-    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.15) *
+      var(--u)
   );
   min-height: calc(
-    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.15) *
+      var(--u)
   );
 }
 
 .lc-card:hover .lc-sub-wrap,
 .lc-card:focus-within .lc-sub-wrap {
   min-height: calc(
-    max(2, var(--lc-sub-lines, 0)) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+    max(2, var(--lc-sub-lines, 0)) * var(--lc-sub-size, 13) *
+      var(--lc-sub-line, 1.15) * var(--u)
   );
 }
 
 .lc-board.is-exporting .lc-sub-wrap {
   min-height: calc(
-    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.15) *
+      var(--u)
   );
   height: calc(
-    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * 1.15 * var(--u)
+    var(--lc-sub-lines, 0) * var(--lc-sub-size, 13) * var(--lc-sub-line, 1.15) *
+      var(--u)
   );
 }
 
@@ -402,9 +407,9 @@
   overflow: hidden;
   font-family: var(--ig-poster);
   font-size: calc(var(--lc-sub-size, 13) * var(--u));
-  font-weight: 800;
+  font-weight: var(--lc-sub-weight, 800);
   letter-spacing: 0.02em;
-  line-height: 1.15;
+  line-height: var(--lc-sub-line, 1.15);
   text-transform: none;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

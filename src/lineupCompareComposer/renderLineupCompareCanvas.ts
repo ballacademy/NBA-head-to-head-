@@ -33,11 +33,17 @@ import {
   LC_BRAND_SIZE,
   LC_KICKER_SIZE,
   LC_NAME_SIZE,
+  LC_NAME_TRACK,
+  LC_NAME_WEIGHT,
   LC_NUM_SIZE,
+  LC_NUM_TRACK,
+  LC_SUB_TRACK,
+  LC_SUB_WEIGHT,
   LC_TITLE_SIZE,
   LC_TITLE_TRACK,
   LC_WORD_SIZE,
   lineupCompareBoardHeight,
+  lineupComparePlateTypeLayout,
   lineupCompareCardRect,
   lineupCompareKickerRect,
   lineupCompareLayout,
@@ -92,6 +98,28 @@ const paintText = (
   context.shadowOffsetX = Math.max(1, size * 0.03);
   context.shadowOffsetY = Math.max(1, size * 0.04);
   context.fillText(text, x, y, maxW);
+  setTracking(context, 0);
+  context.restore();
+};
+
+const paintPlateText = (
+  context: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  size: number,
+  fill: string,
+  weight: number,
+  tracking: number,
+) => {
+  context.save();
+  context.fillStyle = fill;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = `${weight} ${size}px ${POSTER_FONT}`;
+  setTracking(context, tracking);
+  context.shadowColor = "transparent";
+  context.fillText(text, x, y);
   setTracking(context, 0);
   context.restore();
 };
@@ -383,42 +411,41 @@ export const renderLineupCompareCanvas = async (
       context.fillStyle = plate.fill;
       context.fillRect(x, py, w, layout.plateH * s);
       const fittedSub = lineupCompareFitSubtitle(slot.subtitle, rect.w);
-      const numBand = LC_NUM_SIZE * s;
-      const nameBand = 16 * s;
-      const subLine = fittedSub.size * 1.15 * s;
-      const subBand = fittedSub.lines.length * subLine;
-      const subGap = fittedSub.lines.length > 0 ? 2 * s : 0;
-      const stack = numBand + nameBand + subGap + subBand;
-      const start = py + (layout.plateH * s - stack) / 2;
-      paintText(
+      const type = lineupComparePlateTypeLayout(
+        layout.plateH,
+        fittedSub.lines.length,
+        fittedSub.size,
+      );
+      paintPlateText(
         context,
         slot.number,
         x + w / 2,
-        start + numBand * 0.86,
+        py + type.numberY * s,
         LC_NUM_SIZE * s,
         plate.ink,
-        "center",
+        LC_NAME_WEIGHT,
+        LC_NUM_TRACK * LC_NUM_SIZE * s,
       );
-      paintText(
+      paintPlateText(
         context,
         lineupCompareFittedLastName(slot.lastName, rect.w),
         x + w / 2,
-        start + numBand + nameBand * 0.82,
+        py + type.nameY * s,
         LC_NAME_SIZE * s,
         plate.ink,
-        "center",
-        LC_NAME_SIZE * s * 0.04,
+        LC_NAME_WEIGHT,
+        LC_NAME_TRACK * LC_NAME_SIZE * s,
       );
       fittedSub.lines.forEach((line, subIndex) => {
-        paintText(
+        paintPlateText(
           context,
           line,
           x + w / 2,
-          start + numBand + nameBand + subGap + (subIndex + 0.82) * subLine,
+          py + type.subY(subIndex) * s,
           fittedSub.size * s,
           plate.sub,
-          "center",
-          fittedSub.size * s * 0.02,
+          LC_SUB_WEIGHT,
+          LC_SUB_TRACK * fittedSub.size * s,
         );
       });
       paintCellFrame(context, x, y, w, h, input.look, s);

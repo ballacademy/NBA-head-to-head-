@@ -2475,13 +2475,17 @@ describe("composer chrome", () => {
       "utf8",
     );
     expect(layout).toContain("lineupCompareLayout");
+    expect(layout).toContain("lineupComparePlateTypeLayout");
     expect(layout).toContain("LC_TITLE_CLEAR");
+    expect(layout).toContain("LC_SUB_LINE");
     expect(css).toContain('url("/composer-background-texture.png")');
     expect(css).toContain(".lc-card.has-team");
     expect(css).toContain("word-spacing");
     expect(css).toContain("white-space: pre-wrap");
     expect(css).toContain(".lc-sub");
     expect(css).toContain("--lc-plate-sub");
+    expect(css).toContain("--lc-num-h");
+    expect(css).toContain("--lc-sub-line");
     expect(css).not.toContain(".lc-kicker-logo");
     expect(css).toContain(".lc-board.is-exporting .pod-photo__pick");
     expect(css).not.toContain("Boost post");
@@ -2498,6 +2502,9 @@ describe("composer chrome", () => {
     expect(graphic).toContain("lc-sub-face");
     expect(graphic).not.toContain("lc-kicker-logo");
     expect(canvas).toContain("plate.sub");
+    expect(canvas).toContain("lineupComparePlateTypeLayout");
+    expect(canvas).toContain("paintPlateText");
+    expect(canvas).toContain("LC_SUB_WEIGHT");
     expect(canvas).not.toContain("globalAlpha = 0.42");
     expect(pack).toContain("Fill A starters");
     expect(pack).toContain("includeCoaches");
