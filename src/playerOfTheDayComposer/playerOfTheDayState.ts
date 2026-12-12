@@ -334,6 +334,15 @@ export const photoZoom = (pan: PhotoPan) =>
     Number.isFinite(pan.zoom) ? (pan.zoom as number) : DEFAULT_PHOTO_ZOOM,
   );
 
+/** Cover the box (fill height, crop sides on ESPN landscape busts). */
+export const coverPhotoScale = (
+  iw: number,
+  ih: number,
+  w: number,
+  h: number,
+  zoom: number,
+) => Math.max(w / Math.max(1, iw), h / Math.max(1, ih)) * zoom;
+
 export const photoRotate = (pan: PhotoPan) => {
   const value = Number.isFinite(pan.rotate) ? (pan.rotate as number) : 0;
   const wrapped = ((value % 360) + 360) % 360;

@@ -245,7 +245,7 @@
 }
 
 .pyr-cell .pod-photo__img {
-  object-fit: contain;
+  object-fit: cover;
   object-position: 50% 100%;
 }
 

@@ -83,6 +83,8 @@ describe("MVP race", () => {
     expect(MR_RANK_GOLD).toBe("#F5C542");
     expect(parts.logo.x).toBeLessThan(parts.copy.x);
     expect(parts.copy.x).toBeLessThan(parts.photo.x);
+    expect(parts.photo.h).toBeCloseTo(layout.rowH);
+    expect(parts.photo.y).toBeCloseTo(mvpRaceRowRect(layout, 0).y);
     expect(parts.rank.x).toBe(parts.logo.x);
     expect("pill" in parts).toBe(false);
     expect("mark" in parts).toBe(false);

@@ -20,7 +20,7 @@ export const MR_RANK_SIZE = 0.18;
 export const MR_FIRST_SIZE = 0.11;
 export const MR_LAST_SIZE = 0.22;
 export const MR_LOGO = 0.4;
-export const MR_PHOTO = 1.02;
+export const MR_PHOTO = 1;
 export const MR_RANK_GOLD = "#F5C542";
 export const MR_INK = "#FFFFFF";
 export const MR_INK_SOFT = "rgba(255,255,255,0.88)";
@@ -121,8 +121,8 @@ export const mvpRaceRowParts = (row: MrRect) => {
   const photoH = row.h * MR_PHOTO;
   const photoW = row.h * 0.9;
   const photo = {
-    x: row.x + row.w - photoW - pad * 0.2,
-    y: row.y + row.h - photoH * 0.96,
+    x: row.x + row.w - photoW,
+    y: row.y + row.h - photoH,
     w: photoW,
     h: photoH,
   };

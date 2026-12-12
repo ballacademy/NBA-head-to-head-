@@ -37,6 +37,7 @@ import {
   fillPotdFromStandouts,
   resizePotdCards,
   photoRotate,
+  coverPhotoScale,
   photoZoom,
   potdResultChipFill,
   potdResultFromDisplay,
@@ -212,6 +213,10 @@ describe("player of the day state", () => {
     expect(clampZoom(0.2)).toBe(1);
     expect(clampZoom(9)).toBe(MAX_PHOTO_ZOOM);
     expect(photoZoom({ x: 0.5, y: 0.5 })).toBe(DEFAULT_PHOTO_ZOOM);
+    expect(coverPhotoScale(600, 440, 300, 300, 1)).toBeCloseTo(300 / 440);
+    expect(coverPhotoScale(600, 440, 300, 300, 1)).toBeGreaterThan(
+      Math.min(300 / 600, 300 / 440),
+    );
     expect(usedPlayerIds(withPhoto)["3945274"]).toBe("Left card");
   });
 

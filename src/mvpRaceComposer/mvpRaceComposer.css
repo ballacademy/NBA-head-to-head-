@@ -188,7 +188,7 @@
   position: relative;
   flex: 1 1 auto;
   min-height: 0;
-  overflow: visible;
+  overflow: hidden;
   border-radius: calc(var(--mr-radius) * var(--u));
   background: linear-gradient(
     90deg,
@@ -207,7 +207,7 @@
 
 .mr-copy {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -285,7 +285,7 @@
 .mr-photo {
   position: absolute;
   z-index: 2;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .mr-photo .pod-photo,
@@ -294,7 +294,7 @@
   height: 100%;
   border: 0;
   border-radius: 0;
-  overflow: visible;
+  overflow: hidden;
   background: transparent;
   box-shadow: none;
 }
@@ -311,7 +311,7 @@
 }
 
 .mr-photo .pod-photo__img {
-  object-fit: contain;
+  object-fit: cover;
   object-position: 50% 100%;
 }
 

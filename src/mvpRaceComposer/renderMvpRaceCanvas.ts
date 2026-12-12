@@ -16,6 +16,7 @@ import {
 } from "../leaderboardComposer/leaderboardPaint";
 import { loadCorsImage } from "../lib/playerHeadshots";
 import {
+  coverPhotoScale,
   photoRotate,
   photoZoom,
   type PhotoPan,
@@ -167,10 +168,10 @@ const paintCutoutPhoto = async (
   const zoom = photoZoom(pan);
   const iw = photo.naturalWidth || photo.width;
   const ih = photo.naturalHeight || photo.height;
-  const scale = Math.min(w / iw, h / ih) * zoom;
+  const scale = coverPhotoScale(iw, ih, w, h, zoom);
   const dw = iw * scale;
   const dh = ih * scale;
-  const dx = x + (w - dw) / 2 + (pan.x - 0.5) * Math.max(0, w - dw) * 0.4;
+  const dx = x + (w - dw) / 2 + (pan.x - 0.5) * Math.abs(w - dw) * 0.4;
   const dy = y + h - dh;
   const rotate = photoRotate(pan);
   context.save();
@@ -314,8 +315,15 @@ export const renderMvpRaceCanvas = async (
       Math.max(0, radius - 0.5 * s),
     );
     context.stroke();
-    context.restore();
-
+    context.save();
+    context.beginPath();
+    context.rect(
+      parts.photo.x * s,
+      parts.photo.y * s,
+      parts.photo.w * s,
+      parts.photo.h * s,
+    );
+    context.clip();
     await paintCutoutPhoto(
       context,
       row.photoSrc,
@@ -326,6 +334,8 @@ export const renderMvpRaceCanvas = async (
       parts.photo.h * s,
       input.photoGrade,
     );
+    context.restore();
+    context.restore();
 
     await paintTeamLogo(
       context,

@@ -17,6 +17,7 @@ import {
 } from "../instagramComposer/photoGrade";
 import { loadCorsImage } from "../lib/playerHeadshots";
 import {
+  coverPhotoScale,
   photoRotate,
   photoZoom,
 } from "../playerOfTheDayComposer/playerOfTheDayState";
@@ -198,10 +199,10 @@ const drawSlotPhoto = (
     return;
   }
   const zoom = photoZoom(pan);
-  const fit = Math.min(w / iw, drawH / ih) * zoom;
+  const fit = coverPhotoScale(iw, ih, w, drawH, zoom);
   const dw = iw * fit;
   const dh = ih * fit;
-  const dx = x + (w - dw) / 2 + (pan.x - 0.5) * Math.max(0, w - dw) * 0.4;
+  const dx = x + (w - dw) / 2 + (pan.x - 0.5) * Math.abs(w - dw) * 0.4;
   const dy = drawY + drawH - dh;
   const rotate = photoRotate(pan);
   context.save();
