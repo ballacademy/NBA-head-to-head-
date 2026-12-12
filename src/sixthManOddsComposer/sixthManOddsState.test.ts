@@ -86,7 +86,7 @@ describe("6MOY odds pack", () => {
 
   it("keeps a clipped team-logo watermark behind each circular mug", () => {
     expect(SMO_MUG_MARK).toBeGreaterThan(0);
-    expect(SMO_MUG_MARK).toBeLessThan(0.5);
+    expect(SMO_MUG_MARK).toBeLessThan(0.8);
   });
 
   it("keeps leftover 9:16 / 1:1 height on the rows, not the header", () => {

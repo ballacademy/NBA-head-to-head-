@@ -257,14 +257,15 @@
 
 .smo-mug-mark {
   position: absolute;
-  z-index: 0;
+  z-index: 2;
   left: 50%;
   top: 48%;
   width: 118%;
   height: 118%;
   transform: translate(-50%, -50%);
   object-fit: contain;
-  opacity: 0.24;
+  opacity: 0.55;
+  mix-blend-mode: overlay;
   pointer-events: none;
 }
 

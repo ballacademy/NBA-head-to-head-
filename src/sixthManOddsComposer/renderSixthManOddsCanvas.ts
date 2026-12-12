@@ -109,9 +109,13 @@ const paintCirclePhoto = async (
   context.beginPath();
   context.arc(cx, cy, size / 2, 0, Math.PI * 2);
   context.clip();
-  if (teamId) {
+  const paintMugMark = async (blend: GlobalCompositeOperation, alpha: number) => {
+    if (!teamId) {
+      return;
+    }
     context.save();
-    context.globalAlpha = SMO_MUG_MARK;
+    context.globalAlpha = alpha;
+    context.globalCompositeOperation = blend;
     const mark = size * 1.18;
     await paintTeamLogo(
       context,
@@ -121,9 +125,11 @@ const paintCirclePhoto = async (
       mark,
     );
     context.restore();
-  }
+  };
+  await paintMugMark("source-over", src ? 0.22 : SMO_MUG_MARK);
   if (src) {
     await paintLeaderPhoto(context, src, pan, x, y, size, size, photoGrade);
+    await paintMugMark("overlay", SMO_MUG_MARK);
   }
   context.restore();
   if (!src) {
