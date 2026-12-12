@@ -28,6 +28,7 @@ import {
   SMO_LAST_TYPE,
   SMO_LINE_TYPE,
   SMO_MARK,
+  SMO_MUG_MARK,
   SMO_ODDS_TYPE,
   SMO_SUB_TYPE,
   SMO_TITLE_TYPE,
@@ -99,7 +100,8 @@ const paintCirclePhoto = async (
   x: number,
   y: number,
   size: number,
-  photoGrade?: boolean,
+  photoGrade: boolean | undefined,
+  teamId: string | null,
 ) => {
   const cx = x + size / 2;
   const cy = y + size / 2;
@@ -107,7 +109,22 @@ const paintCirclePhoto = async (
   context.beginPath();
   context.arc(cx, cy, size / 2, 0, Math.PI * 2);
   context.clip();
-  await paintLeaderPhoto(context, src, pan, x, y, size, size, photoGrade);
+  if (teamId) {
+    context.save();
+    context.globalAlpha = SMO_MUG_MARK;
+    const mark = size * 1.18;
+    await paintTeamLogo(
+      context,
+      teamId,
+      cx - mark / 2,
+      cy - mark / 2 - mark * 0.03,
+      mark,
+    );
+    context.restore();
+  }
+  if (src) {
+    await paintLeaderPhoto(context, src, pan, x, y, size, size, photoGrade);
+  }
   context.restore();
   if (!src) {
     context.save();
@@ -322,6 +339,7 @@ export const renderSixthManOddsCanvas = async (
       parts.mug.y * s,
       parts.mug.w * s,
       input.photoGrade,
+      row.teamId,
     );
 
     const odds = row.odds.trim();

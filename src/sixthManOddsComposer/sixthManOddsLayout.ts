@@ -13,6 +13,7 @@ export const SMO_LOGO = 0.7;
 export const SMO_MUG = 0.82;
 export const SMO_ODDS = 84;
 export const SMO_MARK = 0.18;
+export const SMO_MUG_MARK = 0.24;
 export const SMO_TITLE_TYPE = 76;
 export const SMO_SUB_TYPE = 28;
 export const SMO_KICKER_TYPE = 18;

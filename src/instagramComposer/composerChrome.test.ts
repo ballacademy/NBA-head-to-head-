@@ -2438,7 +2438,9 @@ describe("composer chrome", () => {
     expect(css).not.toContain("Boost post");
     expect(css).not.toContain("For you");
     expect(css).toContain(".smo-board.is-exporting .pod-photo__pick");
+    expect(css).toContain(".smo-mug-mark");
     expect(graphic).toContain('aria-label="6MOY odds graphic"');
+    expect(graphic).toContain("smo-mug-mark");
     expect(graphic).toContain("sixthManOddsLayout");
     expect(graphic).toContain("smo-lockup");
     expect(canvas).toContain("sixthManOddsLayout");
@@ -2446,6 +2448,8 @@ describe("composer chrome", () => {
     expect(canvas).toContain("FIELD_TEXTURE_SRC");
     expect(canvas).toContain("paintStuddedCharcoal");
     expect(canvas).toContain("paintLeaderPhoto");
+    expect(canvas).toContain("SMO_MUG_MARK");
+    expect(canvas).toContain("paintTeamLogo");
     expect(state).toContain('DEFAULT_SIXTH_MAN_TITLE = "6MOY ODDS"');
     expect(state).toContain("SMO_ROW_MAX = 10");
     expect(pack).toContain('"9"');

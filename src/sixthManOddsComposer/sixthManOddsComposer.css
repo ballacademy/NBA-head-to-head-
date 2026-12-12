@@ -251,6 +251,21 @@
   width: calc(var(--smo-row-h) * 0.82 * 1px);
   height: calc(var(--smo-row-h) * 0.82 * 1px);
   justify-self: end;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.smo-mug-mark {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 48%;
+  width: 118%;
+  height: 118%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  opacity: 0.24;
+  pointer-events: none;
 }
 
 .smo-mug-wrap .pod-photo,
@@ -260,12 +275,16 @@
   border-radius: 50%;
 }
 
+.smo-mug-wrap .pod-photo {
+  background: transparent;
+}
+
 .smo-mug-wrap .pod-photo__surface {
   overflow: hidden;
 }
 
 .smo-mug-wrap .pod-photo.is-empty {
-  background: rgba(0, 0, 0, 0.28);
+  background: transparent;
   box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(255, 255, 255, 0.18);
 }
 

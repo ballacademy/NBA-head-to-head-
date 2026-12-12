@@ -7,6 +7,7 @@ import {
 import {
   SMO_HEADER,
   SMO_LOCKUP_INSET_X,
+  SMO_MUG_MARK,
   sixthManOddsLayout,
   sixthManOddsLockup,
 } from "./sixthManOddsLayout";
@@ -81,6 +82,11 @@ describe("6MOY odds pack", () => {
     expect(lockup.w).toBe(GRAPHIC_WIDTH - SMO_LOCKUP_INSET_X * 2);
     expect(lockup.h).toBe(SMO_HEADER - 44);
     expect(lockup.h).toBeLessThan(layout.header.h);
+  });
+
+  it("keeps a clipped team-logo watermark behind each circular mug", () => {
+    expect(SMO_MUG_MARK).toBeGreaterThan(0);
+    expect(SMO_MUG_MARK).toBeLessThan(0.5);
   });
 
   it("keeps leftover 9:16 / 1:1 height on the rows, not the header", () => {

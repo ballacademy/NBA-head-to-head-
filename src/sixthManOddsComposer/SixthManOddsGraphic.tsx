@@ -238,6 +238,9 @@ export const SixthManOddsGraphic = forwardRef<
                 />
               </div>
               <div className="smo-mug-wrap" {...{ [COMPOSER_SLOT_ATTR]: slot }}>
+                {logo ? (
+                  <img className="smo-mug-mark" src={logo} alt="" />
+                ) : null}
                 <PhotoFrame
                   src={row.photoSrc}
                   label={row.lastName || DEFAULT_SIXTH_MAN_TITLE}
