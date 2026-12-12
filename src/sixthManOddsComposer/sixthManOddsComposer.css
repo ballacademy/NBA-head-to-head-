@@ -248,6 +248,7 @@
 .smo-mug-wrap {
   position: relative;
   z-index: 2;
+  isolation: isolate;
   width: calc(var(--smo-row-h) * 0.82 * 1px);
   height: calc(var(--smo-row-h) * 0.82 * 1px);
   justify-self: end;
