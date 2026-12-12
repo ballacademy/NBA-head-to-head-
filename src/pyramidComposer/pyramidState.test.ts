@@ -47,13 +47,13 @@ import {
   pyramidBoardEmpty,
   pyramidLadderKind,
   DEFAULT_BRAND,
-  DEFAULT_HEADSHOT_PAN,
   defaultPyramidDraft,
   parsePyramidRows,
   pyramidSlotPops,
   PYRAMID_HEADSHOT_PAN,
   resizePyramidSlots,
   usedPyramidPlayerIds,
+  fitPyramidNameSize,
 } from "./pyramidState";
 
 describe("pyramid composer", () => {
@@ -76,7 +76,7 @@ describe("pyramid composer", () => {
     expect(createEmptyPyramidSlots(6)).toHaveLength(21);
   });
 
-  it("keeps heads in-square under a punched brand+title lockup and fills to the bottom inset", () => {
+  it("keeps heads in-square under a brand+title lockup and fills to the bottom inset", () => {
     expect(PYR_BRAND_Y).toBe(14);
     expect(PYR_BRAND_H).toBe(36);
     expect(PYR_TITLE_Y).toBe(PYR_BRAND_Y + PYR_BRAND_H + 2);
@@ -139,7 +139,7 @@ describe("pyramid composer", () => {
     expect(draft.showBa).toBe(true);
     expect(draft.rows).toBe(4);
     expect(draft.slots.every((slot) => slot.playerId === null)).toBe(true);
-    expect(draft.showNames).toBe(false);
+    expect(draft.showNames).toBe(true);
     expect(draft.showRankPip).toBe(true);
   });
 
@@ -162,9 +162,9 @@ describe("pyramid composer", () => {
     const span = opaqueSpanFromAlphas(columns, PYR_CUTOUT_ALPHA, 2);
     expect(span).toEqual({ left: 10, right: 30 });
     expect(opaqueSpanFromAlphas(new Uint8Array(16), 40, PYR_CUTOUT_DILATE)).toBeNull();
-    expect(PYRAMID_HEADSHOT_PAN).toEqual(DEFAULT_HEADSHOT_PAN);
     expect(PYRAMID_HEADSHOT_PAN.zoom).toBe(1);
-    expect(PYRAMID_HEADSHOT_PAN.y).toBeLessThan(0.4);
+    expect(PYRAMID_HEADSHOT_PAN.x).toBe(0.5);
+    expect(PYRAMID_HEADSHOT_PAN.y).toBe(1);
   });
 
   it("fills a slot from a player and keeps the headshot in-square", () => {
@@ -174,6 +174,8 @@ describe("pyramid composer", () => {
     expect(next[6]?.playerId).toBe(luka.id);
     expect(next[6]?.teamId).toBe(luka.team);
     expect(next[6]?.pan).toEqual(PYRAMID_HEADSHOT_PAN);
+    expect(fitPyramidNameSize("GILGEOUS-ALEXANDER", 80, 16)).toBeLessThan(16);
+    expect(fitPyramidNameSize("TATUM", 200, 16)).toBe(16);
     expect(usedPyramidPlayerIds(next)[luka.id]).toMatch(/^Slot /);
     expect(pyramidSlotPops(next[6]!)).toBe(false);
     expect(

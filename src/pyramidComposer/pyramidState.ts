@@ -3,6 +3,7 @@ import {
   storedOrLastShowNames,
 } from "../instagramComposer/composerBoardDefaults";
 import { normalizeComposerTitle } from "../instagramComposer/titleLayout";
+import { measureTitleAdvance } from "../instagramComposer/titleLayout";
 import {
   DEFAULT_HEADSHOT_PAN,
   type PhotoPan,
@@ -48,9 +49,14 @@ export {
   type TotwStrip as PyramidSlot,
 };
 
-export const DEFAULT_PYRAMID_TITLE = "NBA COY PYRAMID";
+export const DEFAULT_PYRAMID_TITLE = "NBA DPOY PYRAMID";
 export const PYRAMID_TITLE_TRACK = 0.03;
-export const PYRAMID_HEADSHOT_PAN: PhotoPan = { ...DEFAULT_HEADSHOT_PAN };
+export const PYRAMID_HEADSHOT_PAN: PhotoPan = {
+  x: 0.5,
+  y: 1,
+  zoom: 1,
+  rotate: 0,
+};
 
 export interface PyramidDraft {
   brand?: string;
@@ -139,7 +145,7 @@ export const defaultPyramidDraft = (): PyramidDraft => ({
   slots: createEmptyPyramidSlots(PYR_DEFAULT_ROWS),
   rows: PYR_DEFAULT_ROWS,
   showBa: storedOrLastShowBa(undefined),
-  showNames: storedOrLastShowNames(undefined, false),
+  showNames: storedOrLastShowNames(undefined, true),
   showRankPip: true,
   rowLabels: parsePyramidRowLabels(undefined, PYR_DEFAULT_ROWS),
 });
@@ -174,6 +180,24 @@ export const usedPyramidPlayerIds = (slots: TotwStrip[]) => {
 
 export const pyramidTitle = (title: string) =>
   normalizeComposerTitle(expandPyramidTitle(title), DEFAULT_PYRAMID_TITLE);
+
+/** Shrink one-line uppercase names to the cell; never wrap or cut off. */
+export const fitPyramidNameSize = (
+  name: string,
+  maxWidth: number,
+  maxSize: number,
+  minSize = 9,
+) => {
+  const text = name.replace(/\s+/g, " ").trim().toUpperCase();
+  if (!text || maxWidth <= 0) {
+    return minSize;
+  }
+  const em = measureTitleAdvance(text, 0.04);
+  if (em <= 0) {
+    return maxSize;
+  }
+  return Math.max(minSize, Math.min(maxSize, maxWidth / em));
+};
 
 export const expandPyramidTitle = (title: string) => {
   const token = title.replace(/\s+/g, " ").trim().toUpperCase();

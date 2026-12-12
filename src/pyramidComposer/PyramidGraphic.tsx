@@ -30,7 +30,7 @@ import {
   PYR_TITLE_H,
   pyramidMetrics,
 } from "./pyramidLayout";
-import { type PyramidSlot } from "./pyramidState";
+import { fitPyramidNameSize, type PyramidSlot } from "./pyramidState";
 
 interface PyramidGraphicProps {
   brand: string;
@@ -67,7 +67,7 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
       purpleFlair = false,
       photoGrade = false,
       showBa = true,
-      showNames = false,
+      showNames = true,
       showRankPip = true,
       exporting = false,
       story = false,
@@ -294,7 +294,14 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                         </span>
                       ) : null}
                       {showNames && name ? (
-                        <p className="pyr-cell__name">{name}</p>
+                        <p
+                          className="pyr-cell__name"
+                          style={{
+                            fontSize: `calc(${fitPyramidNameSize(name, metrics.cellW - 16, 16)} * var(--u))`,
+                          }}
+                        >
+                          {name}
+                        </p>
                       ) : null}
                     </section>
                   );

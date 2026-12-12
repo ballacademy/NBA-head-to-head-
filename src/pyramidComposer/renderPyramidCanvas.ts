@@ -16,7 +16,6 @@ import {
   canvasGradeFilter,
 } from "../instagramComposer/photoGrade";
 import { loadCorsImage } from "../lib/playerHeadshots";
-import { coverPanDraw } from "../playerOfTheDayComposer/playerOfTheDayLayout";
 import {
   photoRotate,
   photoZoom,
@@ -53,7 +52,12 @@ import {
   pyramidSlotCount,
   pyramidTitlePlate,
 } from "./pyramidLayout";
-import { DEFAULT_BRAND, pyramidTitle, type PyramidSlot } from "./pyramidState";
+import {
+  DEFAULT_BRAND,
+  fitPyramidNameSize,
+  pyramidTitle,
+  type PyramidSlot,
+} from "./pyramidState";
 
 export { canvasToPngBlob };
 
@@ -171,32 +175,26 @@ const drawSlotPhoto = (
   pan: PyramidSlot["pan"],
   photoGrade = false,
 ) => {
-  const dest = coverPanDraw(
-    photo.naturalWidth || photo.width,
-    photo.naturalHeight || photo.height,
-    x,
-    drawY,
-    w,
-    drawH,
-    pan.x,
-    pan.y,
-    photoZoom(pan),
-  );
+  const iw = photo.naturalWidth || photo.width;
+  const ih = photo.naturalHeight || photo.height;
+  if (iw < 1 || ih < 1) {
+    return;
+  }
+  const zoom = photoZoom(pan);
+  const fit = Math.min(w / iw, drawH / ih) * zoom;
+  const dw = iw * fit;
+  const dh = ih * fit;
+  const dx = x + (w - dw) / 2 + (pan.x - 0.5) * Math.max(0, w - dw) * 0.4;
+  const dy = drawY + drawH - dh;
   const rotate = photoRotate(pan);
   context.save();
   context.filter = canvasGradeFilter(photoGrade);
   if (rotate) {
-    context.translate(x + w / 2, drawY + drawH / 2);
+    context.translate(dx + dw / 2, dy + dh / 2);
     context.rotate((rotate * Math.PI) / 180);
-    context.drawImage(
-      photo,
-      dest.dx - (x + w / 2),
-      dest.dy - (drawY + drawH / 2),
-      dest.dw,
-      dest.dh,
-    );
+    context.drawImage(photo, -dw / 2, -dh / 2, dw, dh);
   } else {
-    context.drawImage(photo, dest.dx, dest.dy, dest.dw, dest.dh);
+    context.drawImage(photo, dx, dy, dw, dh);
   }
   context.restore();
   applyPhotoGrade(context, x, drawY, w, drawH, photoGrade);
@@ -272,7 +270,33 @@ export const renderPyramidCanvas = async (
     .catch(() => undefined);
 
   const fieldTexture = await loadImage(FIELD_TEXTURE_SRC);
-  paintBoardField(context, fieldTexture, width, height);
+  const arena = await loadImage("/mvp-race-arena.jpg");
+  context.fillStyle = "#08090d";
+  context.fillRect(0, 0, width, height);
+  if (arena) {
+    drawCoveredTexture(context, arena, 0, 0, width, height);
+  } else {
+    paintBoardField(context, fieldTexture, width, height);
+  }
+  const wash = context.createLinearGradient(0, 0, 0, height);
+  wash.addColorStop(0, "rgba(8,9,13,0.78)");
+  wash.addColorStop(0.42, "rgba(8,9,13,0.58)");
+  wash.addColorStop(1, "rgba(8,9,13,0.82)");
+  context.fillStyle = wash;
+  context.fillRect(0, 0, width, height);
+  const vignette = context.createRadialGradient(
+    width / 2,
+    height * 0.42,
+    width * 0.18,
+    width / 2,
+    height * 0.42,
+    width * 0.78,
+  );
+  vignette.addColorStop(0, "rgba(0,0,0,0)");
+  vignette.addColorStop(0.7, "rgba(0,0,0,0.28)");
+  vignette.addColorStop(1, "rgba(0,0,0,0.55)");
+  context.fillStyle = vignette;
+  context.fillRect(0, 0, width, height);
   const s = scale;
   if (input.purpleFlair) {
     paintPurpleCornerBloom(context, width, height, s);
@@ -360,21 +384,22 @@ export const renderPyramidCanvas = async (
       const y = rect.y * s;
       const w = rect.w * s;
       const h = rect.h * s;
-      const fadeH = h * 0.42;
+      const fadeH = h * 0.28;
       const fade = context.createLinearGradient(0, y + h - fadeH, 0, y + h);
       fade.addColorStop(0, "rgba(0,0,0,0)");
-      fade.addColorStop(0.45, "rgba(0,0,0,0.7)");
-      fade.addColorStop(1, "rgba(0,0,0,0.94)");
+      fade.addColorStop(0.55, "rgba(0,0,0,0.55)");
+      fade.addColorStop(1, "rgba(0,0,0,0.88)");
       context.fillStyle = fade;
       context.fillRect(x, y + h - fadeH, w, fadeH);
-      context.font = `900 ${13 * s}px ${POSTER_FONT}`;
+      const nameSize = fitPyramidNameSize(name, rect.w - 16, 16) * s;
+      context.font = `900 ${nameSize}px ${POSTER_FONT}`;
       context.textAlign = "center";
       context.textBaseline = "bottom";
       context.fillStyle = "#fff";
       context.shadowColor = "rgba(0,0,0,0.88)";
       context.shadowOffsetX = s;
       context.shadowOffsetY = 1.1 * s;
-      context.fillText(name.toUpperCase(), x + w / 2, y + h - 8 * s, w - 12 * s);
+      context.fillText(name.toUpperCase(), x + w / 2, y + h - 8 * s, w - 16 * s);
       context.shadowColor = "transparent";
     }
   }

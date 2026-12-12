@@ -96,7 +96,7 @@ const loadDraft = (): PyramidDraft => {
       rows,
       slots: resizePyramidSlots(stored.slots, rows),
       showBa: stored.showBa !== false,
-      showNames: stored.showNames === true,
+      showNames: stored.showNames !== false,
       showRankPip: stored.showRankPip !== false,
       rowLabels: parsePyramidRowLabels(stored.rowLabels, rows),
     };
@@ -110,7 +110,7 @@ const loadDraft = (): PyramidDraft => {
     slots: empty.slots,
     rows: empty.rows,
     showBa: stored?.showBa !== false,
-    showNames: stored?.showNames === true,
+    showNames: stored?.showNames !== false,
     showRankPip: stored?.showRankPip !== false,
     rowLabels: empty.rowLabels,
   };
@@ -132,7 +132,7 @@ export function PyramidComposerApp() {
   const [purpleFlair, setPurpleFlair] = usePurpleFlair();
   const [photoGrade, setPhotoGrade, gradeIntensity, setGradeIntensity] = usePhotoGrade();
   const [showBa, setShowBa] = useState(true);
-  const [showNames, setShowNames] = useState(false);
+  const [showNames, setShowNames] = useState(true);
   const [showRankPip, setShowRankPip] = useState(true);
   const [storyCrop, setStoryCrop] = useState(false);
   const [rowLabels, setRowLabels] = useState(() =>
@@ -159,7 +159,7 @@ export function PyramidComposerApp() {
     setSlots(draft.slots);
     setRows(draft.rows ?? 4);
     setShowBa(draft.showBa !== false);
-    setShowNames(draft.showNames === true);
+    setShowNames(draft.showNames !== false);
     setShowRankPip(draft.showRankPip !== false);
     setRowLabels(parsePyramidRowLabels(draft.rowLabels, draft.rows ?? 4));
     setHydrated(true);
@@ -526,7 +526,7 @@ export function PyramidComposerApp() {
             setRows(nextRows);
             setSlots(resizePyramidSlots(next.slots, nextRows));
             setShowBa(next.showBa !== false);
-            setShowNames(next.showNames === true);
+            setShowNames(next.showNames !== false);
             setShowRankPip(next.showRankPip !== false);
             setRowLabels(parsePyramidRowLabels(next.rowLabels, nextRows));
             setStatus("Loaded named graphic.");
@@ -720,10 +720,10 @@ export function PyramidComposerApp() {
           </ComposerBoard>
           <p className="sc-hint">
             Photo squares in a 1–2–3–4 (or 5 / 6) stack. BALLACADEMY sits
-            above a punched title plate; a short intentional gap sits under it.
-            Heads stay fully inside the squares. Drag a cell on the preview to
-            swap players. Names off by default. Downloads a 4:5 Instagram PNG —
-            nothing is posted.
+            above a high-contrast title plate; a short intentional gap sits
+            under it. Heads stay fully inside the squares. Drag a cell on the
+            preview to swap players. Downloads a 4:5 graphic PNG — nothing is
+            posted.
           </p>
           {status ? <p className="sc-status">{status}</p> : null}
         </div>
