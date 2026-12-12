@@ -28,6 +28,10 @@ export const PYR_STACK_TOP = 20;
 /** Tight gap between rows. Leftover height grows the squares, not this gap. */
 export const PYR_ROW_GAP = 16;
 export const PYR_QUIET_FRAME = 4;
+export const PYR_FIELD = "#0A0A0D";
+export const PYR_FIELD_LIFT = "#111115";
+export const PYR_PLATE = "#12141A";
+export const PYR_NAME_BAR = "#0A0A0D";
 export const PYR_BRAND_Y = 14;
 export const PYR_BRAND_H = 36;
 export const PYR_BRAND_SIZE = 26;

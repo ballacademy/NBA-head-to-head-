@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import { GRAPHIC_HEIGHT, GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
 import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import {
+  MR_FIELD,
   MR_HEADER,
+  MR_RANK_GOLD,
   MR_TITLE_CLEAR,
   mvpRaceLayout,
+  mvpRaceRowParts,
   mvpRaceRowRect,
 } from "./mvpRaceLayout";
 import {
@@ -70,6 +73,18 @@ describe("MVP race", () => {
     expect(layout.title.x).toBe(composerBaClearance());
     expect(layout.header.h).toBe(MR_HEADER);
     expect(layout.title.x + layout.title.w).toBe(GRAPHIC_WIDTH - MR_TITLE_CLEAR);
+  });
+
+  it("places one left logo, no watermark, and no stat pill on each card", () => {
+    const layout = mvpRaceLayout(3, GRAPHIC_HEIGHT);
+    const parts = mvpRaceRowParts(mvpRaceRowRect(layout, 0));
+    expect(MR_FIELD).toBe("#0A0A0D");
+    expect(MR_RANK_GOLD).toBe("#F5C542");
+    expect(parts.logo.x).toBeLessThan(parts.copy.x);
+    expect(parts.copy.x).toBeLessThan(parts.photo.x);
+    expect(parts.rank.x).toBe(parts.logo.x);
+    expect("pill" in parts).toBe(false);
+    expect("mark" in parts).toBe(false);
   });
 
   it("fills leftover board height with even rows up to 10", () => {

@@ -20,14 +20,15 @@ import {
   photoZoom,
   type PhotoPan,
 } from "../playerOfTheDayComposer/playerOfTheDayState";
-import { drawCoveredTexture } from "../standingsComposer/headerTexture";
 import {
-  MR_ARENA_SRC,
   MR_DATE_SIZE,
+  MR_FIELD,
+  MR_FIELD_LIFT,
   MR_FIRST_SIZE,
+  MR_INK,
+  MR_INK_SOFT,
   MR_KICKER_SIZE,
   MR_LAST_SIZE,
-  MR_MARK_ALPHA,
   MR_MVP_SIZE,
   MR_RANK_GOLD,
   MR_RANK_SIZE,
@@ -42,7 +43,6 @@ import {
   mvpRaceAccentParts,
   mvpRaceLastLines,
   mvpRaceLastMaxEm,
-  mvpRacePillParts,
   mvpRaceRowFills,
   mvpRaceTitleLines,
   mvpRaceTitleWidth,
@@ -75,46 +75,6 @@ const roundPlate = (
   context.rect(x, y, w, h);
 };
 
-const paintMetalText = (
-  context: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  w: number,
-  size: number,
-  tracking: number,
-  gold: boolean,
-  align: CanvasTextAlign = "center",
-) => {
-  if (!text) {
-    return;
-  }
-  context.save();
-  context.textAlign = align;
-  context.textBaseline = "alphabetic";
-  context.font = `900 ${size}px ${BOARD_FONT}`;
-  setTracking(context, tracking);
-  const grad = context.createLinearGradient(x, y - size, x, y);
-  if (gold) {
-    grad.addColorStop(0, "#f8e7a0");
-    grad.addColorStop(0.38, "#e8c75a");
-    grad.addColorStop(0.74, "#b8860b");
-    grad.addColorStop(1, "#f3d56a");
-  } else {
-    grad.addColorStop(0, "#ffffff");
-    grad.addColorStop(0.36, "#d8dbe0");
-    grad.addColorStop(0.7, "#8f949b");
-    grad.addColorStop(1, "#f2f3f5");
-  }
-  context.fillStyle = grad;
-  context.shadowColor = "rgba(0,0,0,0.55)";
-  context.shadowBlur = 0;
-  context.shadowOffsetY = Math.max(1, size * 0.03);
-  context.fillText(text.toUpperCase(), x, y, w);
-  setTracking(context, 0);
-  context.restore();
-};
-
 const paintLabel = (
   context: CanvasRenderingContext2D,
   text: string,
@@ -125,6 +85,7 @@ const paintLabel = (
   tracking: number,
   fill: string,
   align: CanvasTextAlign = "left",
+  weight = 900,
 ) => {
   if (!text) {
     return;
@@ -133,37 +94,54 @@ const paintLabel = (
   context.fillStyle = fill;
   context.textAlign = align;
   context.textBaseline = "alphabetic";
-  context.font = `900 ${size}px ${BOARD_FONT}`;
+  context.font = `${weight} ${size}px ${BOARD_FONT}`;
   setTracking(context, tracking);
-  context.shadowColor = "rgba(0,0,0,0.45)";
-  context.shadowOffsetX = Math.max(1, size * 0.04);
-  context.shadowOffsetY = Math.max(1, size * 0.05);
+  context.shadowColor = "transparent";
+  context.shadowBlur = 0;
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
   context.fillText(text.toUpperCase(), x, y, w);
   setTracking(context, 0);
   context.restore();
 };
 
-const paintDateRibbon = (
+const paintObsidianField = (
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  scale: number,
+) => {
+  const lift = context.createLinearGradient(0, 0, 0, height);
+  lift.addColorStop(0, MR_FIELD_LIFT);
+  lift.addColorStop(1, MR_FIELD);
+  context.fillStyle = lift;
+  context.fillRect(0, 0, width, height);
+  const cell = 48 * scale;
+  context.save();
+  context.strokeStyle = "rgba(255,255,255,0.035)";
+  context.lineWidth = Math.max(1, scale * 0.5);
+  context.beginPath();
+  for (let x = 0; x <= width + cell; x += cell) {
+    context.moveTo(x, 0);
+    context.lineTo(x, height);
+  }
+  for (let y = 0; y <= height + cell; y += cell) {
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+  }
+  context.stroke();
+  context.restore();
+};
+
+const paintDatePill = (
   context: CanvasRenderingContext2D,
   x: number,
   y: number,
   w: number,
   h: number,
 ) => {
-  const tip = Math.min(18, h * 0.45);
-  context.beginPath();
-  context.moveTo(x + tip, y);
-  context.lineTo(x + w - tip, y);
-  context.lineTo(x + w, y + h / 2);
-  context.lineTo(x + w - tip, y + h);
-  context.lineTo(x + tip, y + h);
-  context.lineTo(x, y + h / 2);
-  context.closePath();
-  const dateGrad = context.createLinearGradient(x, y, x, y + h);
-  dateGrad.addColorStop(0, "#e8c75a");
-  dateGrad.addColorStop(0.52, "#c9a227");
-  dateGrad.addColorStop(1, "#a07c12");
-  context.fillStyle = dateGrad;
+  roundPlate(context, x, y, w, h, h / 2);
+  context.fillStyle = MR_RANK_GOLD;
   context.fill();
 };
 
@@ -225,44 +203,24 @@ export const renderMvpRaceCanvas = async (
   const rows = input.rows;
   const layout = mvpRaceLayout(Math.max(1, rows.length), boardH);
   const s = scale;
-  context.fillStyle = "#070b14";
-  context.fillRect(0, 0, width, height);
-  const arena = await loadImage(MR_ARENA_SRC);
-  if (arena) {
-    drawCoveredTexture(context, arena, 0, 0, width, height);
-  }
-  context.fillStyle = "rgba(4,8,16,0.38)";
-  context.fillRect(0, 0, width, height);
+  paintObsidianField(context, width, height, s);
 
   paintLabel(
     context,
     input.kicker,
     width / 2,
-    46 * s,
+    40 * s,
     layout.title.w * s,
     MR_KICKER_SIZE * s,
     MR_KICKER_SIZE * 0.18 * s,
     "rgba(255,255,255,0.82)",
     "center",
+    800,
   );
-
-  const flare = context.createRadialGradient(
-    width * 0.62,
-    150 * s,
-    8 * s,
-    width * 0.62,
-    150 * s,
-    180 * s,
-  );
-  flare.addColorStop(0, "rgba(255,220,120,0.42)");
-  flare.addColorStop(0.45, "rgba(232,199,90,0.12)");
-  flare.addColorStop(1, "rgba(232,199,90,0)");
-  context.fillStyle = flare;
-  context.fillRect(width * 0.35, 60 * s, width * 0.5, 180 * s);
 
   const title = input.title || DEFAULT_MVP_RACE_TITLE;
   const lines = mvpRaceTitleLines(title, mvpRaceTitleWidth() / MR_TITLE_SIZE);
-  let titleY = 130 * s;
+  let titleY = (layout.title.y + MR_TITLE_SIZE * 0.86) * s;
   lines.forEach((line) => {
     const parts = mvpRaceAccentParts(line, input.accent);
     const widths = parts.map((part) => {
@@ -282,7 +240,7 @@ export const renderMvpRaceCanvas = async (
       : MR_TITLE_SIZE;
     parts.forEach((part, index) => {
       const size = part.accent ? MR_MVP_SIZE : MR_TITLE_SIZE;
-      paintMetalText(
+      paintLabel(
         context,
         part.text,
         x + widths[index]! / 2,
@@ -290,7 +248,7 @@ export const renderMvpRaceCanvas = async (
         widths[index]!,
         size * s,
         size * -0.04 * s,
-        part.accent,
+        part.accent ? MR_RANK_GOLD : MR_INK,
         "center",
       );
       x += widths[index]!;
@@ -299,17 +257,18 @@ export const renderMvpRaceCanvas = async (
   });
 
   const date = layout.date;
-  paintDateRibbon(context, date.x * s, date.y * s, date.w * s, date.h * s);
+  paintDatePill(context, date.x * s, date.y * s, date.w * s, date.h * s);
   paintLabel(
     context,
     input.date,
     (date.x + date.w / 2) * s,
-    (date.y + 28) * s,
-    (date.w - 36) * s,
+    (date.y + date.h * 0.7) * s,
+    (date.w - 28) * s,
     MR_DATE_SIZE * s,
-    MR_DATE_SIZE * 0.16 * s,
-    "#1a1408",
+    MR_DATE_SIZE * 0.12 * s,
+    MR_FIELD,
     "center",
+    800,
   );
 
   if (input.showBa !== false) {
@@ -338,27 +297,23 @@ export const renderMvpRaceCanvas = async (
     const radius = layout.radius * s;
     const gradient = context.createLinearGradient(x, y, x + w, y);
     gradient.addColorStop(0, fills.from);
-    gradient.addColorStop(0.48, fills.mid);
     gradient.addColorStop(1, fills.to);
     context.save();
     roundPlate(context, x, y, w, h, radius);
     context.clip();
     context.fillStyle = gradient;
     context.fillRect(x, y, w, h);
-    context.strokeStyle = "rgba(255,255,255,0.22)";
-    context.lineWidth = 1.5 * s;
-    roundPlate(context, x + 0.75 * s, y + 0.75 * s, w - 1.5 * s, h - 1.5 * s, radius);
-    context.stroke();
-    context.save();
-    context.globalAlpha = MR_MARK_ALPHA;
-    await paintTeamLogo(
+    context.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    context.lineWidth = 1 * s;
+    roundPlate(
       context,
-      row.teamId,
-      parts.mark.x * s,
-      parts.mark.y * s,
-      parts.mark.w * s,
+      x + 0.5 * s,
+      y + 0.5 * s,
+      w - 1 * s,
+      h - 1 * s,
+      Math.max(0, radius - 0.5 * s),
     );
-    context.restore();
+    context.stroke();
     context.restore();
 
     await paintCutoutPhoto(
@@ -380,81 +335,54 @@ export const renderMvpRaceCanvas = async (
       parts.logo.w * s,
     );
 
-    const firstPx = Math.min(28, bar.h * MR_FIRST_SIZE) * s;
-    const lastPx = Math.min(56, bar.h * MR_LAST_SIZE) * s;
-    const rankPx = Math.min(42, bar.h * MR_RANK_SIZE) * s;
+    const firstPx = Math.min(26, bar.h * MR_FIRST_SIZE) * s;
+    const lastPx = Math.min(52, bar.h * MR_LAST_SIZE) * s;
+    const rankPx = Math.min(34, bar.h * MR_RANK_SIZE) * s;
     const copyX = parts.copy.x * s;
     const copyW = Math.max(40, parts.copy.w * s);
     const copyY = parts.copy.y * s;
+    const copyMid = copyY + parts.copy.h * s * 0.5;
+    const lastLines = mvpRaceLastLines(
+      row.lastName,
+      mvpRaceLastMaxEm(parts.copy.w, bar.h),
+    );
+    const lastBlock = lastPx * 0.92 * Math.max(1, lastLines.length);
+    const nameTop = copyMid - (firstPx + lastBlock) / 2;
     paintLabel(
       context,
       row.firstName,
       copyX,
-      copyY + firstPx,
+      nameTop + firstPx,
       copyW,
       firstPx,
       firstPx * 0.08,
-      "#fff",
-    );
-    const lastLines = mvpRaceLastLines(
-      row.lastName,
-      mvpRaceLastMaxEm(parts.copy.w, bar.h),
+      MR_INK_SOFT,
+      "left",
+      800,
     );
     lastLines.forEach((line, lineIndex) => {
       paintLabel(
         context,
         line,
         copyX,
-        copyY + firstPx + lastPx * 0.92 * (lineIndex + 1),
+        nameTop + firstPx + lastPx * 0.92 * (lineIndex + 1),
         copyW,
         lastPx,
         lastPx * -0.03,
-        "#fff",
+        MR_INK,
       );
     });
     paintLabel(
       context,
       `#${index + 1}`,
-      parts.rank.x * s,
+      (parts.rank.x + parts.rank.w / 2) * s,
       (parts.rank.y + parts.rank.h * 0.82) * s,
       parts.rank.w * s,
       rankPx,
       rankPx * 0.02,
       MR_RANK_GOLD,
+      "center",
     );
-
-    const pillParts = mvpRacePillParts(row);
-    if (pillParts.length > 0) {
-      const pill = parts.pill;
-      const px = pill.x * s;
-      const py = pill.y * s;
-      const pw = pill.w * s;
-      const ph = pill.h * s;
-      context.save();
-      roundPlate(context, px, py, pw, ph, ph / 2);
-      context.fillStyle = "rgba(8,10,16,0.72)";
-      context.fill();
-      const pillSize = Math.min(18, bar.h * 0.09) * s;
-      context.font = `800 ${pillSize}px ${BOARD_FONT}`;
-      context.fillStyle = "rgba(255,255,255,0.92)";
-      context.textBaseline = "middle";
-      context.textAlign = "left";
-      let cursor = px + 12 * s;
-      const mid = py + ph / 2;
-      pillParts.forEach((part, partIndex) => {
-        if (partIndex > 0) {
-          const sep = part.bullet ? "•" : "|";
-          context.globalAlpha = part.bullet ? 0.7 : 0.45;
-          context.fillText(sep, cursor, mid);
-          cursor += context.measureText(`${sep} `).width + 4 * s;
-          context.globalAlpha = 1;
-        }
-        const text = `${part.value} ${part.label}`;
-        context.fillText(text, cursor, mid, Math.max(20, pw - (cursor - px)));
-        cursor += context.measureText(`${text} `).width + 8 * s;
-      });
-      context.restore();
-    }
   }
 
   paintLeaderFrame(context, width, height, input.look, s, input.purpleFlair);

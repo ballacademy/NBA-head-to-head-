@@ -247,12 +247,11 @@ const mixHex = (hex: string, other: string, amount: number) => {
 export const mvpRaceRowFills = (teamId: string | null) => {
   const team = getTeam(teamId);
   if (!team) {
-    return { from: "#2c2c2c", mid: "#1d1d1d", to: "#121212" };
+    return { from: "#1a1a1f", to: "#121216" };
   }
   return {
-    from: mixHex(team.cellFrom, "#ffffff", 0.08),
-    mid: team.cellFrom,
-    to: mixHex(team.cellTo, team.cellFrom, 0.28),
+    from: team.cellFrom,
+    to: mixHex(team.cellFrom, "#0A0A0D", 0.28),
   };
 };
 
@@ -314,7 +313,7 @@ export const mvpRaceLastLines = (lastName: string, maxEm: number) =>
   );
 
 export const mvpRaceLastMaxEm = (copyW: number, rowH: number) => {
-  const size = Math.min(56, rowH * MR_LAST_SIZE);
+  const size = Math.min(52, rowH * MR_LAST_SIZE);
   return size > 0 ? copyW / size : 0;
 };
 

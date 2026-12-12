@@ -21,20 +21,22 @@ import {
 } from "../standingsComposer/rankingState";
 import { getTeam } from "../standingsComposer/teams";
 import { teamLogoSrc } from "../everyTeamComposer/historicalRosters";
-import { mvpRaceLayout, mvpRaceRowParts, mvpRaceRowRect } from "./mvpRaceLayout";
+import {
+  MR_TITLE_SIZE,
+  mvpRaceLayout,
+  mvpRaceRowParts,
+  mvpRaceRowRect,
+} from "./mvpRaceLayout";
 import {
   DEFAULT_MVP_RACE_TITLE,
   MR_DATE_MAX,
   MR_KICKER_MAX,
   MR_NAME_MAX,
-  MR_STAT_MAX,
   MR_TITLE_MAX,
   mvpRaceAccentParts,
   mvpRaceLastLines,
   mvpRaceLastMaxEm,
-  mvpRacePillParts,
   mvpRaceRowFills,
-  mvpRaceRowOccupied,
   mvpRaceTitleLines,
   mvpRaceTitleWidth,
   type MvpRaceDraft,
@@ -98,7 +100,7 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
     const layout = mvpRaceLayout(Math.max(1, draft.rows.length), boardH);
     const lines = mvpRaceTitleLines(
       draft.title || DEFAULT_MVP_RACE_TITLE,
-      mvpRaceTitleWidth() / 62,
+      mvpRaceTitleWidth() / MR_TITLE_SIZE,
     );
 
     const setRefs = (node: HTMLElement | null) => {
@@ -165,8 +167,7 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
             spellCheck={false}
             onChange={(event) => onKickerChange(event.target.value)}
           />
-          <div className="mr-title-wrap">
-            <div className="mr-flare" aria-hidden="true" />
+          <div className="mr-title-wrap" style={unitBox(layout.title)}>
             <div className="mr-title-face" aria-hidden="true">
               {lines.map((line, index) => (
                 <p key={`mr-line-${index}`}>
@@ -198,6 +199,7 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
             maxLength={MR_DATE_MAX}
             aria-label="MVP race date"
             spellCheck={false}
+            style={unitBox(layout.date)}
             onChange={(event) => onDateChange(event.target.value)}
           />
           {draft.showBa !== false ? (
@@ -229,10 +231,8 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
               row.lastName,
               mvpRaceLastMaxEm(parts.copy.w, bar.h),
             );
-            const pill = mvpRacePillParts(row);
-            const occupied = mvpRaceRowOccupied(row);
-            const firstSize = Math.min(28, bar.h * 0.12);
-            const lastSize = Math.min(56, bar.h * 0.24);
+            const firstSize = Math.min(26, bar.h * 0.11);
+            const lastSize = Math.min(52, bar.h * 0.22);
             return (
               <li
                 key={`mr-row-${index}`}
@@ -240,12 +240,10 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
                 style={
                   {
                     ["--mr-from" as string]: fills.from,
-                    ["--mr-mid" as string]: fills.mid,
                     ["--mr-to" as string]: fills.to,
                   } as CSSProperties
                 }
               >
-                {logo ? <img className="mr-mark" src={logo} alt="" /> : null}
                 {logo ? (
                   <img
                     className="mr-logo"
@@ -306,54 +304,9 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
                   tabIndex={-1}
                   style={{
                     ...local(parts.rank),
-                    fontSize: `calc(${Math.min(42, bar.h * 0.2)} * var(--u))`,
+                    fontSize: `calc(${Math.min(34, bar.h * 0.18)} * var(--u))`,
                   }}
                 />
-                {occupied || pill.length > 0 ? (
-                  <div
-                    className={pill.length > 0 ? "mr-pill" : "mr-pill is-empty"}
-                    style={{
-                      ...local(parts.pill),
-                      fontSize: `calc(${Math.min(18, bar.h * 0.09)} * var(--u))`,
-                    }}
-                  >
-                    {(pill.length > 0
-                      ? pill
-                      : [
-                          { value: row.ppg, label: "PPG", bullet: false },
-                          { value: row.apg, label: "APG", bullet: false },
-                          { value: row.rpg, label: "RPG", bullet: false },
-                          { value: row.record, label: "RECORD", bullet: true },
-                        ]
-                    ).map((part) => {
-                      const key = part.label.toLowerCase() as
-                        | "ppg"
-                        | "apg"
-                        | "rpg"
-                        | "record";
-                      return (
-                        <span
-                          key={`mr-pill-${index}-${part.label}`}
-                          className={
-                            part.bullet ? "mr-pill-seg is-bullet" : "mr-pill-seg"
-                          }
-                        >
-                          <input
-                            className="mr-stat"
-                            value={row[key]}
-                            maxLength={MR_STAT_MAX}
-                            aria-label={`MVP race ${index + 1} ${part.label}`}
-                            spellCheck={false}
-                            onChange={(event) =>
-                              onRowChange(index, { [key]: event.target.value })
-                            }
-                          />
-                          <span className="mr-pill-label">{part.label}</span>
-                        </span>
-                      );
-                    })}
-                  </div>
-                ) : null}
                 <div className="mr-photo" style={local(parts.photo)}>
                   <PhotoFrame
                     src={row.photoSrc}

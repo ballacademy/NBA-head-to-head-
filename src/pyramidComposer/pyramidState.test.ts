@@ -14,6 +14,8 @@ import {
   PYR_CELL,
   PYR_CELL_FILL,
   PYR_CELL_STUD,
+  PYR_FIELD,
+  PYR_PLATE,
   PYR_CUTOUT_ALPHA,
   PYR_CUTOUT_DILATE,
   PYR_DEFAULT_ROWS,
@@ -141,6 +143,11 @@ describe("pyramid composer", () => {
     expect(draft.slots.every((slot) => slot.playerId === null)).toBe(true);
     expect(draft.showNames).toBe(true);
     expect(draft.showRankPip).toBe(true);
+  });
+
+  it("uses a matte obsidian field and a high-contrast title plate", () => {
+    expect(PYR_FIELD).toBe("#0A0A0D");
+    expect(PYR_PLATE).toBe("#12141A");
   });
 
   it("fills empty squares with a shinier kyber violet, not magenta studs", () => {

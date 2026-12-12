@@ -82,6 +82,21 @@ describe("leader format floors", () => {
     expect(dualCanvas).not.toContain("paintLeaderMetal");
   });
 
+  it("keeps MVP race and Pyramid on matte obsidian, not stacked metal", () => {
+    const mvp = boardBlock(
+      read("mvpRaceComposer/mvpRaceComposer.css"),
+      ".mr-board",
+    );
+    const pyramid = boardBlock(
+      read("pyramidComposer/pyramidComposer.css"),
+      ".pyr-board",
+    );
+    expect(mvp).toContain("#0a0a0d");
+    expect(mvp).not.toContain("composer-background-texture");
+    expect(pyramid).toContain("#0a0a0d");
+    expect(pyramid).not.toContain("composer-background-texture");
+  });
+
   it("keeps Poster news type-on-photo with a charcoal empty floor, never slats", () => {
     const css = read("posterNewsComposer/posterNewsComposer.css");
     const canvas = read("posterNewsComposer/renderPosterNewsCanvas.ts");
@@ -96,7 +111,6 @@ describe("leader format floors", () => {
     const metalBoards = [
       [".ig-board", "standingsComposer/standingsComposer.css"],
       [".tl-board", "tierListComposer/tierListComposer.css"],
-      [".pyr-board", "pyramidComposer/pyramidComposer.css"],
       [".rl-board", "rankedLineupsComposer/rankedLineupsComposer.css"],
       [".totw-board", "teamOfTheWeekComposer/teamOfTheWeekComposer.css"],
       [".pod-board", "playerOfTheDayComposer/playerOfTheDayComposer.css"],

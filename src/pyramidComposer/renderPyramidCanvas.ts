@@ -23,9 +23,7 @@ import {
 import {
   BANNER_STUD_STEP,
   FIELD_TEXTURE_SRC,
-  drawBannerInterior,
   drawCoveredTexture,
-  paintBoardField,
 } from "../standingsComposer/headerTexture";
 import { drawCoveredLogo } from "../standingsComposer/logoDraw";
 import { canvasToPngBlob } from "../standingsComposer/renderStandingsCanvas";
@@ -46,6 +44,10 @@ import {
   PYR_CELL_FILL,
   PYR_CELL_STUD,
   PYR_DEFAULT_ROWS,
+  PYR_FIELD,
+  PYR_FIELD_LIFT,
+  PYR_NAME_BAR,
+  PYR_PLATE,
   PYR_TITLE_SIZE,
   PYR_TITLE_TRACK,
   pyramidCellRect,
@@ -138,30 +140,45 @@ const paintPyramidTeamFill = (
   context.save();
   const inner = clipToInnerFrame(context, x, y, w, h, scale, look);
   const lift = everyTeamLogoBackdrop(team.id);
+  const markW = inner.w * 0.72;
+  const markH = inner.h * 0.52;
+  const markX = inner.x + (inner.w - markW) / 2;
+  const markY = inner.y + inner.h * 0.08;
   context.filter =
     lift.brightness === 1 ? "none" : `brightness(${lift.brightness})`;
-  context.globalAlpha = lift.alpha;
-  drawCoveredLogo(context, logo, inner.x, inner.y, inner.w, inner.h, {
+  context.globalAlpha = Math.min(0.28, lift.alpha);
+  drawCoveredLogo(context, logo, markX, markY, markW, markH, {
     cacheKey: `${team.logoSrc}-cover`,
   });
   context.filter = "none";
-  if (lift.brightness > 1) {
-    const veil = context.createRadialGradient(
-      inner.x + inner.w * 0.5,
-      inner.y + inner.h * 0.42,
-      inner.w * 0.08,
-      inner.x + inner.w * 0.5,
-      inner.y + inner.h * 0.42,
-      inner.w * 0.64,
-    );
-    veil.addColorStop(0, "rgba(247, 251, 255, 0.22)");
-    veil.addColorStop(1, "rgba(247, 251, 255, 0)");
-    context.globalAlpha = 1;
-    context.globalCompositeOperation = "screen";
-    context.fillStyle = veil;
-    context.fillRect(inner.x, inner.y, inner.w, inner.h);
-    context.globalCompositeOperation = "source-over";
+  context.restore();
+};
+
+const paintObsidianField = (
+  context: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  scale: number,
+) => {
+  const lift = context.createLinearGradient(0, 0, 0, height);
+  lift.addColorStop(0, PYR_FIELD_LIFT);
+  lift.addColorStop(1, PYR_FIELD);
+  context.fillStyle = lift;
+  context.fillRect(0, 0, width, height);
+  const cell = 48 * scale;
+  context.save();
+  context.strokeStyle = "rgba(255,255,255,0.035)";
+  context.lineWidth = Math.max(1, scale * 0.5);
+  context.beginPath();
+  for (let x = 0; x <= width + cell; x += cell) {
+    context.moveTo(x, 0);
+    context.lineTo(x, height);
   }
+  for (let y = 0; y <= height + cell; y += cell) {
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+  }
+  context.stroke();
   context.restore();
 };
 
@@ -220,20 +237,6 @@ const setLetterSpacing = (
   return false;
 };
 
-const withShadow = (
-  context: CanvasRenderingContext2D,
-  scale: number,
-  paint: () => void,
-) => {
-  context.save();
-  context.shadowColor = "rgba(0, 0, 0, 0.82)";
-  context.shadowOffsetX = Math.round(1.2 * scale);
-  context.shadowOffsetY = Math.round(1.5 * scale);
-  context.shadowBlur = 0;
-  paint();
-  context.restore();
-};
-
 export interface PyramidRenderInput {
   brand?: string;
   title: string;
@@ -270,34 +273,8 @@ export const renderPyramidCanvas = async (
     .catch(() => undefined);
 
   const fieldTexture = await loadImage(FIELD_TEXTURE_SRC);
-  const arena = await loadImage("/mvp-race-arena.jpg");
-  context.fillStyle = "#08090d";
-  context.fillRect(0, 0, width, height);
-  if (arena) {
-    drawCoveredTexture(context, arena, 0, 0, width, height);
-  } else {
-    paintBoardField(context, fieldTexture, width, height);
-  }
-  const wash = context.createLinearGradient(0, 0, 0, height);
-  wash.addColorStop(0, "rgba(8,9,13,0.78)");
-  wash.addColorStop(0.42, "rgba(8,9,13,0.58)");
-  wash.addColorStop(1, "rgba(8,9,13,0.82)");
-  context.fillStyle = wash;
-  context.fillRect(0, 0, width, height);
-  const vignette = context.createRadialGradient(
-    width / 2,
-    height * 0.42,
-    width * 0.18,
-    width / 2,
-    height * 0.42,
-    width * 0.78,
-  );
-  vignette.addColorStop(0, "rgba(0,0,0,0)");
-  vignette.addColorStop(0.7, "rgba(0,0,0,0.28)");
-  vignette.addColorStop(1, "rgba(0,0,0,0.55)");
-  context.fillStyle = vignette;
-  context.fillRect(0, 0, width, height);
   const s = scale;
+  paintObsidianField(context, width, height, s);
   if (input.purpleFlair) {
     paintPurpleCornerBloom(context, width, height, s);
   }
@@ -384,23 +361,22 @@ export const renderPyramidCanvas = async (
       const y = rect.y * s;
       const w = rect.w * s;
       const h = rect.h * s;
-      const fadeH = h * 0.28;
-      const fade = context.createLinearGradient(0, y + h - fadeH, 0, y + h);
-      fade.addColorStop(0, "rgba(0,0,0,0)");
-      fade.addColorStop(0.55, "rgba(0,0,0,0.55)");
-      fade.addColorStop(1, "rgba(0,0,0,0.88)");
-      context.fillStyle = fade;
-      context.fillRect(x, y + h - fadeH, w, fadeH);
       const nameSize = fitPyramidNameSize(name, rect.w - 16, 16) * s;
+      const pad = 8 * s;
+      const barH = nameSize + pad * 2;
+      context.fillStyle = PYR_NAME_BAR;
+      context.fillRect(x, y + h - barH, w, barH);
       context.font = `900 ${nameSize}px ${POSTER_FONT}`;
       context.textAlign = "center";
-      context.textBaseline = "bottom";
-      context.fillStyle = "#fff";
-      context.shadowColor = "rgba(0,0,0,0.88)";
-      context.shadowOffsetX = s;
-      context.shadowOffsetY = 1.1 * s;
-      context.fillText(name.toUpperCase(), x + w / 2, y + h - 8 * s, w - 16 * s);
+      context.textBaseline = "middle";
+      context.fillStyle = "#ffffff";
       context.shadowColor = "transparent";
+      context.fillText(
+        name.toUpperCase(),
+        x + w / 2,
+        y + h - barH / 2,
+        w - 16 * s,
+      );
     }
   }
 
@@ -416,24 +392,20 @@ export const renderPyramidCanvas = async (
     context.textBaseline = "middle";
     setLetterSpacing(context, 0.08 * 18 * s);
     context.fillStyle = "#fff";
-    context.shadowColor = "rgba(0,0,0,0.85)";
-    context.shadowOffsetX = s;
-    context.shadowOffsetY = 1.2 * s;
-    context.fillText(text, first.x * s - 10 * s, (first.y + first.h / 2) * s);
     context.shadowColor = "transparent";
+    context.fillText(text, first.x * s - 10 * s, (first.y + first.h / 2) * s);
     setLetterSpacing(context, 0);
   });
 
   const brand = standingsBrandLabel(input.brand ?? DEFAULT_BRAND);
-  withShadow(context, s, () => {
-    context.font = `900 ${PYR_BRAND_SIZE * s}px ${POSTER_FONT}`;
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    setLetterSpacing(context, PYR_BRAND_TRACK * PYR_BRAND_SIZE * s);
-    context.fillStyle = "#fff";
-    context.fillText(brand, width / 2, (PYR_BRAND_Y + PYR_BRAND_H / 2) * s);
-    setLetterSpacing(context, 0);
-  });
+  context.font = `900 ${PYR_BRAND_SIZE * s}px ${POSTER_FONT}`;
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  setLetterSpacing(context, PYR_BRAND_TRACK * PYR_BRAND_SIZE * s);
+  context.fillStyle = "#fff";
+  context.shadowColor = "transparent";
+  context.fillText(brand, width / 2, (PYR_BRAND_Y + PYR_BRAND_H / 2) * s);
+  setLetterSpacing(context, 0);
 
   context.textAlign = "center";
   context.textBaseline = "middle";
@@ -442,21 +414,17 @@ export const renderPyramidCanvas = async (
   const plateW = plate.w * s;
   const plateY = plate.y * s;
   const plateH = plate.h * s;
-  drawBannerInterior(context, plateX, plateY, plateW, plateH, s, () => {
-    context.beginPath();
-    context.rect(plateX, plateY, plateW, plateH);
-  });
+  context.fillStyle = PYR_PLATE;
+  context.fillRect(plateX, plateY, plateW, plateH);
   paintCellFrame(context, plateX, plateY, plateW, plateH, input.look, s);
   if (input.purpleFlair) {
     paintPurplePlateEdge(context, plateX, plateY, plateW, plateH, s);
   }
-  withShadow(context, s, () => {
-    context.fillStyle = "#fff";
-    context.font = `900 ${PYR_TITLE_SIZE * s}px ${POSTER_FONT}`;
-    setLetterSpacing(context, PYR_TITLE_TRACK * PYR_TITLE_SIZE * s);
-    context.fillText(title, width / 2, plateY + plateH / 2, plateW - 44 * s);
-    setLetterSpacing(context, 0);
-  });
+  context.fillStyle = "#fff";
+  context.font = `900 ${PYR_TITLE_SIZE * s}px ${POSTER_FONT}`;
+  setLetterSpacing(context, PYR_TITLE_TRACK * PYR_TITLE_SIZE * s);
+  context.fillText(title, width / 2, plateY + plateH / 2, plateW - 44 * s);
+  setLetterSpacing(context, 0);
 
   if (input.showBa !== false) {
     const ba = await loadImage("/ba-logo-circled.png");

@@ -6,26 +6,26 @@ import {
 } from "../standingsComposer/rankingState";
 
 export const MR_HEADER = 348;
-export const MR_PAD_X = 36;
-export const MR_PAD_BOTTOM = 32;
-export const MR_GAP = 20;
-export const MR_RADIUS = 22;
+export const MR_PAD_X = 40;
+export const MR_PAD_BOTTOM = 40;
+export const MR_GAP = 24;
+export const MR_RADIUS = 16;
 export const MR_TITLE_CLEAR = composerBaClearance();
 export const MR_KICKER_SIZE = 18;
-export const MR_TITLE_SIZE = 62;
-export const MR_MVP_SIZE = 118;
-export const MR_DATE_SIZE = 22;
-export const MR_DATE_H = 40;
-export const MR_RANK_SIZE = 0.2;
-export const MR_FIRST_SIZE = 0.12;
-export const MR_LAST_SIZE = 0.24;
-export const MR_LOGO = 0.44;
-export const MR_PHOTO = 1.08;
-export const MR_MARK = 1.22;
-export const MR_PILL_H = 0.145;
-export const MR_ARENA_SRC = "/mvp-race-arena.jpg";
-export const MR_MARK_ALPHA = 0.22;
-export const MR_RANK_GOLD = "#e8c75a";
+export const MR_TITLE_SIZE = 56;
+export const MR_MVP_SIZE = 80;
+export const MR_DATE_SIZE = 20;
+export const MR_DATE_H = 36;
+export const MR_RANK_SIZE = 0.18;
+export const MR_FIRST_SIZE = 0.11;
+export const MR_LAST_SIZE = 0.22;
+export const MR_LOGO = 0.4;
+export const MR_PHOTO = 1.02;
+export const MR_RANK_GOLD = "#F5C542";
+export const MR_INK = "#FFFFFF";
+export const MR_INK_SOFT = "rgba(255,255,255,0.88)";
+export const MR_FIELD = "#0A0A0D";
+export const MR_FIELD_LIFT = "#111115";
 
 export interface MrRect {
   x: number;
@@ -61,7 +61,7 @@ export const mvpRaceLayout = (
 ): MrBoardLayout => {
   const n = Math.max(1, rowCount);
   const headerH = MR_HEADER;
-  const gap = n >= 8 ? 10 : n >= 6 ? 14 : MR_GAP;
+  const gap = n >= 8 ? 12 : n >= 6 ? 16 : MR_GAP;
   const bodyH = Math.max(0, boardH - headerH - MR_PAD_BOTTOM);
   const rowH = n > 0 ? (bodyH - gap * (n - 1)) / n : 0;
   const titleW = GRAPHIC_WIDTH - MR_TITLE_CLEAR * 2;
@@ -69,14 +69,14 @@ export const mvpRaceLayout = (
     header: { x: 0, y: 0, w: GRAPHIC_WIDTH, h: headerH },
     title: {
       x: MR_TITLE_CLEAR,
-      y: 52,
+      y: 56,
       w: titleW,
-      h: 168,
+      h: 156,
     },
     date: {
-      x: GRAPHIC_WIDTH * 0.18,
+      x: GRAPHIC_WIDTH * 0.28,
       y: 268,
-      w: GRAPHIC_WIDTH * 0.64,
+      w: GRAPHIC_WIDTH * 0.44,
       h: MR_DATE_H,
     },
     rows: {
@@ -103,49 +103,37 @@ export const mvpRaceRowRect = (
 });
 
 export const mvpRaceRowParts = (row: MrRect) => {
+  const pad = row.h * 0.1;
   const logoSize = row.h * MR_LOGO;
   const logo = {
-    x: row.x + row.h * 0.07,
-    y: row.y + row.h * 0.12,
+    x: row.x + pad,
+    y: row.y + (row.h - logoSize) / 2 - row.h * 0.06,
     w: logoSize,
     h: logoSize,
   };
+  const rankH = Math.min(36, row.h * MR_RANK_SIZE);
+  const rank = {
+    x: logo.x,
+    y: logo.y + logo.h + row.h * 0.02,
+    w: logo.w,
+    h: rankH,
+  };
   const photoH = row.h * MR_PHOTO;
-  const photoW = row.h * 0.98;
+  const photoW = row.h * 0.9;
   const photo = {
-    x: row.x + row.w - photoW + row.h * 0.02,
-    y: row.y + row.h - photoH * 0.93,
+    x: row.x + row.w - photoW - pad * 0.2,
+    y: row.y + row.h - photoH * 0.96,
     w: photoW,
     h: photoH,
   };
-  const copyX = logo.x + logo.w + row.h * 0.05;
-  const copyW = Math.max(72, photo.x - copyX - row.h * 0.02);
-  const pillH = Math.max(24, row.h * MR_PILL_H);
-  const pill = {
-    x: copyX,
-    y: row.y + row.h - pillH - row.h * 0.07,
-    w: copyW,
-    h: pillH,
-  };
-  const rankH = Math.min(44, row.h * MR_RANK_SIZE);
-  const rank = {
-    x: row.x + row.h * 0.09,
-    y: pill.y + pill.h / 2 - rankH / 2,
-    w: row.h * 0.42,
-    h: rankH,
-  };
+  const copyX = logo.x + logo.w + pad * 0.85;
+  const copyW = Math.max(72, photo.x - copyX - pad * 0.35);
+  const copyH = row.h * 0.62;
   const copy = {
     x: copyX,
-    y: row.y + row.h * 0.1,
+    y: row.y + (row.h - copyH) / 2,
     w: copyW,
-    h: Math.max(40, pill.y - (row.y + row.h * 0.1) - row.h * 0.04),
+    h: copyH,
   };
-  const markSize = row.h * MR_MARK;
-  const mark = {
-    x: row.x + row.w * 0.4,
-    y: row.y + (row.h - markSize) / 2,
-    w: markSize,
-    h: markSize,
-  };
-  return { logo, copy, photo, mark, rank, pill };
+  return { logo, copy, photo, rank };
 };
