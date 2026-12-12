@@ -35,6 +35,7 @@ export const LEADER_BARS_LOOK_KEY = "ddgm:leader-bars-composer-look";
 export const LEADER_SPLIT_LOOK_KEY = "ddgm:leader-split-composer-look";
 export const SPLIT_BOARD_LOOK_KEY = "ddgm:split-board-composer-look";
 export const SIXTH_MAN_ODDS_LOOK_KEY = "ddgm:6moy-odds-composer-look";
+export const MVP_RACE_LOOK_KEY = "ddgm:mvp-race-composer-look";
 export const POSTER_NEWS_LOOK_KEY = "ddgm:poster-news-composer-look";
 export const DUAL_RANKS_LOOK_KEY = "ddgm:dual-ranks-composer-look";
 export const QUAD_LOOK_KEY = "ddgm:quad-composer-look";

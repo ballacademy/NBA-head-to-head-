@@ -37,6 +37,7 @@ import { LeaderBarsComposerApp } from "../leaderBarsComposer/LeaderBarsComposerA
 import { LeaderSplitComposerApp } from "../leaderSplitComposer/LeaderSplitComposerApp";
 import { SplitBoardComposerApp } from "../splitBoardComposer/SplitBoardComposerApp";
 import { SixthManOddsComposerApp } from "../sixthManOddsComposer/SixthManOddsComposerApp";
+import { MvpRaceComposerApp } from "../mvpRaceComposer/MvpRaceComposerApp";
 import { LineupCompareComposerApp } from "../lineupCompareComposer/LineupCompareComposerApp";
 import { PosterNewsComposerApp } from "../posterNewsComposer/PosterNewsComposerApp";
 import { DualRanksComposerApp } from "../dualRanksComposer/DualRanksComposerApp";
@@ -314,6 +315,8 @@ export function ComposerHub() {
         <SplitBoardComposerApp />
       ) : mode === "6moy-odds" ? (
         <SixthManOddsComposerApp />
+      ) : mode === "mvp-race" ? (
+        <MvpRaceComposerApp />
       ) : mode === "poster-news" ? (
         <PosterNewsComposerApp />
       ) : mode === "dual-ranks" ? (

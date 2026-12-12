@@ -85,6 +85,7 @@ describe("composer mode", () => {
       "every-team",
       "pyramid",
       "6moy-odds",
+      "mvp-race",
       "plot",
       "ranked-lineups",
       "lineup",
@@ -122,7 +123,7 @@ describe("composer mode", () => {
       group.tabs.map((tab) => tab.mode),
     );
     expect(new Set(modes).size).toBe(modes.length);
-    expect(modes).toHaveLength(33);
+    expect(modes).toHaveLength(34);
   });
 
   it("opens pyramid and headline from path or query", () => {
@@ -211,6 +212,11 @@ describe("composer mode", () => {
     expect(readComposerMode("", "/6moy")).toBe("6moy-odds");
     expect(readComposerMode("?composer=6moy-odds", "/")).toBe("6moy-odds");
     expect(composerHref("6moy-odds")).toBe("/6moy-odds");
+    expect(readComposerMode("", "/mvp-race")).toBe("mvp-race");
+    expect(readComposerMode("", "/race-to-mvp")).toBe("mvp-race");
+    expect(readComposerMode("", "/mvp-ladder")).toBe("mvp-race");
+    expect(readComposerMode("?composer=mvp-race", "/")).toBe("mvp-race");
+    expect(composerHref("mvp-race")).toBe("/mvp-race");
     expect(readComposerMode("", "/poster-news")).toBe("poster-news");
     expect(readComposerMode("", "/poster")).toBe("poster-news");
     expect(readComposerMode("", "/breaking-poster")).toBe("poster-news");

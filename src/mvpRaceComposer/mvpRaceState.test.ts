@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { GRAPHIC_HEIGHT, GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
+import {
+  MR_HEADER,
+  MR_TITLE_CLEAR,
+  mvpRaceLayout,
+  mvpRaceRowRect,
+} from "./mvpRaceLayout";
+import {
+  applyMvpRacePlayerToDraft,
+  DEFAULT_MVP_RACE_ACCENT,
+  DEFAULT_MVP_RACE_TITLE,
+  defaultMvpRaceDraft,
+  formatMvpRaceDate,
+  MR_ROW_DEFAULT,
+  MR_ROW_MAX,
+  mvpRaceAccentParts,
+  mvpRaceTitleLines,
+  parseMvpRaceRowCount,
+  resizeMvpRaceRows,
+  setMvpRaceRowTeam,
+} from "./mvpRaceState";
+import type { TierPlayer } from "../tierListComposer/nbaActivePlayers";
+
+const player = (id: string, name: string, team: string): TierPlayer => ({
+  id,
+  name,
+  team,
+  headshotUrl: `https://example.test/${id}.png`,
+  age: 25,
+  heightInches: 78,
+  displayHeight: "6-6",
+  position: "F",
+  positionGroup: "F",
+  division: "Southwest",
+  conference: "West",
+  draftYear: 2023,
+  draftRound: 1,
+  draftPick: 1,
+  country: "France",
+  experienceYears: 3,
+  allStar: true,
+  ppg: 24,
+});
+
+describe("MVP race", () => {
+  it("defaults a 4:5 board with three empty rows and today’s date", () => {
+    const draft = defaultMvpRaceDraft();
+    expect(draft.title).toBe(DEFAULT_MVP_RACE_TITLE);
+    expect(draft.accent).toBe(DEFAULT_MVP_RACE_ACCENT);
+    expect(draft.kicker).toBe("");
+    expect(draft.rows).toHaveLength(MR_ROW_DEFAULT);
+    expect(
+      draft.rows.every((row) => !row.photoSrc && row.playerId === null),
+    ).toBe(true);
+    expect(draft.date).toMatch(/^[A-Z]+ \d{1,2}, \d{4}$/);
+    expect(formatMvpRaceDate("2026-12-11")).toBe("DECEMBER 11, 2026");
+    expect(GRAPHIC_WIDTH / GRAPHIC_HEIGHT).toBeCloseTo(0.8);
+  });
+
+  it("keeps the title inset from the circled BA", () => {
+    const layout = mvpRaceLayout(3, GRAPHIC_HEIGHT);
+    expect(layout.title.x).toBe(MR_TITLE_CLEAR);
+    expect(layout.title.x).toBe(composerBaClearance());
+    expect(layout.header.h).toBe(MR_HEADER);
+    expect(layout.title.x + layout.title.w).toBe(GRAPHIC_WIDTH - MR_TITLE_CLEAR);
+  });
+
+  it("fills leftover board height with even rows up to 10", () => {
+    expect(parseMvpRaceRowCount(0)).toBe(1);
+    expect(parseMvpRaceRowCount(99)).toBe(MR_ROW_MAX);
+    const three = mvpRaceLayout(3, GRAPHIC_HEIGHT);
+    const ten = mvpRaceLayout(10, GRAPHIC_HEIGHT);
+    const last = mvpRaceRowRect(ten, 9);
+    expect(three.rowH).toBeGreaterThan(ten.rowH);
+    expect(last.y + last.h).toBeLessThanOrEqual(GRAPHIC_HEIGHT);
+    expect(resizeMvpRaceRows(defaultMvpRaceDraft().rows, 10)).toHaveLength(10);
+    expect(
+      resizeMvpRaceRows(defaultMvpRaceDraft().rows, 10)
+        .slice(3)
+        .every((row) => !row.playerId),
+    ).toBe(true);
+  });
+
+  it("paints MVP as the gold accent and keeps unique players per board", () => {
+    const parts = mvpRaceAccentParts("RACE TO THE MVP", "MVP");
+    expect(parts.some((part) => part.accent && part.text.toUpperCase() === "MVP")).toBe(
+      true,
+    );
+    expect(mvpRaceTitleLines("RACE TO THE MVP").join(" ").toUpperCase()).toContain(
+      "RACE TO THE",
+    );
+    let draft = defaultMvpRaceDraft();
+    draft = applyMvpRacePlayerToDraft(
+      draft,
+      0,
+      player("wemby", "Victor Wembanyama", "SAS"),
+      false,
+    );
+    draft = applyMvpRacePlayerToDraft(
+      draft,
+      1,
+      player("wemby", "Victor Wembanyama", "SAS"),
+      false,
+    );
+    expect(draft.rows[0]!.playerId).toBeNull();
+    expect(draft.rows[1]!.playerId).toBe("wemby");
+    draft = setMvpRaceRowTeam(draft, 1, "LAL");
+    expect(draft.rows[1]!.teamId).toBe("LAL");
+    expect(draft.rows[1]!.lastName).toBe("Wembanyama");
+  });
+});

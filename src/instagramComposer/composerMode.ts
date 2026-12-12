@@ -27,6 +27,7 @@ export type ComposerMode =
   | "leader-split"
   | "split-board"
   | "6moy-odds"
+  | "mvp-race"
   | "poster-news"
   | "dual-ranks"
   | "quad"
@@ -199,6 +200,12 @@ const SIXTH_MAN_ODDS_QUERY = new Set([
   "6moy",
   "smoy",
 ]);
+const MVP_RACE_PATHS = new Set([
+  "/mvp-race",
+  "/race-to-mvp",
+  "/mvp-ladder",
+]);
+const MVP_RACE_QUERY = new Set(["mvp-race", "race-to-mvp", "mvp-ladder"]);
 const POSTER_NEWS_PATHS = new Set([
   "/poster-news",
   "/poster",
@@ -480,6 +487,12 @@ export const isSixthManOddsPath = (pathname: string) =>
 export const isSixthManOddsQuery = (search: string) =>
   SIXTH_MAN_ODDS_QUERY.has(queryToken(search));
 
+export const isMvpRacePath = (pathname: string) =>
+  MVP_RACE_PATHS.has(normalizePath(pathname));
+
+export const isMvpRaceQuery = (search: string) =>
+  MVP_RACE_QUERY.has(queryToken(search));
+
 export const isSplitBoardQuery = (search: string) =>
   SPLIT_BOARD_QUERY.has(queryToken(search));
 
@@ -533,6 +546,9 @@ export const readComposerMode = (
   }
   if (isSixthManOddsPath(pathname)) {
     return "6moy-odds";
+  }
+  if (isMvpRacePath(pathname)) {
+    return "mvp-race";
   }
   if (isPosterNewsPath(pathname)) {
     return "poster-news";
@@ -629,6 +645,9 @@ export const readComposerMode = (
   }
   if (isSixthManOddsQuery(search)) {
     return "6moy-odds";
+  }
+  if (isMvpRaceQuery(search)) {
+    return "mvp-race";
   }
   if (isPosterNewsQuery(search)) {
     return "poster-news";
@@ -771,6 +790,9 @@ export const composerHref = (mode: ComposerMode) => {
   }
   if (mode === "6moy-odds") {
     return "/6moy-odds";
+  }
+  if (mode === "mvp-race") {
+    return "/mvp-race";
   }
   if (mode === "poster-news") {
     return "/poster-news";

@@ -993,6 +993,7 @@ describe("composer chrome", () => {
     expect(tabs).toContain('mode: "leader-split"');
     expect(tabs).toContain('mode: "split-board"');
     expect(tabs).toContain('mode: "6moy-odds"');
+    expect(tabs).toContain('mode: "mvp-race"');
     expect(tabs).toContain('mode: "lineup-compare"');
     expect(tabs).toContain('mode: "poster-news"');
     expect(tabs).toContain('mode: "dual-ranks"');
@@ -1005,6 +1006,7 @@ describe("composer chrome", () => {
     expect(hub).toContain("LeaderSplitComposerApp");
     expect(hub).toContain("SplitBoardComposerApp");
     expect(hub).toContain("SixthManOddsComposerApp");
+    expect(hub).toContain("MvpRaceComposerApp");
     expect(hub).toContain("LineupCompareComposerApp");
     expect(hub).toContain("PosterNewsComposerApp");
     expect(hub).toContain("DualRanksComposerApp");
@@ -2446,6 +2448,54 @@ describe("composer chrome", () => {
     expect(state).toContain("isSixthManDepth");
     expect(pack).toContain("listSixthManLeaders");
     expect(pack).toContain("includeCoaches={false}");
+    expect(pack).not.toContain("Instagram");
+  });
+
+  it("ships a graphic-only MVP race board with even rows and a gold date bar", () => {
+    const layout = readFileSync(
+      join(root, "mvpRaceComposer/mvpRaceLayout.ts"),
+      "utf8",
+    );
+    const css = readFileSync(
+      join(root, "mvpRaceComposer/mvpRaceComposer.css"),
+      "utf8",
+    );
+    const graphic = readFileSync(
+      join(root, "mvpRaceComposer/MvpRaceGraphic.tsx"),
+      "utf8",
+    );
+    const canvas = readFileSync(
+      join(root, "mvpRaceComposer/renderMvpRaceCanvas.ts"),
+      "utf8",
+    );
+    const state = readFileSync(
+      join(root, "mvpRaceComposer/mvpRaceState.ts"),
+      "utf8",
+    );
+    const pack = readFileSync(
+      join(root, "mvpRaceComposer/MvpRaceComposerApp.tsx"),
+      "utf8",
+    );
+    expect(layout).toContain("MR_HEADER = 348");
+    expect(layout).toContain("MR_TITLE_CLEAR");
+    expect(css).toContain('url("/composer-background-texture.png")');
+    expect(css).toContain(".mr-date");
+    expect(css).toContain(".mr-diamond");
+    expect(css).toContain(".mr-board.is-exporting .pod-photo__pick");
+    expect(css).not.toContain("Boost post");
+    expect(css).not.toContain("For you");
+    expect(graphic).toContain('aria-label="MVP race graphic"');
+    expect(graphic).toContain("mvpRaceLayout");
+    expect(graphic).toContain("mr-diamond");
+    expect(canvas).toContain("mvpRaceLayout");
+    expect(canvas).toContain("paintMetalText");
+    expect(canvas).toContain("paintDiamond");
+    expect(canvas).toContain("paintLeaderPhoto");
+    expect(state).toContain('DEFAULT_MVP_RACE_TITLE = "RACE TO THE MVP"');
+    expect(state).toContain("MR_ROW_MAX = 10");
+    expect(state).toContain("MR_ROW_DEFAULT = 3");
+    expect(pack).toContain('"10"');
+    expect(pack).toContain("includeCoaches");
     expect(pack).not.toContain("Instagram");
   });
 

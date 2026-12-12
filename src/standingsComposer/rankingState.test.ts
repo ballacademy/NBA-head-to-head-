@@ -172,6 +172,8 @@ describe("composer route", () => {
     expect(isStandingsComposerRoute("", "/team-of-the-week-plus")).toBe(true);
     expect(isStandingsComposerRoute("", "/ranked-lineups")).toBe(true);
     expect(isStandingsComposerRoute("", "/lineup-compare")).toBe(true);
+    expect(isStandingsComposerRoute("", "/mvp-race")).toBe(true);
+    expect(isStandingsComposerRoute("", "/race-to-mvp")).toBe(true);
     expect(isStandingsComposerRoute("", "/starting-five")).toBe(true);
     expect(isStandingsComposerRoute("", "/pyramid")).toBe(true);
     expect(isStandingsComposerRoute("", "/headline")).toBe(true);

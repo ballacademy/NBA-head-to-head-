@@ -60,6 +60,8 @@ describe("extras 17–32 HUD helpers", () => {
     expect(jumpComposerMode("starting five", tabs)).toBe("lineup-compare");
     expect(jumpComposerMode("lineup compare", tabs)).toBe("lineup-compare");
     expect(jumpComposerMode("kalshi", tabs)).toBe("6moy-odds");
+    expect(jumpComposerMode("mvp race", tabs)).toBe("mvp-race");
+    expect(jumpComposerMode("race to mvp", tabs)).toBe("mvp-race");
     expect(jumpComposerMode("cover", tabs)).toBe("stat-card-cover");
     expect(jumpComposerMode("lb", tabs)).toBe("potd-leaderboard");
     expect(jumpComposerMode("leaderboard", tabs)).toBe("potd-leaderboard");

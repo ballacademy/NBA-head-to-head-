@@ -23,6 +23,7 @@ export const COMPOSER_STAMP_MODES = new Set<ComposerMode>([
   "leader-split",
   "split-board",
   "6moy-odds",
+  "mvp-race",
   "poster-news",
   "dual-ranks",
   "quad",
