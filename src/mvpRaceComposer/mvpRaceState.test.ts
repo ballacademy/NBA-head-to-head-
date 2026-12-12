@@ -13,9 +13,14 @@ import {
   DEFAULT_MVP_RACE_TITLE,
   defaultMvpRaceDraft,
   formatMvpRaceDate,
+  formatMvpRaceRecord,
+  formatMvpRaceStat,
   MR_ROW_DEFAULT,
   MR_ROW_MAX,
   mvpRaceAccentParts,
+  mvpRaceLastLines,
+  mvpRacePillParts,
+  mvpRaceStatsFromRoster,
   mvpRaceTitleLines,
   parseMvpRaceRowCount,
   resizeMvpRaceRows,
@@ -109,5 +114,29 @@ describe("MVP race", () => {
     draft = setMvpRaceRowTeam(draft, 1, "LAL");
     expect(draft.rows[1]!.teamId).toBe("LAL");
     expect(draft.rows[1]!.lastName).toBe("Wembanyama");
+  });
+
+  it("wraps GILGEOUS-ALEXANDER and never invents stats", () => {
+    const lines = mvpRaceLastLines("Gilgeous-Alexander", 8);
+    expect(lines.length).toBe(2);
+    expect(lines.join(" ")).toContain("GILGEOUS");
+    expect(lines.join(" ")).toContain("ALEXANDER");
+    expect(formatMvpRaceStat(null)).toBe("");
+    expect(formatMvpRaceStat(31.4)).toBe("31.4");
+    expect(formatMvpRaceRecord(undefined)).toBe("");
+    expect(formatMvpRaceRecord({ wins: 18, losses: 6 })).toBe("18-6");
+    expect(
+      mvpRaceStatsFromRoster(null, undefined),
+    ).toEqual({ ppg: "", apg: "", rpg: "", record: "" });
+    expect(mvpRacePillParts(defaultMvpRaceDraft().rows[0]!).length).toBe(0);
+    let draft = defaultMvpRaceDraft();
+    draft = applyMvpRacePlayerToDraft(
+      draft,
+      0,
+      player("blank-test", "Custom Person", "OKC"),
+      false,
+    );
+    expect(draft.rows[0]!.ppg).toBe("");
+    expect(draft.rows[0]!.record).toBe("");
   });
 });

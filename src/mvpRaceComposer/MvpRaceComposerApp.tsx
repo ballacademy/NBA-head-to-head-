@@ -46,9 +46,12 @@ import {
 import { MvpRaceGraphic } from "./MvpRaceGraphic";
 import { exportMvpRacePng } from "./exportMvpRacePng";
 import { renderMvpRaceCanvas } from "./renderMvpRaceCanvas";
+import { fetchAllStandingRecords } from "../standingsComposer/nbaStandings";
+import type { StandingRecord } from "../standingsComposer/rankingState";
 import {
   applyMvpRacePlayerToDraft,
   defaultMvpRaceDraft,
+  fillMvpRaceBlankRecords,
   hasCustomMvpRacePhoto,
   isMvpRaceDraft,
   MR_ACCENT_MAX,
@@ -116,6 +119,7 @@ export function MvpRaceComposerApp() {
   } | null>(null);
   const { push, undo, redo, canUndo, canRedo } =
     useComposerUndo<MvpRaceDraft>();
+  const recordsRef = useRef<Record<string, StandingRecord>>({});
 
   useEffect(() => {
     document.title = "MVP race";
@@ -124,6 +128,10 @@ export function MvpRaceComposerApp() {
       setHydrated(true);
     });
     void loadEveryTeamRosters().catch(() => undefined);
+    void fetchAllStandingRecords().then((records) => {
+      recordsRef.current = records;
+      setDraft((current) => fillMvpRaceBlankRecords(current, records));
+    });
   }, []);
 
   useEffect(() => {
@@ -142,7 +150,13 @@ export function MvpRaceComposerApp() {
     rememberComposerPlayer(playerId);
     push(draft);
     setDraft((current) =>
-      applyMvpRacePlayerToDraft(current, index, player, keepPhoto),
+      applyMvpRacePlayerToDraft(
+        current,
+        index,
+        player,
+        keepPhoto,
+        recordsRef.current,
+      ),
     );
     setKeepPrompt(null);
     setPickerOpen(false);
@@ -295,6 +309,7 @@ export function MvpRaceComposerApp() {
                       current,
                       photoTarget,
                       event.target.value || null,
+                      recordsRef.current,
                     ),
                   );
                 }}
@@ -566,6 +581,10 @@ export function MvpRaceComposerApp() {
                   teamId: keep ? row.teamId : null,
                   firstName: "",
                   lastName: "",
+                  ppg: "",
+                  apg: "",
+                  rpg: "",
+                  record: keep ? row.record : "",
                   photoSrc: keep ? row.photoSrc : null,
                   customPhoto: keep,
                 }),

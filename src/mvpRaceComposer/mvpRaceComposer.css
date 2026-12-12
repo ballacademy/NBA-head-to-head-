@@ -5,8 +5,8 @@
   --ig-poster: Montserrat, ui-sans-serif, system-ui, sans-serif;
   --mr-header: 348;
   --mr-row-h: 360;
-  --mr-gap: 22;
-  --mr-radius: 18;
+  --mr-gap: 20;
+  --mr-radius: 22;
   --mr-title-clear: 106;
   --ba-clearance: 106;
   position: relative;
@@ -15,12 +15,26 @@
   display: flex;
   flex-direction: column;
   color: #fff;
-  background-color: #070707;
-  background-image: url("/composer-background-texture.png");
+  background-color: #070b14;
+  background-image: url("/mvp-race-arena.jpg");
   background-size: cover;
-  background-position: center;
+  background-position: center 42%;
   overflow: hidden;
   user-select: none;
+}
+
+.mr-board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 8, 16, 0.58) 0%,
+    rgba(4, 8, 16, 0.28) 38%,
+    rgba(4, 8, 16, 0.42) 100%
+  );
 }
 
 .mr-board.is-story {
@@ -54,9 +68,14 @@
   padding: calc(22 * var(--u)) calc(var(--mr-title-clear) * var(--u)) 0;
 }
 
-.mr-board .composer-ba {
+.mr-board .composer-ba,
+.sc-root[data-ba-corner="top-right"] .mr-board .composer-ba,
+.sc-root[data-ba-corner="bottom-right"] .mr-board .composer-ba,
+.sc-root[data-ba-corner="top-left"] .mr-board .composer-ba {
   top: calc(22 * var(--u));
-  right: calc(22 * var(--u));
+  left: calc(22 * var(--u));
+  right: auto;
+  bottom: auto;
   z-index: 5;
 }
 
@@ -84,7 +103,27 @@
   margin-top: calc(8 * var(--u));
 }
 
+.mr-flare {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  z-index: 0;
+  width: calc(280 * var(--u));
+  height: calc(140 * var(--u));
+  transform: translate(-8%, -50%);
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 220, 120, 0.55) 0%,
+    rgba(232, 199, 90, 0.18) 42%,
+    rgba(232, 199, 90, 0) 72%
+  );
+  filter: blur(calc(6 * var(--u)));
+}
+
 .mr-title-face {
+  position: relative;
+  z-index: 1;
   margin: 0;
   color: transparent;
   font-family: var(--ig-poster);
@@ -137,7 +176,7 @@
 .mr-title-edit {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   padding: 0;
   border: 0;
   resize: none;
@@ -156,11 +195,11 @@
 }
 
 .mr-date {
-  width: 68%;
-  max-width: calc(820 * var(--u));
+  width: 64%;
+  max-width: calc(780 * var(--u));
   height: calc(40 * var(--u));
   margin-top: calc(18 * var(--u));
-  padding: 0 calc(18 * var(--u));
+  padding: 0 calc(28 * var(--u));
   border: 0;
   background: linear-gradient(180deg, #e8c75a 0%, #c9a227 52%, #a07c12 100%);
   color: #1a1408;
@@ -171,6 +210,14 @@
   text-transform: uppercase;
   text-align: center;
   outline: none;
+  clip-path: polygon(
+    14px 0,
+    calc(100% - 14px) 0,
+    100% 50%,
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0 50%
+  );
   box-shadow: inset 0 0 0 calc(1 * var(--u)) rgba(255, 236, 170, 0.45);
 }
 
@@ -179,80 +226,79 @@
 .mr-date:focus,
 .mr-rank:focus,
 .mr-first:focus,
-.mr-last:focus {
+.mr-last-edit:focus,
+.mr-stat:focus {
   outline: 1px dashed rgba(255, 255, 255, 0.45);
   outline-offset: 3px;
 }
 
 .mr-rows {
+  position: relative;
+  z-index: 3;
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: calc(var(--mr-gap) * var(--u));
   min-height: 0;
   margin: 0;
-  padding: 0 calc(40 * var(--u)) calc(36 * var(--u));
+  padding: 0 calc(36 * var(--u)) calc(32 * var(--u));
   list-style: none;
+  overflow: visible;
 }
 
 .mr-row {
   position: relative;
   flex: 1 1 auto;
-  display: grid;
-  grid-template-columns:
-    calc(var(--mr-row-h) * 0.78 * 1px)
-    minmax(0, 1fr)
-    calc(var(--mr-row-h) * 0.92 * 1px);
-  align-items: stretch;
   min-height: 0;
-  overflow: hidden;
+  overflow: visible;
   border-radius: calc(var(--mr-radius) * var(--u));
   background: linear-gradient(
     90deg,
-    var(--mr-from, #2a2a2a) 0%,
-    var(--mr-to, #141414) 100%
+    var(--mr-from, #2c2c2c) 0%,
+    var(--mr-mid, #1d1d1d) 48%,
+    var(--mr-to, #121212) 100%
   );
+  box-shadow:
+    inset 0 0 0 calc(1.5 * var(--u)) rgba(255, 255, 255, 0.22),
+    0 calc(8 * var(--u)) calc(22 * var(--u)) rgba(0, 0, 0, 0.42);
 }
 
 .mr-mark {
   position: absolute;
-  right: 8%;
+  z-index: 0;
+  right: 16%;
   top: 50%;
-  width: calc(var(--mr-row-h) * 1.35 * 1px);
-  height: calc(var(--mr-row-h) * 1.35 * 1px);
+  width: calc(var(--mr-row-h) * 1.22 * 1px);
+  height: calc(var(--mr-row-h) * 1.22 * 1px);
   transform: translateY(-50%);
   object-fit: contain;
-  opacity: 0.16;
+  opacity: 0.22;
   pointer-events: none;
-  filter: grayscale(0.1);
+  filter: grayscale(0.05);
 }
 
 .mr-logo {
-  position: relative;
-  z-index: 1;
-  width: calc(var(--mr-row-h) * 0.58 * 1px);
-  height: calc(var(--mr-row-h) * 0.58 * 1px);
-  margin: auto;
+  position: absolute;
+  z-index: 2;
   object-fit: contain;
-  transform: translateY(-3%);
+  pointer-events: none;
   filter: drop-shadow(0 calc(3 * var(--u)) calc(5 * var(--u)) rgba(0, 0, 0, 0.5));
 }
 
 .mr-copy {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-width: 0;
-  padding: 0 calc(8 * var(--u));
 }
 
 .mr-rank,
 .mr-first,
-.mr-last {
-  display: block;
-  width: 100%;
+.mr-last-face,
+.mr-last-edit,
+.mr-stat {
   margin: 0;
   padding: 0;
   border: 0;
@@ -265,77 +311,151 @@
 }
 
 .mr-rank {
-  height: calc(var(--mr-row-h) * 0.16 * 1px);
-  font-size: min(calc(28 * var(--u)), calc(var(--mr-row-h) * 0.14 * 1px));
-  letter-spacing: 0.04em;
+  position: absolute;
+  z-index: 3;
+  color: #e8c75a;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 calc(1 * var(--u)) 0 rgba(80, 50, 0, 0.55),
+    0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(0, 0, 0, 0.45);
 }
 
 .mr-first {
-  height: calc(var(--mr-row-h) * 0.18 * 1px);
-  font-size: min(calc(32 * var(--u)), calc(var(--mr-row-h) * 0.15 * 1px));
-  letter-spacing: 0.04em;
+  display: block;
+  width: 100%;
+  letter-spacing: 0.08em;
   line-height: 1;
+  font-weight: 800;
 }
 
-.mr-last {
-  height: calc(var(--mr-row-h) * 0.34 * 1px);
-  font-size: min(calc(52 * var(--u)), calc(var(--mr-row-h) * 0.3 * 1px));
+.mr-last-wrap {
+  position: relative;
+  width: 100%;
+  min-height: calc(var(--mr-row-h) * 0.28 * 1px);
+}
+
+.mr-last-face {
+  margin: 0;
+  pointer-events: none;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  white-space: pre-wrap;
+}
+
+.mr-last-face p {
+  margin: 0;
+}
+
+.mr-last-edit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  resize: none;
+  overflow: hidden;
+  color: transparent;
+  caret-color: #fff;
+  outline: none;
   letter-spacing: -0.03em;
   line-height: 0.9;
 }
 
-.mr-photo {
-  position: relative;
-  z-index: 2;
+.mr-pill {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: calc(6 * var(--u));
   min-width: 0;
+  padding: 0 calc(12 * var(--u));
+  border-radius: 999px;
+  background: rgba(8, 10, 16, 0.72);
+  box-shadow: inset 0 0 0 calc(1 * var(--u)) rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  font-family: var(--ig-poster);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
   overflow: hidden;
+}
+
+.mr-pill.is-empty {
+  opacity: 0.55;
+}
+
+.mr-board.is-exporting .mr-pill.is-empty {
+  display: none;
+}
+
+.mr-pill-seg {
+  display: flex;
+  align-items: baseline;
+  gap: calc(4 * var(--u));
+  min-width: 0;
+}
+
+.mr-pill-seg.is-bullet::before {
+  content: "•";
+  opacity: 0.7;
+  padding-right: calc(2 * var(--u));
+}
+
+.mr-pill-seg:not(:first-child):not(.is-bullet)::before {
+  content: "|";
+  opacity: 0.45;
+  padding-right: calc(4 * var(--u));
+}
+
+.mr-stat {
+  width: calc(52 * var(--u));
+  min-width: 0;
+  color: #fff;
+  text-align: right;
+  font-weight: 800;
+}
+
+.mr-pill-label {
+  opacity: 0.88;
+  pointer-events: none;
+}
+
+.mr-photo {
+  position: absolute;
+  z-index: 2;
+  overflow: visible;
 }
 
 .mr-photo .pod-photo,
 .mr-photo .pod-photo__surface {
   width: 100%;
   height: 100%;
+  border: 0;
   border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+}
+
+.mr-photo .pod-photo {
+  --frame-w: 0px;
+  position: absolute;
+  inset: 0;
+  background: transparent;
 }
 
 .mr-photo .pod-photo.is-empty {
+  background: transparent;
+}
+
+.mr-photo .pod-photo__img {
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 calc(6 * var(--u)) calc(14 * var(--u)) rgba(0, 0, 0, 0.35));
+}
+
+.mr-photo .pod-photo__pick {
   background: rgba(0, 0, 0, 0.28);
-}
-
-.mr-diamond {
-  position: absolute;
-  right: 12%;
-  top: 50%;
-  z-index: 3;
-  width: calc(34 * var(--u));
-  height: calc(34 * var(--u));
-  transform: translateY(-50%) rotate(45deg);
-  background: #fff;
-  box-shadow: 0 calc(1 * var(--u)) calc(4 * var(--u)) rgba(0, 0, 0, 0.4);
-  pointer-events: none;
-}
-
-.mr-diamond span {
-  position: absolute;
-  top: 50%;
-  width: 0;
-  height: 0;
-  border-style: solid;
-  transform: rotate(-45deg);
-}
-
-.mr-diamond span:first-child {
-  left: 18%;
-  margin-top: calc(-5 * var(--u));
-  border-width: calc(5 * var(--u)) calc(6 * var(--u)) calc(5 * var(--u)) 0;
-  border-color: transparent #111 transparent transparent;
-}
-
-.mr-diamond span:last-child {
-  right: 18%;
-  margin-top: calc(-5 * var(--u));
-  border-width: calc(5 * var(--u)) 0 calc(5 * var(--u)) calc(6 * var(--u));
-  border-color: transparent transparent transparent #111;
+  border-radius: calc(16 * var(--u));
 }
 
 .mr-board.is-exporting .pod-photo__tool,

@@ -21,15 +21,20 @@ import {
 } from "../standingsComposer/rankingState";
 import { getTeam } from "../standingsComposer/teams";
 import { teamLogoSrc } from "../everyTeamComposer/historicalRosters";
-import { mvpRaceLayout } from "./mvpRaceLayout";
+import { mvpRaceLayout, mvpRaceRowParts, mvpRaceRowRect } from "./mvpRaceLayout";
 import {
   DEFAULT_MVP_RACE_TITLE,
   MR_DATE_MAX,
   MR_KICKER_MAX,
   MR_NAME_MAX,
+  MR_STAT_MAX,
   MR_TITLE_MAX,
   mvpRaceAccentParts,
+  mvpRaceLastLines,
+  mvpRaceLastMaxEm,
+  mvpRacePillParts,
   mvpRaceRowFills,
+  mvpRaceRowOccupied,
   mvpRaceTitleLines,
   mvpRaceTitleWidth,
   type MvpRaceDraft,
@@ -53,6 +58,14 @@ interface MvpRaceGraphicProps {
   onPick: (index: number) => void;
   onActivate: (index: number) => void;
 }
+
+const unitBox = (rect: { x: number; y: number; w: number; h: number }) =>
+  ({
+    left: `calc(${rect.x} * var(--u))`,
+    top: `calc(${rect.y} * var(--u))`,
+    width: `calc(${rect.w} * var(--u))`,
+    height: `calc(${rect.h} * var(--u))`,
+  }) as CSSProperties;
 
 export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
   function MvpRaceGraphic(
@@ -153,6 +166,7 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
             onChange={(event) => onKickerChange(event.target.value)}
           />
           <div className="mr-title-wrap">
+            <div className="mr-flare" aria-hidden="true" />
             <div className="mr-title-face" aria-hidden="true">
               {lines.map((line, index) => (
                 <p key={`mr-line-${index}`}>
@@ -202,6 +216,23 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
               ? getTeam(row.teamId)?.logoSrc ??
                 teamLogoSrc(row.teamId, draft.season)
               : null;
+            const bar = mvpRaceRowRect(layout, index);
+            const parts = mvpRaceRowParts(bar);
+            const local = (rect: { x: number; y: number; w: number; h: number }) =>
+              unitBox({
+                x: rect.x - bar.x,
+                y: rect.y - bar.y,
+                w: rect.w,
+                h: rect.h,
+              });
+            const lastLines = mvpRaceLastLines(
+              row.lastName,
+              mvpRaceLastMaxEm(parts.copy.w, bar.h),
+            );
+            const pill = mvpRacePillParts(row);
+            const occupied = mvpRaceRowOccupied(row);
+            const firstSize = Math.min(28, bar.h * 0.12);
+            const lastSize = Math.min(56, bar.h * 0.24);
             return (
               <li
                 key={`mr-row-${index}`}
@@ -209,46 +240,121 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
                 style={
                   {
                     ["--mr-from" as string]: fills.from,
+                    ["--mr-mid" as string]: fills.mid,
                     ["--mr-to" as string]: fills.to,
                   } as CSSProperties
                 }
               >
                 {logo ? <img className="mr-mark" src={logo} alt="" /> : null}
                 {logo ? (
-                  <img className="mr-logo" src={logo} alt="" />
-                ) : (
-                  <span className="mr-logo" />
-                )}
-                <div className="mr-copy">
-                  <input
-                    className="mr-rank"
-                    value={`#${index + 1}`}
-                    readOnly
-                    aria-label={`MVP race rank ${index + 1}`}
-                    tabIndex={-1}
+                  <img
+                    className="mr-logo"
+                    src={logo}
+                    alt=""
+                    style={local(parts.logo)}
                   />
+                ) : null}
+                <div className="mr-copy" style={local(parts.copy)}>
                   <input
                     className="mr-first"
                     value={row.firstName}
                     maxLength={MR_NAME_MAX}
                     aria-label={`MVP race ${index + 1} first name`}
                     spellCheck={false}
+                    style={{
+                      height: `calc(${firstSize} * var(--u))`,
+                      fontSize: `calc(${firstSize} * var(--u))`,
+                    }}
                     onChange={(event) =>
                       onRowChange(index, { firstName: event.target.value })
                     }
                   />
-                  <input
-                    className="mr-last"
-                    value={row.lastName}
-                    maxLength={MR_NAME_MAX}
-                    aria-label={`MVP race ${index + 1} last name`}
-                    spellCheck={false}
-                    onChange={(event) =>
-                      onRowChange(index, { lastName: event.target.value })
-                    }
-                  />
+                  <div
+                    className="mr-last-wrap"
+                    style={{ minHeight: `calc(${lastSize * (lastLines.length || 1) * 0.92} * var(--u))` }}
+                  >
+                    <div className="mr-last-face" aria-hidden="true">
+                      {(lastLines.length > 0 ? lastLines : [""]).map(
+                        (line, lineIndex) => (
+                          <p
+                            key={`mr-last-${index}-${lineIndex}`}
+                            style={{ fontSize: `calc(${lastSize} * var(--u))` }}
+                          >
+                            {line}
+                          </p>
+                        ),
+                      )}
+                    </div>
+                    <textarea
+                      className="mr-last-edit"
+                      value={row.lastName}
+                      maxLength={MR_NAME_MAX}
+                      aria-label={`MVP race ${index + 1} last name`}
+                      spellCheck={false}
+                      style={{ fontSize: `calc(${lastSize} * var(--u))` }}
+                      onChange={(event) =>
+                        onRowChange(index, { lastName: event.target.value })
+                      }
+                    />
+                  </div>
                 </div>
-                <div className="mr-photo">
+                <input
+                  className="mr-rank"
+                  value={`#${index + 1}`}
+                  readOnly
+                  aria-label={`MVP race rank ${index + 1}`}
+                  tabIndex={-1}
+                  style={{
+                    ...local(parts.rank),
+                    fontSize: `calc(${Math.min(42, bar.h * 0.2)} * var(--u))`,
+                  }}
+                />
+                {occupied || pill.length > 0 ? (
+                  <div
+                    className={pill.length > 0 ? "mr-pill" : "mr-pill is-empty"}
+                    style={{
+                      ...local(parts.pill),
+                      fontSize: `calc(${Math.min(18, bar.h * 0.09)} * var(--u))`,
+                    }}
+                  >
+                    {(pill.length > 0
+                      ? pill
+                      : [
+                          { value: row.ppg, label: "PPG", bullet: false },
+                          { value: row.apg, label: "APG", bullet: false },
+                          { value: row.rpg, label: "RPG", bullet: false },
+                          { value: row.record, label: "RECORD", bullet: true },
+                        ]
+                    ).map((part) => {
+                      const key = part.label.toLowerCase() as
+                        | "ppg"
+                        | "apg"
+                        | "rpg"
+                        | "record";
+                      return (
+                        <span
+                          key={`mr-pill-${index}-${part.label}`}
+                          className={
+                            part.bullet ? "mr-pill-seg is-bullet" : "mr-pill-seg"
+                          }
+                        >
+                          <input
+                            className="mr-stat"
+                            value={row[key]}
+                            maxLength={MR_STAT_MAX}
+                            aria-label={`MVP race ${index + 1} ${part.label}`}
+                            spellCheck={false}
+                            onChange={(event) =>
+                              onRowChange(index, { [key]: event.target.value })
+                            }
+                          />
+                          <span className="mr-pill-label">{part.label}</span>
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : null}
+                <div className="mr-photo" style={local(parts.photo)}>
                   <PhotoFrame
                     src={row.photoSrc}
                     label={row.lastName || DEFAULT_MVP_RACE_TITLE}
@@ -262,10 +368,6 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
                     onPick={() => onPick(index)}
                     onActivate={() => onActivate(index)}
                   />
-                  <div className="mr-diamond" aria-hidden="true">
-                    <span />
-                    <span />
-                  </div>
                 </div>
               </li>
             );
