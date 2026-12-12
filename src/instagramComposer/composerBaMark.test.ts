@@ -56,6 +56,7 @@ describe("circled BA vs title box", () => {
       expect(plate.h).toBe(PYR_TITLE_H);
       expect(boardH).toBeGreaterThan(plate.h);
       expect(rectsOverlap(plate, ba)).toBe(false);
+      expect(plate.y).toBeGreaterThanOrEqual(ba.y + ba.h + COMPOSER_BA_GAP);
       expect(plate.x + plate.w).toBeLessThanOrEqual(ba.x - COMPOSER_BA_GAP);
     }
     expect(composerBaClearance()).toBe(PYR_BA_INSET + PYR_BA_SIZE + COMPOSER_BA_GAP);

@@ -4,6 +4,7 @@ import {
   EXPORT_WIDTH,
   STORY_DESIGN_HEIGHT,
 } from "../standingsComposer/rankingState";
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import { getPlayer } from "../tierListComposer/nbaActivePlayers";
 import {
   GRAPHIC_ASPECT,
@@ -81,7 +82,7 @@ describe("pyramid composer", () => {
   it("keeps heads in-square under a brand+title lockup and fills to the bottom inset", () => {
     expect(PYR_BRAND_Y).toBe(14);
     expect(PYR_BRAND_H).toBe(36);
-    expect(PYR_TITLE_Y).toBe(PYR_BRAND_Y + PYR_BRAND_H + 2);
+    expect(PYR_TITLE_Y).toBe(composerBaClearance());
     expect(PYR_TITLE_H).toBe(118);
     expect(PYR_TITLE_SIZE).toBe(64);
     expect(PYR_HEADER_H).toBe(PYR_TITLE_Y + PYR_TITLE_H);

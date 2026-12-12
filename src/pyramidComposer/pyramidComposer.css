@@ -13,8 +13,9 @@
   --pyr-pad-x: 28;
   --pyr-pad-top: 20;
   --pyr-pad-bottom: 36;
-  --pyr-header-h: 170;
+  --pyr-header-h: 224;
   --pyr-title-h: 118;
+  --pyr-title-y: 106;
   position: relative;
   aspect-ratio: 4 / 5;
   width: 100%;
@@ -92,7 +93,9 @@
   box-sizing: border-box;
   width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u));
   height: calc(var(--pyr-title-h, 118) * var(--u));
-  margin-top: calc(2 * var(--u));
+  margin-top: calc(
+    (var(--pyr-title-y, 106) - 14 - 36) * var(--u)
+  );
   display: flex;
   align-items: center;
   justify-content: center;

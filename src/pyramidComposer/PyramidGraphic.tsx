@@ -28,6 +28,7 @@ import {
   PYR_DEFAULT_ROWS,
   PYR_HEADER_H,
   PYR_TITLE_H,
+  PYR_TITLE_Y,
   pyramidMetrics,
 } from "./pyramidLayout";
 import { fitPyramidNameSize, type PyramidSlot } from "./pyramidState";
@@ -149,6 +150,7 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
             ["--pyr-pad-top" as string]: String(metrics.padTop),
             ["--pyr-header-h" as string]: String(PYR_HEADER_H),
             ["--pyr-title-h" as string]: String(PYR_TITLE_H),
+            ["--pyr-title-y" as string]: String(PYR_TITLE_Y),
             ["--ba-clearance" as string]: String(composerBaClearance()),
           } as React.CSSProperties
         }

@@ -36,7 +36,8 @@ export const PYR_BRAND_Y = 14;
 export const PYR_BRAND_H = 36;
 export const PYR_BRAND_SIZE = 26;
 export const PYR_BRAND_TRACK = 0.18;
-export const PYR_TITLE_Y = PYR_BRAND_Y + PYR_BRAND_H + 2;
+/** Title plate starts below the circled BA (equal 22px pad + 72px mark + 12px gap). */
+export const PYR_TITLE_Y = composerBaClearance();
 export const PYR_TITLE_H = 118;
 export const PYR_TITLE_SIZE = 64;
 export const PYR_TITLE_TRACK = 0.03;
