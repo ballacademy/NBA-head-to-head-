@@ -2383,7 +2383,11 @@ describe("composer chrome", () => {
     );
     expect(layout).toContain("SB_LIST_PCT = 0.56");
     expect(layout).toContain("SB_EXTEND = 108");
+    expect(layout).toContain("splitBoardRowParts");
+    expect(layout).not.toContain("SB_LOGO_OVERHANG");
     expect(css).toContain(".sb-row.is-hot");
+    expect(css).toContain(".sb-logo-badge");
+    expect(css).toContain(".sb-ba-lockup");
     expect(css).not.toContain("Boost post");
     expect(css).not.toContain("For you");
     expect(state).toContain("MOST EFFICIENT");
@@ -2391,6 +2395,8 @@ describe("composer chrome", () => {
     expect(graphic).toContain("aria-label=\"Split board graphic\"");
     expect(canvas).toContain("splitBoardLayout");
     expect(canvas).toContain("paintLeaderPhoto");
+    expect(canvas).toContain("paintLogoBadge");
+    expect(canvas).not.toContain("paintLeaderBa");
     expect(state).toContain('DEFAULT_SPLIT_BOARD_TITLE = "RIM FINISHERS"');
     expect(state).toContain('metric: "fgPct"');
     expect(pack).toContain("fillBoard({ metric })");

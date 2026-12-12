@@ -94,6 +94,7 @@ export const SplitBoardGraphic = forwardRef<HTMLElement, SplitBoardGraphicProps>
       draft.mirror,
       boardH,
       titleLines.length,
+      draft.showBa !== false,
     );
     const hotSource =
       entries.find((entry) => entry.index === draft.highlightIndex) ??
@@ -150,12 +151,24 @@ export const SplitBoardGraphic = forwardRef<HTMLElement, SplitBoardGraphicProps>
             ["--u" as string]: `${unit}px`,
             ["--sb-row-h" as string]: String(layout.rowH || 96),
             ["--sb-extend" as string]: String(layout.extend),
+            ["--sb-logo-slot" as string]: String(layout.logoSlot),
+            ["--sb-badge" as string]: String(layout.badge),
           } as CSSProperties
         }
         aria-label="Split board graphic"
       >
         <div className="sb-list">
           <header className="sb-mast">
+            {draft.showBa !== false ? (
+              <div className="sb-ba-lockup">
+                <img
+                  className="composer-ba"
+                  src="/ba-logo-circled.png"
+                  alt=""
+                  aria-hidden="true"
+                />
+              </div>
+            ) : null}
             <input
               className="sb-kicker"
               value={draft.kicker}
@@ -203,7 +216,7 @@ export const SplitBoardGraphic = forwardRef<HTMLElement, SplitBoardGraphicProps>
                 46,
               );
               const nameAdvance =
-                ((layout.barW - 148 - (layout.rowH || 96) * 0.7) /
+                ((layout.barW - 148 - layout.logoSlot) /
                   Math.max(1, lastPx)) *
                 0.9;
               const last =
@@ -225,11 +238,13 @@ export const SplitBoardGraphic = forwardRef<HTMLElement, SplitBoardGraphicProps>
                   }
                   onClick={() => onHighlight(entry.index)}
                 >
-                  {logo ? (
-                    <img className="sb-logo" src={logo} alt="" />
-                  ) : (
-                    <span className="sb-logo" />
-                  )}
+                  <div className="sb-logo-slot">
+                    {logo ? (
+                      <span className="sb-logo-badge">
+                        <img className="sb-logo" src={logo} alt="" />
+                      </span>
+                    ) : null}
+                  </div>
                   <div className="sb-names">
                     <input
                       className="sb-first"
@@ -282,14 +297,6 @@ export const SplitBoardGraphic = forwardRef<HTMLElement, SplitBoardGraphicProps>
             onPick={onPick}
           />
         </div>
-        {draft.showBa !== false ? (
-          <img
-            className="composer-ba"
-            src="/ba-logo-circled.png"
-            alt=""
-            aria-hidden="true"
-          />
-        ) : null}
       </article>
     );
   },

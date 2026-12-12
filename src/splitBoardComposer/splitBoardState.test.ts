@@ -4,10 +4,14 @@ import {
   GRAPHIC_WIDTH,
 } from "../standingsComposer/rankingState";
 import { emptyLeaderRows } from "../leaderboardComposer/leaderboardFill";
+import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import {
   SB_EXTEND,
   SB_LIST_PCT,
+  SB_LOGO_INSET,
+  splitBoardBaClearOfType,
   splitBoardLayout,
+  splitBoardRowParts,
   splitBoardRowRect,
 } from "./splitBoardLayout";
 import {
@@ -79,6 +83,30 @@ describe("split board pack", () => {
     expect(filled.highlightIndex).toBe(0);
     expect(filled.rows[0]?.lastName.toUpperCase()).toBe("HARPER");
     expect(filled.rows[0]?.value).toContain("%");
+  });
+
+  it("keeps team logos inside a padded badge slot and BA above the kicker", () => {
+    const layout = splitBoardLayout(10, false, GRAPHIC_HEIGHT);
+    const bar = splitBoardRowRect(layout, 0, false);
+    const parts = splitBoardRowParts(layout, bar);
+    expect(parts.badge.x).toBeGreaterThanOrEqual(bar.x + SB_LOGO_INSET - 0.01);
+    expect(parts.badge.x + parts.badge.w).toBeLessThanOrEqual(
+      parts.names.x - 0.01,
+    );
+    expect(parts.badge.y).toBeGreaterThanOrEqual(bar.y);
+    expect(parts.badge.y + parts.badge.h).toBeLessThanOrEqual(bar.y + bar.h);
+    expect(parts.logo.x).toBeGreaterThan(parts.badge.x);
+    expect(parts.logo.x + parts.logo.w).toBeLessThan(
+      parts.badge.x + parts.badge.w,
+    );
+    expect(splitBoardBaClearOfType(layout)).toBe(true);
+    expect(layout.ba.y + layout.ba.h).toBeLessThanOrEqual(layout.kicker.y);
+    expect(layout.title.y).toBeGreaterThan(layout.kicker.y + layout.kicker.h);
+    expect(composerBaClearance()).toBe(106);
+    const hidden = splitBoardLayout(10, false, GRAPHIC_HEIGHT, 1, false);
+    expect(hidden.ba.h).toBe(0);
+    expect(hidden.kicker.y).toBe(hidden.mast.y);
+    expect(hidden.rowH).toBeGreaterThan(layout.rowH);
   });
 
   it("keeps leftover 9:16 / 1:1 height on the photo column", () => {

@@ -1,8 +1,12 @@
-import type { ComposerLook } from "../instagramComposer/composerLook";
+import {
+  paintPurpleBaGlow,
+  type ComposerLook,
+} from "../instagramComposer/composerLook";
 import { composerNameLines, readComposerNameStyle } from "../instagramComposer/composerNameStyle";
 import { GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
 import {
-  paintLeaderBa,
+  BA_SRC,
+  loadImage,
   paintLeaderFrame,
   paintLeaderPhoto,
   paintTeamLogo,
@@ -15,17 +19,15 @@ import {
   SB_KICKER_TYPE,
   SB_LAST_CAP,
   SB_LAST_TYPE,
-  SB_NAME_GAP,
   SB_PANEL,
   SB_SUB_TYPE,
   SB_TITLE_TWO_TYPE,
   SB_TITLE_TYPE,
   SB_VALUE_CAP,
   SB_VALUE_TYPE,
-  SB_VALUE_W,
   splitBoardBoardHeight,
   splitBoardLayout,
-  splitBoardLogoRect,
+  splitBoardRowParts,
   splitBoardRowRect,
 } from "./splitBoardLayout";
 import {
@@ -46,6 +48,56 @@ export type SplitBoardRenderInput = SplitBoardDraft & {
   photoGrade?: boolean;
   story?: boolean;
   square?: boolean;
+};
+
+const mixBadgeFill = (fill: string) => {
+  const raw = fill.replace("#", "");
+  if (raw.length !== 6) {
+    return "rgba(255,255,255,0.92)";
+  }
+  const channel = (slice: string) => Number.parseInt(slice, 16);
+  const r = Math.round(channel(raw.slice(0, 2)) * 0.16 + 255 * 0.84);
+  const g = Math.round(channel(raw.slice(2, 4)) * 0.16 + 255 * 0.84);
+  const b = Math.round(channel(raw.slice(4, 6)) * 0.16 + 255 * 0.84);
+  return `rgb(${r},${g},${b})`;
+};
+
+const paintLogoBadge = async (
+  context: CanvasRenderingContext2D,
+  teamId: string | null,
+  badge: { x: number; y: number; w: number; h: number },
+  fill: string,
+  scale: number,
+) => {
+  if (!teamId) {
+    return;
+  }
+  const s = scale;
+  const x = badge.x * s;
+  const y = badge.y * s;
+  const d = badge.w * s;
+  const cx = x + d / 2;
+  const cy = y + d / 2;
+  context.save();
+  context.beginPath();
+  context.arc(cx, cy, d / 2, 0, Math.PI * 2);
+  context.fillStyle = mixBadgeFill(fill);
+  context.shadowColor = "rgba(0,0,0,0.28)";
+  context.shadowBlur = 3 * s;
+  context.shadowOffsetY = 1 * s;
+  context.fill();
+  context.shadowColor = "transparent";
+  context.strokeStyle = "rgba(17,17,17,0.16)";
+  context.lineWidth = Math.max(1, s);
+  context.stroke();
+  context.clip();
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
+  const pad = d * 0.14;
+  if (teamId) {
+    await paintTeamLogo(context, teamId, x + pad, y + pad, d - pad * 2);
+  }
+  context.restore();
 };
 
 const paintLabel = (
@@ -95,8 +147,11 @@ export const renderSplitBoardCanvas = async (
     input.mirror,
     boardH,
     titleLines.length,
+    input.showBa !== false,
   );
   const s = scale;
+  context.imageSmoothingEnabled = true;
+  context.imageSmoothingQuality = "high";
   const photo = layout.photo;
   const list = layout.list;
   await paintLeaderPhoto(
@@ -178,13 +233,13 @@ export const renderSplitBoardCanvas = async (
     }
     context.fillRect(bar.x * s, bar.y * s, bar.w * s, bar.h * s);
     context.restore();
-    const logo = splitBoardLogoRect(bar);
-    await paintTeamLogo(
+    const parts = splitBoardRowParts(layout, bar);
+    await paintLogoBadge(
       context,
       entry.row.teamId,
-      logo.x * s,
-      logo.y * s,
-      logo.w * s,
+      parts.badge,
+      fill,
+      s,
     );
     const lines = composerNameLines(
       entry.row.firstName,
@@ -194,8 +249,8 @@ export const renderSplitBoardCanvas = async (
     const firstPx = Math.min(bar.h * SB_FIRST_TYPE, SB_FIRST_CAP) * s;
     const lastPx = Math.min(bar.h * SB_LAST_TYPE, SB_LAST_CAP) * s;
     const valuePx = Math.min(bar.h * SB_VALUE_TYPE, SB_VALUE_CAP) * s;
-    const nameX = (logo.x + logo.w + SB_NAME_GAP) * s;
-    const nameW = Math.max(40, (bar.x + bar.w - SB_VALUE_W - 18) * s - nameX);
+    const nameX = parts.names.x * s;
+    const nameW = parts.names.w * s;
     const midY = (bar.y + bar.h / 2) * s;
     if (lines.given) {
       paintLabel(
@@ -227,7 +282,7 @@ export const renderSplitBoardCanvas = async (
       entry.row.value,
       (bar.x + bar.w - 16) * s,
       midY + valuePx * 0.32,
-      SB_VALUE_W * s,
+      parts.value.w * s,
       valuePx,
       -1.2 * s,
       ink,
@@ -235,14 +290,20 @@ export const renderSplitBoardCanvas = async (
     );
   }
 
-  await paintLeaderBa(
-    context,
-    width,
-    height,
-    s,
-    input.showBa !== false,
-    input.purpleFlair,
-  );
+  if (input.showBa !== false && layout.ba.w > 0) {
+    const ba = await loadImage(BA_SRC);
+    if (ba) {
+      const x = layout.ba.x * s;
+      const y = layout.ba.y * s;
+      const size = layout.ba.w * s;
+      if (input.purpleFlair) {
+        paintPurpleBaGlow(context, x, y, size);
+      }
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = "high";
+      context.drawImage(ba, x, y, size, size);
+    }
+  }
   paintLeaderFrame(context, width, height, input.look, s, input.purpleFlair);
   return canvas;
 };

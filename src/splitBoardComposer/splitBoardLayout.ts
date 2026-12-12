@@ -1,4 +1,9 @@
 import {
+  COMPOSER_BA_SIZE,
+  rectsOverlap,
+  type ComposerRect,
+} from "../instagramComposer/composerBaMark";
+import {
   GRAPHIC_HEIGHT,
   GRAPHIC_WIDTH,
   STORY_DESIGN_HEIGHT,
@@ -7,16 +12,18 @@ import {
 export const SB_LIST_PCT = 0.56;
 export const SB_PAD_X = 28;
 export const SB_PAD_Y = 36;
+export const SB_BA = COMPOSER_BA_SIZE;
+export const SB_BA_GAP = 12;
 export const SB_KICKER_H = 32;
 export const SB_TITLE_H = 92;
 export const SB_TITLE_TWO_H = 148;
 export const SB_SUB_H = 32;
 export const SB_MAST_GAP = 14;
 export const SB_ROW_GAP = 8;
-export const SB_LOGO_OVERHANG = 16;
+export const SB_LOGO_INSET = 10;
+export const SB_LOGO_NAME_GAP = 14;
 export const SB_EXTEND = 108;
 export const SB_VALUE_W = 148;
-export const SB_NAME_GAP = 8;
 export const SB_BAR_RADIUS = 2;
 export const SB_PANEL = "#d8d8d8";
 export const SB_INK = "#111111";
@@ -44,6 +51,7 @@ export interface SplitBoardBoardLayout {
   list: SplitBoardRect;
   photo: SplitBoardRect;
   mast: SplitBoardRect;
+  ba: SplitBoardRect;
   kicker: SplitBoardRect;
   title: SplitBoardRect;
   subtitle: SplitBoardRect;
@@ -54,6 +62,8 @@ export interface SplitBoardBoardLayout {
   barX: number;
   barW: number;
   extend: number;
+  logoSlot: number;
+  badge: number;
 }
 
 export const splitBoardBoardHeight = (story = false, square = false) => {
@@ -66,7 +76,8 @@ export const splitBoardBoardHeight = (story = false, square = false) => {
   return GRAPHIC_HEIGHT;
 };
 
-export const splitBoardMastH = (titleLines = 1) =>
+export const splitBoardMastH = (titleLines = 1, showBa = true) =>
+  (showBa ? SB_BA + SB_BA_GAP : 0) +
   SB_KICKER_H +
   (titleLines > 1 ? SB_TITLE_TWO_H : SB_TITLE_H) +
   SB_SUB_H +
@@ -78,6 +89,7 @@ export const splitBoardLayout = (
   mirror = false,
   boardH = GRAPHIC_HEIGHT,
   titleLines = 1,
+  showBa = true,
 ): SplitBoardBoardLayout => {
   const n = Math.max(0, rowCount);
   const listW = Math.round(GRAPHIC_WIDTH * SB_LIST_PCT);
@@ -85,16 +97,19 @@ export const splitBoardLayout = (
   const listX = mirror ? photoW : 0;
   const photoX = mirror ? 0 : listW;
   const innerW = Math.max(0, listW - SB_PAD_X * 2);
-  const mastH = splitBoardMastH(titleLines);
+  const mastH = splitBoardMastH(titleLines, showBa);
   const mast: SplitBoardRect = {
     x: listX + SB_PAD_X,
     y: SB_PAD_Y,
     w: innerW,
     h: mastH,
   };
+  const ba: SplitBoardRect = showBa
+    ? { x: mast.x, y: mast.y, w: SB_BA, h: SB_BA }
+    : { x: mast.x, y: mast.y, w: 0, h: 0 };
   const kicker: SplitBoardRect = {
     x: mast.x,
-    y: mast.y,
+    y: mast.y + (showBa ? SB_BA + SB_BA_GAP : 0),
     w: innerW,
     h: SB_KICKER_H,
   };
@@ -116,10 +131,13 @@ export const splitBoardLayout = (
   const rowGap = n > 1 ? SB_ROW_GAP : 0;
   const rowH = n > 0 ? (rowsH - rowGap * (n - 1)) / n : 0;
   const barX = listX + SB_PAD_X;
+  const badge = rowH > 0 ? Math.min(rowH - SB_LOGO_INSET * 2, rowH * 0.78) : 0;
+  const logoSlot = badge > 0 ? SB_LOGO_INSET + badge + SB_LOGO_NAME_GAP : 0;
   return {
     list: { x: listX, y: 0, w: listW, h: boardH },
     photo: { x: photoX, y: 0, w: photoW, h: boardH },
     mast,
+    ba,
     kicker,
     title,
     subtitle,
@@ -130,6 +148,8 @@ export const splitBoardLayout = (
     barX,
     barW: innerW,
     extend: SB_EXTEND,
+    logoSlot,
+    badge,
   };
 };
 
@@ -157,14 +177,45 @@ export const splitBoardRowRect = (
   };
 };
 
-export const splitBoardLogoRect = (
+export const splitBoardRowParts = (
+  layout: SplitBoardBoardLayout,
   bar: SplitBoardRect,
-): SplitBoardRect => {
-  const size = Math.min(bar.h * 0.92, 86);
+) => {
+  const badgeSize = layout.badge;
+  const badge: SplitBoardRect = {
+    x: bar.x + SB_LOGO_INSET,
+    y: bar.y + (bar.h - badgeSize) / 2,
+    w: badgeSize,
+    h: badgeSize,
+  };
+  const logoPad = badgeSize * 0.14;
+  const logo: SplitBoardRect = {
+    x: badge.x + logoPad,
+    y: badge.y + logoPad,
+    w: badgeSize - logoPad * 2,
+    h: badgeSize - logoPad * 2,
+  };
+  const namesX = bar.x + layout.logoSlot;
+  const valueX = bar.x + bar.w - SB_VALUE_W;
   return {
-    x: bar.x - SB_LOGO_OVERHANG,
-    y: bar.y + (bar.h - size) / 2,
-    w: size,
-    h: size,
+    badge,
+    logo,
+    names: {
+      x: namesX,
+      y: bar.y,
+      w: Math.max(40, valueX - namesX),
+      h: bar.h,
+    },
+    value: {
+      x: valueX,
+      y: bar.y,
+      w: SB_VALUE_W,
+      h: bar.h,
+    },
   };
 };
+
+export const splitBoardBaClearOfType = (layout: SplitBoardBoardLayout) =>
+  layout.ba.w <= 0 ||
+  (!rectsOverlap(layout.ba as ComposerRect, layout.kicker as ComposerRect) &&
+    !rectsOverlap(layout.ba as ComposerRect, layout.title as ComposerRect));

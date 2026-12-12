@@ -17,6 +17,10 @@ import {
   sixthManOddsLayout,
   sixthManOddsLockup,
 } from "../sixthManOddsComposer/sixthManOddsLayout";
+import {
+  splitBoardBaClearOfType,
+  splitBoardLayout,
+} from "../splitBoardComposer/splitBoardLayout";
 import { RL_TITLE_BOX_X } from "../rankedLineupsComposer/rankedLineupsLayout";
 import { SHOT_PLATE_X } from "../shotChartComposer/shotChartLayout";
 import { PICKS_PLATE_X } from "../picksComposer/picksState";
@@ -71,6 +75,19 @@ describe("circled BA vs title box", () => {
     expect(rectsOverlap(mock.title, mock.ba)).toBe(false);
     expect(mock.title.x + mock.title.w).toBeLessThanOrEqual(
       mock.ba.x - COMPOSER_BA_GAP,
+    );
+  });
+
+  it("keeps split-board BA in the list mast above MOST EFFICIENT", () => {
+    const layout = splitBoardLayout(10);
+    expect(splitBoardBaClearOfType(layout)).toBe(true);
+    expect(layout.ba.y).toBe(layout.mast.y);
+    expect(layout.ba.x).toBe(layout.mast.x);
+    expect(layout.kicker.y).toBeGreaterThanOrEqual(layout.ba.y + layout.ba.h);
+    expect(rectsOverlap(layout.ba, layout.kicker)).toBe(false);
+    expect(rectsOverlap(layout.ba, layout.title)).toBe(false);
+    expect(composerBaClearance()).toBe(
+      COMPOSER_BA_INSET + COMPOSER_BA_SIZE + COMPOSER_BA_GAP,
     );
   });
 });
