@@ -258,12 +258,14 @@
   color: #ffffff;
   letter-spacing: -0.03em;
   line-height: 0.92;
-  white-space: pre-wrap;
+  white-space: nowrap;
 }
 
 .mr-last-face p {
   margin: 0;
   color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 .mr-last-edit {
@@ -277,6 +279,7 @@
   outline: none;
   letter-spacing: -0.03em;
   line-height: 0.92;
+  white-space: nowrap;
 }
 
 .mr-photo {

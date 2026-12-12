@@ -314,7 +314,7 @@ export const mvpRaceLastLines = (lastName: string, maxEm: number) =>
 
 export const mvpRaceLastMaxEm = (copyW: number, rowH: number) => {
   const size = Math.min(52, rowH * MR_LAST_SIZE);
-  return size > 0 ? copyW / size : 0;
+  return size > 0 ? (copyW * 0.9) / size : 0;
 };
 
 export const setMvpRaceRowTeam = (

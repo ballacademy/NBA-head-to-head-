@@ -22,6 +22,7 @@ import {
   MR_ROW_MAX,
   mvpRaceAccentParts,
   mvpRaceLastLines,
+  mvpRaceLastMaxEm,
   mvpRacePillParts,
   mvpRaceStatsFromRoster,
   mvpRaceTitleLines,
@@ -132,6 +133,15 @@ describe("MVP race", () => {
   });
 
   it("wraps GILGEOUS-ALEXANDER and never invents stats", () => {
+    const layout = mvpRaceLayout(3, GRAPHIC_HEIGHT);
+    const parts = mvpRaceRowParts(mvpRaceRowRect(layout, 0));
+    const fitted = mvpRaceLastLines(
+      "Gilgeous-Alexander",
+      mvpRaceLastMaxEm(parts.copy.w, layout.rowH),
+    );
+    expect(fitted.length).toBe(2);
+    expect(fitted.join(" ")).toContain("GILGEOUS");
+    expect(fitted.join(" ")).toContain("ALEXANDER");
     const lines = mvpRaceLastLines("Gilgeous-Alexander", 8);
     expect(lines.length).toBe(2);
     expect(lines.join(" ")).toContain("GILGEOUS");
