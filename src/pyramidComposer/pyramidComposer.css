@@ -13,9 +13,9 @@
   --pyr-pad-x: 28;
   --pyr-pad-top: 12;
   --pyr-pad-bottom: 36;
-  --pyr-header-h: 186;
+  --pyr-header-h: 150;
   --pyr-title-h: 80;
-  --pyr-title-y: 106;
+  --pyr-title-y: 70;
   position: relative;
   aspect-ratio: 4 / 5;
   width: 100%;
@@ -102,7 +102,7 @@
   height: calc(var(--pyr-title-h, 80) * var(--u));
   margin-top: calc(
     (
-        var(--pyr-title-y, 106) - var(--pyr-brand-y, 22) -
+        var(--pyr-title-y, 70) - var(--pyr-brand-y, 22) -
           var(--pyr-brand-h, 36)
       ) * var(--u)
   );

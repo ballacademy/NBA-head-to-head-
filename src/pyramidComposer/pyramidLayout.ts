@@ -4,6 +4,7 @@ import {
   COMPOSER_BA_SIZE,
   composerBaClearance,
   composerBaRect,
+  titlePlateClearOfBa,
 } from "../instagramComposer/composerBaMark";
 import { ET_LOGO_FIT } from "../everyTeamComposer/everyTeamLayout";
 import {
@@ -49,8 +50,8 @@ export const PYR_BA_INSET = COMPOSER_BA_INSET;
 export const PYR_BA_GAP = COMPOSER_BA_GAP;
 /** Wordmark shares the circled BA's top pad so the lockup sits at the top. */
 export const PYR_BRAND_Y = PYR_BA_INSET;
-/** Title plate starts below the circled BA (22px pad + 72px mark + 12px gap). */
-export const PYR_TITLE_Y = composerBaClearance();
+/** Short band under BALLACADEMY. Plate sits beside the BA, not far below it. */
+export const PYR_TITLE_Y = PYR_BRAND_Y + PYR_BRAND_H + PYR_BRAND_GAP;
 /** Tighter plate around the 64px title so leftover height grows the squares. */
 export const PYR_TITLE_H = 80;
 export const PYR_TITLE_SIZE = 64;
@@ -62,12 +63,16 @@ export const PYR_TITLE_SIDE = composerBaClearance(
   PYR_BA_GAP,
 );
 
-export const pyramidTitlePlate = (boardW = GRAPHIC_WIDTH) => ({
-  x: PYR_TITLE_SIDE,
-  y: PYR_TITLE_Y,
-  w: boardW - PYR_TITLE_SIDE * 2,
-  h: PYR_TITLE_H,
-});
+export const pyramidTitlePlate = (boardW = GRAPHIC_WIDTH) => {
+  const plate = titlePlateClearOfBa(boardW, {
+    y: PYR_TITLE_Y,
+    h: PYR_TITLE_H,
+    size: PYR_BA_SIZE,
+    inset: PYR_BA_INSET,
+    gap: PYR_BA_GAP,
+  });
+  return { x: plate.x, y: plate.y, w: plate.w, h: plate.h };
+};
 
 export const pyramidBaRect = (boardW = GRAPHIC_WIDTH) =>
   composerBaRect(boardW, PYR_BA_SIZE, PYR_BA_INSET);

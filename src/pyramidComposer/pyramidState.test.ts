@@ -5,7 +5,6 @@ import {
   STORY_DESIGN_HEIGHT,
 } from "../standingsComposer/rankingState";
 import { ET_LOGO_FIT } from "../everyTeamComposer/everyTeamLayout";
-import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import { getPlayer } from "../tierListComposer/nbaActivePlayers";
 import {
   GRAPHIC_ASPECT,
@@ -25,7 +24,6 @@ import {
   PYR_DEFAULT_ROWS,
   PYR_MAX_ROWS,
   PYR_MIN_ROWS,
-  PYR_BA_GAP,
   PYR_BA_INSET,
   PYR_BA_SIZE,
   PYR_BRAND_GAP,
@@ -90,9 +88,9 @@ describe("pyramid composer", () => {
     expect(PYR_BRAND_H).toBe(36);
     expect(PYR_BRAND_GAP).toBe(12);
     expect(PYR_BRAND_Y).toBe(PYR_BA_INSET);
-    expect(PYR_TITLE_Y).toBe(composerBaClearance());
-    expect(PYR_TITLE_Y).toBe(PYR_BA_INSET + PYR_BA_SIZE + PYR_BA_GAP);
-    expect(PYR_BRAND_Y + PYR_BRAND_H).toBeLessThan(PYR_TITLE_Y);
+    expect(PYR_TITLE_Y).toBe(PYR_BRAND_Y + PYR_BRAND_H + PYR_BRAND_GAP);
+    expect(PYR_TITLE_Y).toBeLessThan(PYR_BA_INSET + PYR_BA_SIZE);
+    expect(PYR_BRAND_Y + PYR_BRAND_H + PYR_BRAND_GAP).toBe(PYR_TITLE_Y);
     expect(PYR_TITLE_H).toBe(80);
     expect(PYR_TITLE_SIZE).toBe(64);
     expect(PYR_HEADER_H).toBe(PYR_TITLE_Y + PYR_TITLE_H);
