@@ -190,7 +190,7 @@ const paintObsidianField = (
   const cell = 48 * scale;
   context.save();
   context.strokeStyle = "rgba(255,255,255,0.035)";
-  context.lineWidth = Math.max(1, scale * 0.5);
+  context.lineWidth = Math.max(0.5, scale * 0.5);
   context.beginPath();
   for (let x = 0; x <= width + cell; x += cell) {
     context.moveTo(x, 0);
