@@ -31,13 +31,19 @@ export const PYR_QUIET_FRAME = 4;
 export const PYR_FIELD = "#0A0A0D";
 export const PYR_FIELD_LIFT = "#111115";
 export const PYR_PLATE = "#12141A";
-export const PYR_NAME_BAR = "#0A0A0D";
-export const PYR_BRAND_Y = 14;
+/** Empty/kyber nameplate — dark enough for white type, not a detached obsidian slab. */
+export const PYR_NAME_BAR = "#16081f";
+export const PYR_NAME_BAR_OVERLAY = "rgba(5, 5, 8, 0.62)";
+export const PYR_NAME_HAIRLINE = "rgba(255, 255, 255, 0.2)";
 export const PYR_BRAND_H = 36;
+/** Contain-pad for the in-square watermark so the full mark never clips. */
+export const PYR_LOGO_INSET = 0.1;
 export const PYR_BRAND_SIZE = 26;
 export const PYR_BRAND_TRACK = 0.18;
 /** Title plate starts below the circled BA (equal 22px pad + 72px mark + 12px gap). */
 export const PYR_TITLE_Y = composerBaClearance();
+/** Even air above the wordmark and between wordmark and title. */
+export const PYR_BRAND_Y = (PYR_TITLE_Y - PYR_BRAND_H) / 2;
 export const PYR_TITLE_H = 118;
 export const PYR_TITLE_SIZE = 64;
 export const PYR_TITLE_TRACK = 0.03;

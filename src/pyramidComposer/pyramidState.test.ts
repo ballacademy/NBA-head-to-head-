@@ -16,6 +16,8 @@ import {
   PYR_CELL_FILL,
   PYR_CELL_STUD,
   PYR_FIELD,
+  PYR_LOGO_INSET,
+  PYR_NAME_BAR,
   PYR_PLATE,
   PYR_CUTOUT_ALPHA,
   PYR_CUTOUT_DILATE,
@@ -80,9 +82,10 @@ describe("pyramid composer", () => {
   });
 
   it("keeps heads in-square under a brand+title lockup and fills to the bottom inset", () => {
-    expect(PYR_BRAND_Y).toBe(14);
     expect(PYR_BRAND_H).toBe(36);
     expect(PYR_TITLE_Y).toBe(composerBaClearance());
+    expect(PYR_BRAND_Y).toBe((PYR_TITLE_Y - PYR_BRAND_H) / 2);
+    expect(PYR_TITLE_Y - (PYR_BRAND_Y + PYR_BRAND_H)).toBe(PYR_BRAND_Y);
     expect(PYR_TITLE_H).toBe(118);
     expect(PYR_TITLE_SIZE).toBe(64);
     expect(PYR_HEADER_H).toBe(PYR_TITLE_Y + PYR_TITLE_H);
@@ -149,6 +152,9 @@ describe("pyramid composer", () => {
   it("uses a matte obsidian field and a high-contrast title plate", () => {
     expect(PYR_FIELD).toBe("#0A0A0D");
     expect(PYR_PLATE).toBe("#12141A");
+    expect(PYR_NAME_BAR.toLowerCase()).not.toBe("#0a0a0d");
+    expect(PYR_LOGO_INSET).toBeGreaterThan(0);
+    expect(PYR_HEADER_H).toBe(PYR_TITLE_Y + PYR_TITLE_H);
   });
 
   it("fills empty squares with a shinier kyber violet, not magenta studs", () => {

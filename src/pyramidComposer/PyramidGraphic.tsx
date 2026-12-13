@@ -25,6 +25,8 @@ import {
 } from "../standingsComposer/rankingState";
 import { getTeam } from "../standingsComposer/teams";
 import {
+  PYR_BRAND_H,
+  PYR_BRAND_Y,
   PYR_DEFAULT_ROWS,
   PYR_HEADER_H,
   PYR_TITLE_H,
@@ -149,6 +151,8 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
             ["--pyr-pop" as string]: "0",
             ["--pyr-pad-top" as string]: String(metrics.padTop),
             ["--pyr-header-h" as string]: String(PYR_HEADER_H),
+            ["--pyr-brand-y" as string]: String(PYR_BRAND_Y),
+            ["--pyr-brand-h" as string]: String(PYR_BRAND_H),
             ["--pyr-title-h" as string]: String(PYR_TITLE_H),
             ["--pyr-title-y" as string]: String(PYR_TITLE_Y),
             ["--ba-clearance" as string]: String(composerBaClearance()),
@@ -259,8 +263,6 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                           <TeamLogo
                             src={team.logoSrc}
                             label={team.id}
-                            shadow={0}
-                            cover
                           />
                         </div>
                       ) : null}
@@ -299,7 +301,7 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                         <p
                           className="pyr-cell__name"
                           style={{
-                            fontSize: `calc(${fitPyramidNameSize(name, metrics.cellW - 16, 16)} * var(--u))`,
+                            fontSize: `calc(${fitPyramidNameSize(name, metrics.cellW - 20, 16)} * var(--u))`,
                           }}
                         >
                           {name}

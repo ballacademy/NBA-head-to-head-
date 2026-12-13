@@ -26,7 +26,7 @@ import {
   FIELD_TEXTURE_SRC,
   drawCoveredTexture,
 } from "../standingsComposer/headerTexture";
-import { drawCoveredLogo } from "../standingsComposer/logoDraw";
+import { drawCenteredLogo } from "../standingsComposer/logoDraw";
 import { canvasToPngBlob } from "../standingsComposer/renderStandingsCanvas";
 import { getTeam, type NbaTeam } from "../standingsComposer/teams";
 import {
@@ -47,7 +47,10 @@ import {
   PYR_DEFAULT_ROWS,
   PYR_FIELD,
   PYR_FIELD_LIFT,
+  PYR_LOGO_INSET,
   PYR_NAME_BAR,
+  PYR_NAME_BAR_OVERLAY,
+  PYR_NAME_HAIRLINE,
   PYR_PLATE,
   PYR_TITLE_SIZE,
   PYR_TITLE_TRACK,
@@ -141,16 +144,19 @@ const paintPyramidTeamFill = (
   context.save();
   const inner = clipToInnerFrame(context, x, y, w, h, scale, look);
   const lift = everyTeamLogoBackdrop(team.id);
-  const markW = inner.w * 0.72;
-  const markH = inner.h * 0.52;
-  const markX = inner.x + (inner.w - markW) / 2;
-  const markY = inner.y + inner.h * 0.08;
+  const pad = Math.min(inner.w, inner.h) * PYR_LOGO_INSET;
   context.filter =
     lift.brightness === 1 ? "none" : `brightness(${lift.brightness})`;
-  context.globalAlpha = Math.min(0.28, lift.alpha);
-  drawCoveredLogo(context, logo, markX, markY, markW, markH, {
-    cacheKey: `${team.logoSrc}-cover`,
-  });
+  context.globalAlpha = Math.min(0.3, lift.alpha);
+  drawCenteredLogo(
+    context,
+    logo,
+    inner.x + pad,
+    inner.y + pad,
+    inner.w - pad * 2,
+    inner.h - pad * 2,
+    { cacheKey: team.logoSrc },
+  );
   context.filter = "none";
   context.restore();
 };
@@ -324,6 +330,41 @@ export const renderPyramidCanvas = async (
       drawSlotPhoto(context, photo, x, y, w, h, slot.pan, input.photoGrade === true);
     }
     context.restore();
+    if (input.showNames) {
+      const name = formatComposerName(
+        slot.firstName,
+        slot.lastName,
+        readComposerNameStyle(),
+      );
+      if (name) {
+        const nameSize = fitPyramidNameSize(name, rect.w - 20, 16) * s;
+        const pad = 10 * s;
+        const barH = nameSize + pad * 2 + 1 * s;
+        const barY = y + h - barH;
+        if (team) {
+          context.fillStyle = team.cellTo;
+          context.fillRect(x, barY, w, barH);
+          context.fillStyle = PYR_NAME_BAR_OVERLAY;
+          context.fillRect(x, barY, w, barH);
+        } else {
+          context.fillStyle = PYR_NAME_BAR;
+          context.fillRect(x, barY, w, barH);
+        }
+        context.fillStyle = PYR_NAME_HAIRLINE;
+        context.fillRect(x, barY, w, Math.max(1, 1 * s));
+        context.font = `900 ${nameSize}px ${POSTER_FONT}`;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillStyle = "#ffffff";
+        context.shadowColor = "transparent";
+        context.fillText(
+          name.toUpperCase(),
+          x + w / 2,
+          barY + barH / 2 + 0.5 * s,
+          w - 20 * s,
+        );
+      }
+    }
     paintCellFrame(context, x, y, w, h, input.look, s);
     if (input.showRankPip !== false) {
       const pip = 22 * s;
@@ -343,41 +384,6 @@ export const renderPyramidCanvas = async (
       context.textAlign = "center";
       context.textBaseline = "middle";
       context.fillText(String(index + 1), px + pip / 2, py + pip / 2);
-    }
-  }
-
-  if (input.showNames) {
-    for (let index = 0; index < slotCount; index += 1) {
-      const slot = input.slots[index]!;
-      const name = formatComposerName(
-        slot.firstName,
-        slot.lastName,
-        readComposerNameStyle(),
-      );
-      if (!name) {
-        continue;
-      }
-      const rect = pyramidCellRect(index, rowCount, boardH);
-      const x = rect.x * s;
-      const y = rect.y * s;
-      const w = rect.w * s;
-      const h = rect.h * s;
-      const nameSize = fitPyramidNameSize(name, rect.w - 16, 16) * s;
-      const pad = 8 * s;
-      const barH = nameSize + pad * 2;
-      context.fillStyle = PYR_NAME_BAR;
-      context.fillRect(x, y + h - barH, w, barH);
-      context.font = `900 ${nameSize}px ${POSTER_FONT}`;
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillStyle = "#ffffff";
-      context.shadowColor = "transparent";
-      context.fillText(
-        name.toUpperCase(),
-        x + w / 2,
-        y + h - barH / 2,
-        w - 16 * s,
-      );
     }
   }
 

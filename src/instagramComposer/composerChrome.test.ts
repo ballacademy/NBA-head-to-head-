@@ -2204,8 +2204,15 @@ describe("composer chrome", () => {
     expect(pyramidGraphic).toContain("TeamLogo");
     expect(pyramidCanvas).toContain("paintPyramidTeamFill");
     expect(pyramidCanvas).toContain("coverPhotoScale");
-    expect(pyramidCanvas).toContain("drawCoveredLogo");
+    expect(pyramidCanvas).toContain("drawCenteredLogo");
+    expect(pyramidCanvas).not.toContain("drawCoveredLogo");
     expect(pyramidCanvas).toContain("everyTeamLogoBackdrop");
+    expect(pyramidCanvas).toContain("PYR_NAME_BAR_OVERLAY");
+    expect(pyramidGraphic).not.toMatch(/<TeamLogo[\s\S]*\bcover\b/);
+    expect(pyramidCss).toContain("inset: 10%");
+    expect(pyramidCss).not.toContain("38% 14%");
+    expect(pyramidCss).toContain("color-mix");
+    expect(pyramidCss).toContain("--pyr-brand-y");
     expect(pyramidCanvas).toContain("getTeam");
     expect(pyramidCss).toContain("pointer-events: none");
     expect(pyramidCss).toContain(".pyr-cell:hover .pod-photo:not(.is-empty) .pod-photo__tools");
