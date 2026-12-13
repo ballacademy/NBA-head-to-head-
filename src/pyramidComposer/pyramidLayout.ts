@@ -5,6 +5,7 @@ import {
   composerBaClearance,
   composerBaRect,
 } from "../instagramComposer/composerBaMark";
+import { ET_LOGO_FIT } from "../everyTeamComposer/everyTeamLayout";
 import {
   GRAPHIC_ASPECT,
   GRAPHIC_HEIGHT,
@@ -37,8 +38,8 @@ export const PYR_NAME_BAR_TOP = "rgba(18, 20, 26, 0.88)";
 export const PYR_NAME_BAR_BOTTOM = "rgba(7, 7, 10, 0.94)";
 export const PYR_NAME_HAIRLINE = "rgba(255, 255, 255, 0.12)";
 export const PYR_BRAND_H = 36;
-/** Contain-pad for the in-square watermark so the full mark never clips. */
-export const PYR_LOGO_INSET = 0.1;
+/** Contain-pad matching Every Team's logo fit so the full mark never clips. */
+export const PYR_LOGO_INSET = 1 - ET_LOGO_FIT;
 export const PYR_BRAND_SIZE = 26;
 export const PYR_BRAND_TRACK = 0.18;
 /** Air between the wordmark and the title plate. */

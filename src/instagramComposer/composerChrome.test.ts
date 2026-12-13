@@ -2210,7 +2210,16 @@ describe("composer chrome", () => {
     expect(pyramidCanvas).toContain("PYR_NAME_BAR_TOP");
     expect(pyramidCss).toContain("linear-gradient");
     expect(pyramidGraphic).not.toMatch(/<TeamLogo[\s\S]*\bcover\b/);
-    expect(pyramidCss).toContain("inset: 10%");
+    expect(pyramidGraphic).toContain("ET_LOGO_FIT");
+    expect(pyramidGraphic).toContain("cellFrom");
+    expect(pyramidGraphic).toContain("cellTo");
+    expect(pyramidCanvas).toContain("ET_LOGO_FIT");
+    expect(pyramidCanvas).toContain("lift.alpha");
+    expect(pyramidCss).toContain("135deg");
+    expect(pyramidCss).toContain("--cell-from");
+    expect(pyramidCss).toContain("opacity: 0.34");
+    expect(pyramidCss).toContain("mix-blend-mode: screen");
+    expect(pyramidCss).not.toContain("inset: 10%");
     expect(pyramidCss).not.toContain("38% 14%");
     expect(pyramidCss).toContain("color-mix");
     expect(pyramidCss).toContain("--pyr-brand-y");

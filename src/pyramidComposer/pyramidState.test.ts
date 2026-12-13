@@ -4,6 +4,7 @@ import {
   EXPORT_WIDTH,
   STORY_DESIGN_HEIGHT,
 } from "../standingsComposer/rankingState";
+import { ET_LOGO_FIT } from "../everyTeamComposer/everyTeamLayout";
 import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import { getPlayer } from "../tierListComposer/nbaActivePlayers";
 import {
@@ -154,7 +155,7 @@ describe("pyramid composer", () => {
     expect(PYR_FIELD).toBe("#0A0A0D");
     expect(PYR_PLATE).toBe("#12141A");
     expect(PYR_NAME_BAR.toLowerCase()).not.toBe("#0a0a0d");
-    expect(PYR_LOGO_INSET).toBeGreaterThan(0);
+    expect(PYR_LOGO_INSET).toBe(1 - ET_LOGO_FIT);
     expect(PYR_HEADER_H).toBe(PYR_TITLE_Y + PYR_TITLE_H);
   });
 

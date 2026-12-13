@@ -1,4 +1,7 @@
-import { everyTeamLogoBackdrop } from "../everyTeamComposer/everyTeamLayout";
+import {
+  ET_LOGO_FIT,
+  everyTeamLogoBackdrop,
+} from "../everyTeamComposer/everyTeamLayout";
 import {
   clipToInnerFrame,
   paintCellFrame,
@@ -47,7 +50,6 @@ import {
   PYR_DEFAULT_ROWS,
   PYR_FIELD,
   PYR_FIELD_LIFT,
-  PYR_LOGO_INSET,
   PYR_NAME_BAR,
   PYR_NAME_BAR_BOTTOM,
   PYR_NAME_BAR_TOP,
@@ -145,20 +147,32 @@ const paintPyramidTeamFill = (
   context.save();
   const inner = clipToInnerFrame(context, x, y, w, h, scale, look);
   const lift = everyTeamLogoBackdrop(team.id);
-  const pad = Math.min(inner.w, inner.h) * PYR_LOGO_INSET;
   context.filter =
     lift.brightness === 1 ? "none" : `brightness(${lift.brightness})`;
-  context.globalAlpha = Math.min(0.3, lift.alpha);
-  drawCenteredLogo(
-    context,
-    logo,
-    inner.x + pad,
-    inner.y + pad,
-    inner.w - pad * 2,
-    inner.h - pad * 2,
-    { cacheKey: team.logoSrc },
-  );
+  context.globalAlpha = lift.alpha;
+  drawCenteredLogo(context, logo, inner.x, inner.y, inner.w, inner.h, {
+    cacheKey: team.logoSrc,
+    fitX: ET_LOGO_FIT,
+    fitY: ET_LOGO_FIT,
+  });
   context.filter = "none";
+  if (lift.brightness > 1) {
+    const veil = context.createRadialGradient(
+      inner.x + inner.w * 0.5,
+      inner.y + inner.h * 0.42,
+      inner.w * 0.08,
+      inner.x + inner.w * 0.5,
+      inner.y + inner.h * 0.42,
+      inner.w * 0.64,
+    );
+    veil.addColorStop(0, "rgba(247, 251, 255, 0.22)");
+    veil.addColorStop(1, "rgba(247, 251, 255, 0)");
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = "screen";
+    context.fillStyle = veil;
+    context.fillRect(inner.x, inner.y, inner.w, inner.h);
+    context.globalCompositeOperation = "source-over";
+  }
   context.restore();
 };
 

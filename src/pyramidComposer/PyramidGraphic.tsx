@@ -17,6 +17,7 @@ import {
 } from "../instagramComposer/titleLayout";
 import { PhotoFrame } from "../playerOfTheDayComposer/PhotoFrame";
 import type { PhotoPan } from "../playerOfTheDayComposer/playerOfTheDayState";
+import { ET_LOGO_FIT } from "../everyTeamComposer/everyTeamLayout";
 import { TeamLogo } from "../standingsComposer/TeamLogo";
 import {
   GRAPHIC_HEIGHT,
@@ -246,6 +247,8 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                       style={
                         team
                           ? ({
+                              ["--cell-from" as string]: team.cellFrom,
+                              ["--cell-to" as string]: team.cellTo,
                               ["--team-from" as string]: team.cellFrom,
                               ["--team-to" as string]: team.cellTo,
                             } as React.CSSProperties)
@@ -263,6 +266,8 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                           <TeamLogo
                             src={team.logoSrc}
                             label={team.id}
+                            fitX={ET_LOGO_FIT}
+                            fitY={ET_LOGO_FIT}
                           />
                         </div>
                       ) : null}
