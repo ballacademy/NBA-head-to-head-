@@ -1565,6 +1565,9 @@ describe("composer chrome", () => {
     expect(standingsApp).toContain("Save last week East");
     expect(standingsApp).toContain("Save last week West");
     expect(standingsApp).toContain("LAST_WEEK_STORAGE_KEYS");
+    expect(standingsApp).toContain("shouldSnapshotLastWeek");
+    expect(standingsApp).toContain("Last-week movement arrows");
+    expect(standingsApp).toContain("ComposerHudSelect");
     expect(rankingState).toContain("insertRankingSlots");
     expect(rankingState).toContain("last-week:east");
     expect(rankingState).toContain("last-week:west");

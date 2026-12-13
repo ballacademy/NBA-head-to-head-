@@ -51,6 +51,35 @@ export interface StandingRecord {
   last10?: string | null;
 }
 
+export const rankingSlotsEqual = (
+  left: RankingSlots | null | undefined,
+  right: RankingSlots | null | undefined,
+) =>
+  Boolean(
+    left &&
+      right &&
+      left.length === right.length &&
+      left.every((id, index) => id === right[index]),
+  );
+
+/**
+ * Snapshot the outgoing board as last week when Fill replaces it with a
+ * different ranking. Empty boards and identical re-fills stay put so we
+ * never invent a delta or flatten a real last-week snapshot.
+ */
+export const shouldSnapshotLastWeek = (
+  outgoing: RankingSlots | null | undefined,
+  incoming: RankingSlots | null | undefined,
+) => {
+  if (!outgoing || !incoming) {
+    return false;
+  }
+  if (!outgoing.some(Boolean)) {
+    return false;
+  }
+  return !rankingSlotsEqual(outgoing, incoming);
+};
+
 /**
  * Positive = moved up vs last week. Zero = same rank.
  * Null when there is no snapshot or the team was not in last week (missing ≠ unchanged).

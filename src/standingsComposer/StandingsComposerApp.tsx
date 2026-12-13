@@ -4,6 +4,7 @@ import { BaMarkToggle } from "../instagramComposer/BaMarkToggle";
 import { ComposerLookToggle } from "../instagramComposer/ComposerLookToggle";
 import { PurpleFlairToggle } from "../instagramComposer/PurpleFlairToggle";
 import { ComposerSaves } from "../instagramComposer/ComposerSaves";
+import { ComposerHudSelect } from "../instagramComposer/ComposerHudSelect";
 import { ComposerToolbar } from "../instagramComposer/ComposerToolbar";
 import { useComposerUndo } from "../instagramComposer/useComposerUndo";
 import {
@@ -45,6 +46,7 @@ import {
   DEFAULT_TITLE,
   isRankingSlots,
   LAST_WEEK_STORAGE_KEYS,
+  shouldSnapshotLastWeek,
   type RankingConference,
   type RankingSlots,
   type StandingRecord,
@@ -81,7 +83,7 @@ const loadDraft = (): ComposerDraft => {
     subtitle: stored?.subtitle?.trim() ? stored.subtitle : DEFAULT_SUBTITLE,
     slots: isRankingSlots(stored?.slots) ? stored.slots : createEmptySlots(),
     showBa: stored?.showBa === true,
-    showArrows: stored?.showArrows === true,
+    showArrows: stored?.showArrows !== false,
     showRecord: stored?.showRecord === true,
     showLast10: stored?.showLast10 === true,
     showPlayoffCut: stored?.showPlayoffCut === true,
@@ -115,7 +117,7 @@ export function StandingsComposerApp() {
   const [look, setLook] = useComposerLook(STANDINGS_LOOK_KEY);
   const [purpleFlair, setPurpleFlair] = usePurpleFlair();
   const [showBa, setShowBa] = useState(false);
-  const [showArrows, setShowArrows] = useState(false);
+  const [showArrows, setShowArrows] = useState(true);
   const [showRecord, setShowRecord] = useState(false);
   const [showLast10, setShowLast10] = useState(false);
   const [showPlayoffCut, setShowPlayoffCut] = useState(false);
@@ -139,7 +141,7 @@ export function StandingsComposerApp() {
     setSubtitle(draft.subtitle);
     setSlots(draft.slots);
     setShowBa(draft.showBa === true);
-    setShowArrows(draft.showArrows === true);
+    setShowArrows(draft.showArrows !== false);
     setShowRecord(draft.showRecord === true);
     setShowLast10(draft.showLast10 === true);
     setShowPlayoffCut(draft.showPlayoffCut === true);
@@ -254,13 +256,31 @@ export function StandingsComposerApp() {
     try {
       const next = await fetchConferenceStandingsBundle(conference);
       push(slots);
+      const snapshotOutgoing =
+        boardConference === conference &&
+        shouldSnapshotLastWeek(slots, next.slots);
+      if (snapshotOutgoing) {
+        writeJson(LAST_WEEK_STORAGE_KEYS[conference], slots);
+        setLastWeekByConference((current) => ({
+          ...current,
+          [conference]: slots.slice(),
+        }));
+      }
       setSlots(next.slots);
       setRecords(next.records);
       setSubtitle(
         conference === "East" ? "EASTERN CONFERENCE" : "WESTERN CONFERENCE",
       );
+      const lastWeek =
+        snapshotOutgoing
+          ? slots
+          : lastWeekByConference[conference];
+      const moved =
+        Boolean(lastWeek) && shouldSnapshotLastWeek(lastWeek, next.slots);
       setStatus(
-        `Filled ${conference} in seed order (1–15). Drag to rerank; W–L stays with each team.`,
+        moved
+          ? `Filled ${conference} in seed order (1–15). Last-week arrows compare to the previous ${conference} board.`
+          : `Filled ${conference} in seed order (1–15). Drag to rerank; W–L stays with each team.`,
       );
     } catch (error) {
       console.error(error);
@@ -427,18 +447,16 @@ export function StandingsComposerApp() {
         <ComposerLookToggle look={look} onChange={setLook} />
         <PurpleFlairToggle on={purpleFlair} onChange={setPurpleFlair} />
         <BaMarkToggle on={showBa} onChange={setShowBa} />
-        <label className="sc-field">
-          <span className="sc-toolbar__eyebrow">Last-week arrows</span>
-          <button
-            type="button"
-            className={showArrows ? "sc-chip is-on" : "sc-chip"}
-            aria-pressed={showArrows}
-            aria-label="Last-week movement arrows"
-            onClick={() => setShowArrows((on) => !on)}
-          >
-            {showArrows ? "On" : "Off"}
-          </button>
-        </label>
+        <ComposerHudSelect
+          label="Last-week arrows"
+          ariaLabel="Last-week movement arrows"
+          value={showArrows ? "on" : "off"}
+          options={[
+            { value: "off", label: "Off" },
+            { value: "on", label: "On" },
+          ]}
+          onChange={(next) => setShowArrows(next === "on")}
+        />
         <label className="sc-field">
           <span className="sc-toolbar__eyebrow">W–L</span>
           <button
@@ -498,7 +516,7 @@ export function StandingsComposerApp() {
             setSubtitle(next.subtitle);
             setSlots(next.slots);
             setShowBa(next.showBa === true);
-            setShowArrows(next.showArrows === true);
+            setShowArrows(next.showArrows !== false);
             setShowRecord(next.showRecord === true);
             setShowLast10(next.showLast10 === true);
             setShowPlayoffCut(next.showPlayoffCut === true);

@@ -21,6 +21,8 @@ import {
   lastWeekDelta,
   lastWeekMark,
   LAST_WEEK_STORAGE_KEYS,
+  rankingSlotsEqual,
+  shouldSnapshotLastWeek,
   conferenceFromSubtitle,
   standingRecordForTeam,
   formatStandingLast10,
@@ -77,6 +79,21 @@ describe("ranking slots", () => {
     expect(lastWeekMark(null)).toBeNull();
     const missingLast = assignTeam(createEmptySlots(), 0, "BOS");
     expect(lastWeekDelta(now, missingLast, 1)).toBeNull();
+  });
+
+  it("snapshots last week on Fill only when the outgoing board actually moved", () => {
+    const last = assignTeam(assignTeam(createEmptySlots(), 0, "NYK"), 1, "BOS");
+    const now = assignTeam(assignTeam(createEmptySlots(), 0, "BOS"), 1, "NYK");
+    expect(shouldSnapshotLastWeek(last, now)).toBe(true);
+    expect(shouldSnapshotLastWeek(now, now)).toBe(false);
+    expect(shouldSnapshotLastWeek(createEmptySlots(), now)).toBe(false);
+    expect(shouldSnapshotLastWeek(null, now)).toBe(false);
+    expect(rankingSlotsEqual(now, now.slice())).toBe(true);
+    expect(rankingSlotsEqual(now, last)).toBe(false);
+    expect(lastWeekDelta(now, last, 0)).toBe(1);
+    expect(lastWeekDelta(now, last, 1)).toBe(-1);
+    expect(lastWeekMark(lastWeekDelta(now, last, 0))?.kind).toBe("up");
+    expect(lastWeekMark(lastWeekDelta(now, last, 1))?.kind).toBe("down");
   });
 
   it("compares East to last-week East and West to last-week West", () => {
