@@ -41,16 +41,12 @@ export const PYR_BRAND_H = 36;
 export const PYR_LOGO_INSET = 0.1;
 export const PYR_BRAND_SIZE = 26;
 export const PYR_BRAND_TRACK = 0.18;
-/** Compact top pad — BA still uses equal 22px inset at the corner. */
-export const PYR_BRAND_Y = 16;
 /** Air between the wordmark and the title plate. */
 export const PYR_BRAND_GAP = 12;
-/**
- * Title sits under the wordmark, inset 106px from the right so it never
- * overlaps the circled BA. Do not park it under the mark — that leftover
- * metal is what Andrew asked to condense.
- */
-export const PYR_TITLE_Y = PYR_BRAND_Y + PYR_BRAND_H + PYR_BRAND_GAP;
+/** Title plate starts below the circled BA (22px pad + 72px mark + 12px gap). */
+export const PYR_TITLE_Y = composerBaClearance();
+/** Wordmark sits just above the plate so the BA-to-title air stays condensed. */
+export const PYR_BRAND_Y = PYR_TITLE_Y - PYR_BRAND_H - PYR_BRAND_GAP;
 export const PYR_TITLE_H = 92;
 export const PYR_TITLE_SIZE = 64;
 export const PYR_TITLE_TRACK = 0.03;

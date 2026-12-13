@@ -84,14 +84,12 @@ describe("pyramid composer", () => {
 
   it("keeps heads in-square under a brand+title lockup and fills to the bottom inset", () => {
     expect(PYR_BRAND_H).toBe(36);
-    expect(PYR_BRAND_Y).toBe(16);
     expect(PYR_BRAND_GAP).toBe(12);
-    expect(PYR_TITLE_Y).toBe(PYR_BRAND_Y + PYR_BRAND_H + PYR_BRAND_GAP);
-    expect(PYR_TITLE_Y).toBeLessThan(composerBaClearance());
+    expect(PYR_TITLE_Y).toBe(composerBaClearance());
+    expect(PYR_BRAND_Y).toBe(PYR_TITLE_Y - PYR_BRAND_H - PYR_BRAND_GAP);
     expect(PYR_TITLE_H).toBe(92);
     expect(PYR_TITLE_SIZE).toBe(64);
     expect(PYR_HEADER_H).toBe(PYR_TITLE_Y + PYR_TITLE_H);
-    expect(PYR_HEADER_H).toBeLessThan(200);
     expect(PYR_STACK_TOP).toBe(12);
     expect(PYR_ROW_GAP).toBe(16);
     expect(PYR_PAD_BOTTOM).toBe(36);

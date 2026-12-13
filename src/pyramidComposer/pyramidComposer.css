@@ -13,9 +13,9 @@
   --pyr-pad-x: 28;
   --pyr-pad-top: 12;
   --pyr-pad-bottom: 36;
-  --pyr-header-h: 156;
+  --pyr-header-h: 198;
   --pyr-title-h: 92;
-  --pyr-title-y: 64;
+  --pyr-title-y: 106;
   position: relative;
   aspect-ratio: 4 / 5;
   width: 100%;
@@ -52,7 +52,7 @@
   align-items: center;
   justify-content: flex-start;
   min-height: 0;
-  padding: calc(var(--pyr-brand-y, 16) * var(--u)) 0 0;
+  padding: calc(var(--pyr-brand-y, 58) * var(--u)) 0 0;
   pointer-events: none;
 }
 
@@ -95,7 +95,7 @@
   height: calc(var(--pyr-title-h, 92) * var(--u));
   margin-top: calc(
     (
-        var(--pyr-title-y, 64) - var(--pyr-brand-y, 16) -
+        var(--pyr-title-y, 106) - var(--pyr-brand-y, 58) -
           var(--pyr-brand-h, 36)
       ) * var(--u)
   );
