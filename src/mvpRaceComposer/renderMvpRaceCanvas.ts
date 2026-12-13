@@ -221,7 +221,11 @@ export const renderMvpRaceCanvas = async (
 
   const title = input.title || DEFAULT_MVP_RACE_TITLE;
   const lines = mvpRaceTitleLines(title, mvpRaceTitleWidth() / MR_TITLE_SIZE);
-  let titleY = (layout.title.y + MR_TITLE_SIZE * 0.86) * s;
+  const firstParts = mvpRaceAccentParts(lines[0] || "", input.accent);
+  const firstSize = firstParts.some((part) => part.accent)
+    ? MR_MVP_SIZE
+    : MR_TITLE_SIZE;
+  let titleY = (layout.title.y + firstSize * 0.86) * s;
   lines.forEach((line) => {
     const parts = mvpRaceAccentParts(line, input.accent);
     const widths = parts.map((part) => {

@@ -5,7 +5,6 @@ import {
   STORY_DESIGN_HEIGHT,
 } from "../standingsComposer/rankingState";
 
-export const MR_HEADER = 348;
 export const MR_PAD_X = 40;
 export const MR_PAD_BOTTOM = 40;
 export const MR_GAP = 24;
@@ -16,6 +15,16 @@ export const MR_TITLE_SIZE = 56;
 export const MR_MVP_SIZE = 80;
 export const MR_DATE_SIZE = 20;
 export const MR_DATE_H = 36;
+/** Title sits beside the left BA, just under the empty kicker slot. */
+export const MR_TITLE_Y = 48;
+/** Hug the 80px gold MVP line so the date pill can sit close underneath. */
+export const MR_TITLE_H = 84;
+/** Short band between title glyphs and the date pill. */
+export const MR_TITLE_DATE_GAP = 12;
+/** Short band between the date pill and row 1 — leftover grows the bars. */
+export const MR_DATE_STACK_GAP = 16;
+export const MR_HEADER =
+  MR_TITLE_Y + MR_TITLE_H + MR_TITLE_DATE_GAP + MR_DATE_H + MR_DATE_STACK_GAP;
 export const MR_RANK_SIZE = 0.18;
 export const MR_FIRST_SIZE = 0.11;
 export const MR_LAST_SIZE = 0.22;
@@ -65,17 +74,18 @@ export const mvpRaceLayout = (
   const bodyH = Math.max(0, boardH - headerH - MR_PAD_BOTTOM);
   const rowH = n > 0 ? (bodyH - gap * (n - 1)) / n : 0;
   const titleW = GRAPHIC_WIDTH - MR_TITLE_CLEAR * 2;
+  const dateY = MR_TITLE_Y + MR_TITLE_H + MR_TITLE_DATE_GAP;
   return {
     header: { x: 0, y: 0, w: GRAPHIC_WIDTH, h: headerH },
     title: {
       x: MR_TITLE_CLEAR,
-      y: 56,
+      y: MR_TITLE_Y,
       w: titleW,
-      h: 156,
+      h: MR_TITLE_H,
     },
     date: {
       x: GRAPHIC_WIDTH * 0.28,
-      y: 268,
+      y: dateY,
       w: GRAPHIC_WIDTH * 0.44,
       h: MR_DATE_H,
     },

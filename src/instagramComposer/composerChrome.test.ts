@@ -2514,7 +2514,9 @@ describe("composer chrome", () => {
       join(root, "mvpRaceComposer/MvpRaceComposerApp.tsx"),
       "utf8",
     );
-    expect(layout).toContain("MR_HEADER = 348");
+    expect(layout).toContain("MR_HEADER =");
+    expect(layout).toContain("MR_TITLE_DATE_GAP");
+    expect(layout).toContain("MR_DATE_STACK_GAP");
     expect(layout).toContain("MR_TITLE_CLEAR");
     expect(layout).toContain('MR_FIELD = "#0A0A0D"');
     expect(layout).toContain('MR_RANK_GOLD = "#F5C542"');

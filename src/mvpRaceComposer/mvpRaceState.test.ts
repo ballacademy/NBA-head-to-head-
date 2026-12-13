@@ -2,10 +2,16 @@ import { describe, expect, it } from "vitest";
 import { GRAPHIC_HEIGHT, GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
 import { composerBaClearance } from "../instagramComposer/composerBaMark";
 import {
+  MR_DATE_H,
+  MR_DATE_STACK_GAP,
   MR_FIELD,
   MR_HEADER,
+  MR_PAD_BOTTOM,
   MR_RANK_GOLD,
   MR_TITLE_CLEAR,
+  MR_TITLE_DATE_GAP,
+  MR_TITLE_H,
+  MR_TITLE_Y,
   mvpRaceLayout,
   mvpRaceRowParts,
   mvpRaceRowRect,
@@ -74,6 +80,27 @@ describe("MVP race", () => {
     expect(layout.title.x).toBe(composerBaClearance());
     expect(layout.header.h).toBe(MR_HEADER);
     expect(layout.title.x + layout.title.w).toBe(GRAPHIC_WIDTH - MR_TITLE_CLEAR);
+  });
+
+  it("stacks title, date pill, and rows with a short header", () => {
+    const layout = mvpRaceLayout(3, GRAPHIC_HEIGHT);
+    expect(layout.title.y).toBe(MR_TITLE_Y);
+    expect(layout.title.h).toBe(MR_TITLE_H);
+    expect(layout.date.y).toBe(MR_TITLE_Y + MR_TITLE_H + MR_TITLE_DATE_GAP);
+    expect(layout.date.h).toBe(MR_DATE_H);
+    expect(layout.rows.y).toBe(
+      layout.date.y + layout.date.h + MR_DATE_STACK_GAP,
+    );
+    expect(layout.header.h).toBe(layout.rows.y);
+    expect(layout.header.h).toBeLessThan(240);
+    expect(layout.date.y - (layout.title.y + layout.title.h)).toBe(
+      MR_TITLE_DATE_GAP,
+    );
+    expect(layout.rows.y - (layout.date.y + layout.date.h)).toBe(
+      MR_DATE_STACK_GAP,
+    );
+    const last = mvpRaceRowRect(layout, 2);
+    expect(last.y + last.h).toBeCloseTo(GRAPHIC_HEIGHT - MR_PAD_BOTTOM);
   });
 
   it("places one left logo, no watermark, and no stat pill on each card", () => {
