@@ -42,19 +42,20 @@ export const PYR_BRAND_H = 36;
 export const PYR_LOGO_INSET = 1 - ET_LOGO_FIT;
 export const PYR_BRAND_SIZE = 26;
 export const PYR_BRAND_TRACK = 0.18;
-/** Air between the wordmark and the title plate. */
+/** Air between the wordmark and the title plate when they stack tightly. */
 export const PYR_BRAND_GAP = 12;
-/** Title plate starts below the circled BA (22px pad + 72px mark + 12px gap). */
-export const PYR_TITLE_Y = composerBaClearance();
-/** Wordmark sits just above the plate so the BA-to-title air stays condensed. */
-export const PYR_BRAND_Y = PYR_TITLE_Y - PYR_BRAND_H - PYR_BRAND_GAP;
-export const PYR_TITLE_H = 92;
-export const PYR_TITLE_SIZE = 64;
-export const PYR_TITLE_TRACK = 0.03;
-export const PYR_HEADER_H = PYR_TITLE_Y + PYR_TITLE_H;
 export const PYR_BA_SIZE = COMPOSER_BA_SIZE;
 export const PYR_BA_INSET = COMPOSER_BA_INSET;
 export const PYR_BA_GAP = COMPOSER_BA_GAP;
+/** Wordmark shares the circled BA's top pad so the lockup sits at the top. */
+export const PYR_BRAND_Y = PYR_BA_INSET;
+/** Title plate starts below the circled BA (22px pad + 72px mark + 12px gap). */
+export const PYR_TITLE_Y = composerBaClearance();
+/** Tighter plate around the 64px title so leftover height grows the squares. */
+export const PYR_TITLE_H = 80;
+export const PYR_TITLE_SIZE = 64;
+export const PYR_TITLE_TRACK = 0.03;
+export const PYR_HEADER_H = PYR_TITLE_Y + PYR_TITLE_H;
 export const PYR_TITLE_SIDE = composerBaClearance(
   PYR_BA_SIZE,
   PYR_BA_INSET,
