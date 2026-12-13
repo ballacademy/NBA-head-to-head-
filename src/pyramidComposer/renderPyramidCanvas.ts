@@ -49,7 +49,8 @@ import {
   PYR_FIELD_LIFT,
   PYR_LOGO_INSET,
   PYR_NAME_BAR,
-  PYR_NAME_BAR_OVERLAY,
+  PYR_NAME_BAR_BOTTOM,
+  PYR_NAME_BAR_TOP,
   PYR_NAME_HAIRLINE,
   PYR_PLATE,
   PYR_TITLE_SIZE,
@@ -337,19 +338,23 @@ export const renderPyramidCanvas = async (
         readComposerNameStyle(),
       );
       if (name) {
-        const nameSize = fitPyramidNameSize(name, rect.w - 20, 16) * s;
-        const pad = 10 * s;
-        const barH = nameSize + pad * 2 + 1 * s;
+        const nameSize = fitPyramidNameSize(name, rect.w - 24, 16) * s;
+        const pad = 9 * s;
+        const barH = nameSize + pad * 2;
         const barY = y + h - barH;
+        context.fillStyle = PYR_NAME_BAR;
+        context.fillRect(x, barY, w, barH);
         if (team) {
+          context.globalAlpha = 0.42;
           context.fillStyle = team.cellTo;
           context.fillRect(x, barY, w, barH);
-          context.fillStyle = PYR_NAME_BAR_OVERLAY;
-          context.fillRect(x, barY, w, barH);
-        } else {
-          context.fillStyle = PYR_NAME_BAR;
-          context.fillRect(x, barY, w, barH);
+          context.globalAlpha = 1;
         }
+        const plate = context.createLinearGradient(x, barY, x, barY + barH);
+        plate.addColorStop(0, PYR_NAME_BAR_TOP);
+        plate.addColorStop(1, PYR_NAME_BAR_BOTTOM);
+        context.fillStyle = plate;
+        context.fillRect(x, barY, w, barH);
         context.fillStyle = PYR_NAME_HAIRLINE;
         context.fillRect(x, barY, w, Math.max(1, 1 * s));
         context.font = `900 ${nameSize}px ${POSTER_FONT}`;
@@ -360,8 +365,8 @@ export const renderPyramidCanvas = async (
         context.fillText(
           name.toUpperCase(),
           x + w / 2,
-          barY + barH / 2 + 0.5 * s,
-          w - 20 * s,
+          barY + barH / 2,
+          w - 24 * s,
         );
       }
     }

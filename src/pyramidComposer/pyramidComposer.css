@@ -11,11 +11,11 @@
   --pyr-row-gap: 16;
   --pyr-pop: 0;
   --pyr-pad-x: 28;
-  --pyr-pad-top: 20;
+  --pyr-pad-top: 12;
   --pyr-pad-bottom: 36;
-  --pyr-header-h: 224;
-  --pyr-title-h: 118;
-  --pyr-title-y: 106;
+  --pyr-header-h: 156;
+  --pyr-title-h: 92;
+  --pyr-title-y: 64;
   position: relative;
   aspect-ratio: 4 / 5;
   width: 100%;
@@ -52,7 +52,7 @@
   align-items: center;
   justify-content: flex-start;
   min-height: 0;
-  padding: calc(var(--pyr-brand-y, 35) * var(--u)) 0 0;
+  padding: calc(var(--pyr-brand-y, 16) * var(--u)) 0 0;
   pointer-events: none;
 }
 
@@ -92,10 +92,10 @@
 .pyr-title-plate {
   box-sizing: border-box;
   width: calc(100% - 2 * var(--ba-clearance, 106) * var(--u));
-  height: calc(var(--pyr-title-h, 118) * var(--u));
+  height: calc(var(--pyr-title-h, 92) * var(--u));
   margin-top: calc(
     (
-        var(--pyr-title-y, 106) - var(--pyr-brand-y, 35) -
+        var(--pyr-title-y, 64) - var(--pyr-brand-y, 16) -
           var(--pyr-brand-h, 36)
       ) * var(--u)
   );
@@ -295,9 +295,20 @@
   bottom: 0;
   z-index: 3;
   margin: 0;
-  padding: calc(10 * var(--u)) calc(10 * var(--u)) calc(11 * var(--u));
-  background: color-mix(in srgb, var(--team-to, #6a00e6) 38%, #050508 62%);
-  box-shadow: inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.2);
+  padding: calc(9 * var(--u)) calc(12 * var(--u));
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(18, 20, 26, 0.72) 0%,
+      rgba(7, 7, 10, 0.94) 100%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--team-to, #6a00e6) 42%, transparent) 0%,
+      color-mix(in srgb, var(--team-to, #6a00e6) 18%, transparent) 100%
+    );
+  background-color: #12141a;
+  box-shadow: inset 0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.12);
   color: #ffffff;
   text-align: center;
   font-family: var(--ig-poster);

@@ -23,28 +23,35 @@ export const PYR_MIN_PAD_X = 12;
 /** Column air floor — rows stay a stack, not touching. */
 export const PYR_MIN_COL_GAP = 10;
 export const PYR_PAD_BOTTOM = 36;
-/** Intentional air between the title plate and row 1 — not leftover metal. */
-export const PYR_STACK_TOP = 20;
+/** Short intentional band between the title plate and row 1 — not leftover metal. */
+export const PYR_STACK_TOP = 12;
 /** Tight gap between rows. Leftover height grows the squares, not this gap. */
 export const PYR_ROW_GAP = 16;
 export const PYR_QUIET_FRAME = 4;
 export const PYR_FIELD = "#0A0A0D";
 export const PYR_FIELD_LIFT = "#111115";
 export const PYR_PLATE = "#12141A";
-/** Empty/kyber nameplate — dark enough for white type, not a detached obsidian slab. */
-export const PYR_NAME_BAR = "#16081f";
-export const PYR_NAME_BAR_OVERLAY = "rgba(5, 5, 8, 0.62)";
-export const PYR_NAME_HAIRLINE = "rgba(255, 255, 255, 0.2)";
+/** Empty/kyber nameplate — dark enough for white type, not a detached slab. */
+export const PYR_NAME_BAR = "#12141A";
+export const PYR_NAME_BAR_TOP = "rgba(18, 20, 26, 0.88)";
+export const PYR_NAME_BAR_BOTTOM = "rgba(7, 7, 10, 0.94)";
+export const PYR_NAME_HAIRLINE = "rgba(255, 255, 255, 0.12)";
 export const PYR_BRAND_H = 36;
 /** Contain-pad for the in-square watermark so the full mark never clips. */
 export const PYR_LOGO_INSET = 0.1;
 export const PYR_BRAND_SIZE = 26;
 export const PYR_BRAND_TRACK = 0.18;
-/** Title plate starts below the circled BA (equal 22px pad + 72px mark + 12px gap). */
-export const PYR_TITLE_Y = composerBaClearance();
-/** Even air above the wordmark and between wordmark and title. */
-export const PYR_BRAND_Y = (PYR_TITLE_Y - PYR_BRAND_H) / 2;
-export const PYR_TITLE_H = 118;
+/** Compact top pad — BA still uses equal 22px inset at the corner. */
+export const PYR_BRAND_Y = 16;
+/** Air between the wordmark and the title plate. */
+export const PYR_BRAND_GAP = 12;
+/**
+ * Title sits under the wordmark, inset 106px from the right so it never
+ * overlaps the circled BA. Do not park it under the mark — that leftover
+ * metal is what Andrew asked to condense.
+ */
+export const PYR_TITLE_Y = PYR_BRAND_Y + PYR_BRAND_H + PYR_BRAND_GAP;
+export const PYR_TITLE_H = 92;
 export const PYR_TITLE_SIZE = 64;
 export const PYR_TITLE_TRACK = 0.03;
 export const PYR_HEADER_H = PYR_TITLE_Y + PYR_TITLE_H;

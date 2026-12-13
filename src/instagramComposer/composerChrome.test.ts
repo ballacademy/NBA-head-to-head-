@@ -2207,7 +2207,8 @@ describe("composer chrome", () => {
     expect(pyramidCanvas).toContain("drawCenteredLogo");
     expect(pyramidCanvas).not.toContain("drawCoveredLogo");
     expect(pyramidCanvas).toContain("everyTeamLogoBackdrop");
-    expect(pyramidCanvas).toContain("PYR_NAME_BAR_OVERLAY");
+    expect(pyramidCanvas).toContain("PYR_NAME_BAR_TOP");
+    expect(pyramidCss).toContain("linear-gradient");
     expect(pyramidGraphic).not.toMatch(/<TeamLogo[\s\S]*\bcover\b/);
     expect(pyramidCss).toContain("inset: 10%");
     expect(pyramidCss).not.toContain("38% 14%");

@@ -301,7 +301,7 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                         <p
                           className="pyr-cell__name"
                           style={{
-                            fontSize: `calc(${fitPyramidNameSize(name, metrics.cellW - 20, 16)} * var(--u))`,
+                            fontSize: `calc(${fitPyramidNameSize(name, metrics.cellW - 24, 16)} * var(--u))`,
                           }}
                         >
                           {name}
