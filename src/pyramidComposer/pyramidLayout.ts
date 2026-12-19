@@ -32,6 +32,13 @@ export const PYR_ROW_GAP = 16;
 export const PYR_QUIET_FRAME = 4;
 export const PYR_FIELD = "#0A0A0D";
 export const PYR_FIELD_LIFT = "#111115";
+/** 48px hairline grid — keep the editorial structure. */
+export const PYR_FIELD_GRID = 48;
+export const PYR_FIELD_GRID_INK = "rgba(255,255,255,0.035)";
+/** Faint sports-graphic dots behind the stack. CSS tile + canvas arcs share these. */
+export const PYR_FIELD_DOT = 12;
+export const PYR_FIELD_DOT_R = 1.1;
+export const PYR_FIELD_DOT_INK = "rgba(255,255,255,0.09)";
 export const PYR_PLATE = "#12141A";
 /** Empty/kyber nameplate — dark enough for white type, not a detached slab. */
 export const PYR_NAME_BAR = "#12141A";

@@ -16,6 +16,10 @@ import {
   PYR_CELL_FILL,
   PYR_CELL_STUD,
   PYR_FIELD,
+  PYR_FIELD_DOT,
+  PYR_FIELD_DOT_INK,
+  PYR_FIELD_DOT_R,
+  PYR_FIELD_GRID,
   PYR_LOGO_INSET,
   PYR_NAME_BAR,
   PYR_PLATE,
@@ -160,6 +164,10 @@ describe("pyramid composer", () => {
     expect(PYR_NAME_BAR.toLowerCase()).not.toBe("#0a0a0d");
     expect(PYR_LOGO_INSET).toBe(1 - ET_LOGO_FIT);
     expect(PYR_HEADER_H).toBe(PYR_TITLE_Y + PYR_TITLE_H);
+    expect(PYR_FIELD_GRID).toBe(48);
+    expect(PYR_FIELD_DOT).toBe(12);
+    expect(PYR_FIELD_DOT_R).toBe(1.1);
+    expect(PYR_FIELD_DOT_INK).toContain("0.09");
   });
 
   it("fills empty squares with a shinier kyber violet, not magenta studs", () => {

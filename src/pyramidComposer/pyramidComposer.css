@@ -23,6 +23,11 @@
   grid-template-rows: calc(var(--pyr-header-h) * var(--u)) minmax(0, 1fr);
   background-color: #0a0a0d;
   background-image:
+    radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.09) calc(1.1 * var(--u)),
+      transparent calc(1.25 * var(--u))
+    ),
     linear-gradient(
       rgba(255, 255, 255, 0.035) calc(0.5 * var(--u)),
       transparent calc(0.5 * var(--u))
@@ -34,6 +39,7 @@
     ),
     linear-gradient(180deg, #111115 0%, #0a0a0d 100%);
   background-size:
+    calc(12 * var(--u)) calc(12 * var(--u)),
     calc(48 * var(--u)) calc(48 * var(--u)),
     calc(48 * var(--u)) calc(48 * var(--u)),
     cover;

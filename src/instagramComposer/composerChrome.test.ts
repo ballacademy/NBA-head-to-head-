@@ -2232,7 +2232,11 @@ describe("composer chrome", () => {
     expect(pyramidCss).toContain(".pyr-board.is-exporting .pod-photo__tools");
     expect(pyramidCss).not.toContain(".pyr-board.is-exporting .pyr-cell__name");
     expect(pyramidCss).toContain("0.5 * var(--u)");
+    expect(pyramidCss).toContain("radial-gradient");
+    expect(pyramidCss).toContain("12 * var(--u)");
     expect(pyramidCanvas).toContain("scale * 0.5");
+    expect(pyramidCanvas).toContain("PYR_FIELD_DOT");
+    expect(pyramidCanvas).toContain("PYR_FIELD_GRID");
     expect(pyramidCss).toContain(".pyr-cell .pod-photo__zoom");
     expect(mockApp).toContain("Fill trade");
     expect(mockApp).toContain('"Pick player"');

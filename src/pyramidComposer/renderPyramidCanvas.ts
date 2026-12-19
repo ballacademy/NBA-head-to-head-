@@ -49,6 +49,11 @@ import {
   PYR_CELL_STUD,
   PYR_DEFAULT_ROWS,
   PYR_FIELD,
+  PYR_FIELD_DOT,
+  PYR_FIELD_DOT_INK,
+  PYR_FIELD_DOT_R,
+  PYR_FIELD_GRID,
+  PYR_FIELD_GRID_INK,
   PYR_FIELD_LIFT,
   PYR_NAME_BAR,
   PYR_NAME_BAR_BOTTOM,
@@ -187,9 +192,9 @@ const paintObsidianField = (
   lift.addColorStop(1, PYR_FIELD);
   context.fillStyle = lift;
   context.fillRect(0, 0, width, height);
-  const cell = 48 * scale;
+  const cell = PYR_FIELD_GRID * scale;
   context.save();
-  context.strokeStyle = "rgba(255,255,255,0.035)";
+  context.strokeStyle = PYR_FIELD_GRID_INK;
   context.lineWidth = Math.max(0.5, scale * 0.5);
   context.beginPath();
   for (let x = 0; x <= width + cell; x += cell) {
@@ -201,6 +206,16 @@ const paintObsidianField = (
     context.lineTo(width, y);
   }
   context.stroke();
+  const step = PYR_FIELD_DOT * scale;
+  const radius = PYR_FIELD_DOT_R * scale;
+  context.fillStyle = PYR_FIELD_DOT_INK;
+  for (let y = step / 2; y <= height + step; y += step) {
+    for (let x = step / 2; x <= width + step; x += step) {
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.fill();
+    }
+  }
   context.restore();
 };
 
