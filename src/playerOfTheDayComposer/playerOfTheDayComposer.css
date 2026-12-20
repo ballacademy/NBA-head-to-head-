@@ -194,6 +194,14 @@
   overflow: hidden;
 }
 
+.pod-card.is-empty-slot {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.pod-card.is-empty-slot .pod-photo {
+  border-radius: var(--card-radius);
+}
+
 .pod-photo-stack {
   position: relative;
   min-height: 0;

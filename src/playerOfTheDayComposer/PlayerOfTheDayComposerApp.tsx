@@ -74,6 +74,8 @@ import {
   isPotdDraft,
   patchCard,
   potdNightHeading,
+  POTD_ABSTAIN_ARIA,
+  POTD_ABSTAIN_LABEL,
   potdPickerHeading,
   potdPickerSuggestions,
   potdSlotLabel,
@@ -189,6 +191,14 @@ export function PlayerOfTheDayComposerApp() {
   }, [brand, title, date, cards, showBa, wlColor, hydrated]);
 
   const closePicker = useCallback(() => setActiveIndex(null), []);
+
+  const abstainSlot = (index: number) => {
+    push(cards);
+    setCards((current) => clearCard(current, index));
+    setPhotoTarget(index);
+    setActiveIndex(null);
+    setStatus("Abstained — no player in that slot.");
+  };
 
   const handleExport = async (
     filename?: string,
@@ -523,21 +533,43 @@ export function PlayerOfTheDayComposerApp() {
           >
             Add both to board
           </button>
+          {cards.map((card, index) => {
+            const side = potdSlotLabel(index, cards.length).replace(" card", "");
+            const filled = Boolean(card.playerId);
+            return (
+              <div
+                key={`slot-${index}`}
+                className="sc-look"
+                role="group"
+                aria-label={`${side} player`}
+              >
+                <span className="sc-look__label">{side}</span>
+                <button
+                  type="button"
+                  className="sc-chip"
+                  aria-label={
+                    filled ? `Change ${side.toLowerCase()} player` : `Pick ${side.toLowerCase()} player`
+                  }
+                  onClick={() => {
+                    setPhotoTarget(index);
+                    setActiveIndex(index);
+                  }}
+                >
+                  {filled ? "Change player" : "Pick player"}
+                </button>
+                <button
+                  type="button"
+                  className="sc-chip"
+                  aria-label={POTD_ABSTAIN_ARIA}
+                  onClick={() => abstainSlot(index)}
+                >
+                  {POTD_ABSTAIN_LABEL}
+                </button>
+              </div>
+            );
+          })}
           <div className="sc-look sc-hud-full-only" role="group" aria-label="Slots">
             <span className="sc-look__label">Slots</span>
-            {cards.map((_, index) => (
-              <button
-                key={`slot-${index}`}
-                type="button"
-                className="sc-chip"
-                onClick={() => {
-                  setPhotoTarget(index);
-                  setActiveIndex(index);
-                }}
-              >
-                {potdSlotLabel(index, cards.length).replace(" card", "")}
-              </button>
-            ))}
             <button
               type="button"
               className="sc-chip"
@@ -822,6 +854,9 @@ export function PlayerOfTheDayComposerApp() {
           hint="Sort Points reorders Last night’s / tonight’s best by that night’s PTS. Season PPG stays in the dim catalog below. Search shrinks the gold strip."
           currentId={currentId}
           usedLabels={usedPlayerIds(cards)}
+          clearLabel={POTD_ABSTAIN_LABEL}
+          clearAriaLabel={POTD_ABSTAIN_ARIA}
+          showClearChip
           simple={hudMode === "simple"}
           suggested={potdPickerSuggestions(nightBest)}
           suggestedHeading={potdNightHeading(
@@ -839,11 +874,7 @@ export function PlayerOfTheDayComposerApp() {
           onPick={(playerId) => {
             void handlePick(playerId);
           }}
-          onClear={() => {
-            push(cards);
-            setCards((current) => clearCard(current, activeIndex));
-            setActiveIndex(null);
-          }}
+          onClear={() => abstainSlot(activeIndex)}
           onClose={closePicker}
         />
       ) : null}

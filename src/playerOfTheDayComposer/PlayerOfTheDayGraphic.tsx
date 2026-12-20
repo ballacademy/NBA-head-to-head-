@@ -17,6 +17,7 @@ import { getTeam } from "../standingsComposer/teams";
 import { PhotoFrame } from "./PhotoFrame";
 import { POTD_STAT_FIELDS, statsFillForTeam } from "./playerOfTheDayLayout";
 import {
+  isPotdCardEmpty,
   potdResultFromDisplay,
   potdResultLineDisplay,
   potdResultOutcome,
@@ -168,6 +169,7 @@ export const PlayerOfTheDayGraphic = forwardRef<
         {cards.map((card, index) => {
           const team = getTeam(card.teamId);
           const empty = !card.photoSrc;
+          const abstained = isPotdCardEmpty(card);
           const lines = composerNameLines(
             card.firstName,
             card.lastName,
@@ -176,7 +178,9 @@ export const PlayerOfTheDayGraphic = forwardRef<
           return (
             <section
               key={`pod-card-${index}`}
-              className="pod-card"
+              className={["pod-card", abstained ? "is-empty-slot" : ""]
+                .filter(Boolean)
+                .join(" ")}
               style={
                 {
                   ["--team-fill" as string]: statsFillForTeam(card.teamId),
@@ -213,7 +217,7 @@ export const PlayerOfTheDayGraphic = forwardRef<
                   />
                 ) : null}
               </div>
-              {card.playerId ? (
+              {card.playerId && !abstained ? (
               <div className="pod-stats">
                 {team ? (
                   <div className="pod-stats__logo">
@@ -240,7 +244,7 @@ export const PlayerOfTheDayGraphic = forwardRef<
                 </div>
               </div>
               ) : null}
-              {card.playerId ? (
+              {card.playerId && !abstained ? (
               <div className="pod-result">
                 {wlColor && potdResultOutcome(card.result) ? (
                   <span
@@ -272,6 +276,7 @@ export const PlayerOfTheDayGraphic = forwardRef<
                 />
               </div>
               ) : null}
+              {abstained ? null : (
               <button
                 type="button"
                 className="pod-name"
@@ -293,6 +298,7 @@ export const PlayerOfTheDayGraphic = forwardRef<
                   <span className="pod-name__empty" />
                 )}
               </button>
+              )}
             </section>
           );
         })}

@@ -74,6 +74,7 @@ import {
 } from "./playerOfTheDayLayout";
 import {
   POTD_TITLE_TRACK,
+  isPotdCardEmpty,
   photoRotate,
   photoZoom,
   potdResultChipFill,
@@ -304,7 +305,7 @@ export const renderPlayerOfTheDayCanvas = async (
   const nameH = POTD_NAME_H * s;
   const resultH = POTD_RESULT_H * s;
   const statsH = POTD_STATS_H * s;
-  const photoH = bodyH - nameH - resultH - statsH;
+  const filledPhotoH = bodyH - nameH - resultH - statsH;
   const cardCount = input.cards.length;
 
   for (let index = 0; index < cardCount; index += 1) {
@@ -312,13 +313,18 @@ export const renderPlayerOfTheDayCanvas = async (
     const x = potdCardX(index, cardCount) * s;
     const w = potdCardW(cardCount) * s;
     const photoY = bodyTop;
-    const statsY = photoY + photoH;
+    const radius = POTD_CARD_RADIUS * s;
+    const cardH = bodyH;
+    const empty = isPotdCardEmpty(card);
+    const photoH = empty ? cardH : filledPhotoH;
+    const statsY = photoY + filledPhotoH;
     const resultY = statsY + statsH;
     const nameY = resultY + resultH;
     const fill = statsFillForTeam(card.teamId);
     const team = getTeam(card.teamId);
-    const radius = POTD_CARD_RADIUS * s;
-    const cardH = nameY + nameH - photoY;
+    const photoRadii = empty
+      ? radius
+      : ([radius, radius, 0, 0] as const);
 
     context.save();
     context.beginPath();
@@ -328,12 +334,13 @@ export const renderPlayerOfTheDayCanvas = async (
     context.save();
     context.filter = canvasGradeFilter(input.photoGrade);
     context.beginPath();
-    addRoundRectPath(context, x, photoY, w, photoH, [radius, radius, 0, 0]);
+    addRoundRectPath(context, x, photoY, w, photoH, photoRadii);
     context.clip();
     context.fillStyle = "#111";
     context.fillRect(x, photoY, w, photoH);
     const photoLine =
       input.look === "none" ? 0 : Math.max(2, POTD_PHOTO_BORDER * s);
+    const innerR = Math.max(0, radius - photoLine);
     context.beginPath();
     addRoundRectPath(
       context,
@@ -341,7 +348,7 @@ export const renderPlayerOfTheDayCanvas = async (
       photoY + photoLine,
       w - photoLine * 2,
       photoH - photoLine * 2,
-      [Math.max(0, radius - photoLine), Math.max(0, radius - photoLine), 0, 0],
+      empty ? innerR : ([innerR, innerR, 0, 0] as const),
     );
     context.clip();
     if (card.photoSrc) {
@@ -381,6 +388,14 @@ export const renderPlayerOfTheDayCanvas = async (
     context.restore();
     applyPhotoGrade(context, x, photoY, w, photoH, input.photoGrade);
     paintPotdPhotoBorder(context, x, photoY, w, photoH, s, input.look);
+
+    if (empty) {
+      if (input.purpleFlair) {
+        paintPurpleInnerHairline(context, x, photoY, w, photoH, s, input.look);
+      }
+      context.restore();
+      continue;
+    }
 
     if (card.playerId) {
       context.font = `900 ${POTD_TOTAL_SIZE * s}px ${POSTER_FONT}`;

@@ -26,7 +26,11 @@ import {
   POTD_WL_WIN,
   applyPlayerPick,
   blankStats,
+  clearCard,
   isEmptyPotdTitle,
+  isPotdCardEmpty,
+  POTD_ABSTAIN_ARIA,
+  POTD_ABSTAIN_LABEL,
   withPotdTitleQuestion,
   landCarriedPotdPlayer,
   clampPan,
@@ -187,6 +191,32 @@ describe("player of the day state", () => {
     expect(left?.total).toBe("");
     expect(left?.stats).toEqual(blankStats());
     expect(right?.stats.pts).toBe("—");
+    expect(isPotdCardEmpty(left!)).toBe(true);
+    expect(POTD_ABSTAIN_LABEL).toBe("No player");
+    expect(POTD_ABSTAIN_ARIA).toBe("Abstain, no player");
+  });
+
+  it("abstains one POTD slot without touching the other vote or inventing a ghost", () => {
+    const luka = getPlayer("3945274")!;
+    const jokic = getPlayer("3112335")!;
+    const filled = applyPlayerPick(
+      applyPlayerPick(createEmptyCards(), 0, luka, null),
+      1,
+      jokic,
+      null,
+    );
+    expect(filled[0]?.playerId).toBe("3945274");
+    expect(filled[1]?.playerId).toBe("3112335");
+    const abstained = clearCard(filled, 1);
+    expect(isPotdCardEmpty(abstained[1]!)).toBe(true);
+    expect(abstained[1]?.firstName).toBe("");
+    expect(abstained[1]?.lastName).toBe("");
+    expect(abstained[1]?.photoSrc).toBeNull();
+    expect(abstained[1]?.stats).toEqual(blankStats());
+    expect(abstained[1]?.result).toBe("");
+    expect(abstained[0]?.playerId).toBe("3945274");
+    expect(abstained[0]?.lastName).toBe(filled[0]?.lastName);
+    expect(isEmptyPotdTitle(DEFAULT_POTD_TITLE)).toBe(true);
   });
 
   it("replaces a custom photo only after upload, and pans inside the frame", () => {

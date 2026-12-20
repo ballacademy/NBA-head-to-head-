@@ -54,6 +54,9 @@ interface PlayerPickerProps {
   currentId?: string | null;
   usedLabels: Record<string, string>;
   clearLabel?: string;
+  clearAriaLabel?: string;
+  /** Toolbar chip next to Blank person (POTD abstain / No player). */
+  showClearChip?: boolean;
   /** When set, the picker is locked to this club’s roster. */
   lockedTeam?: string;
   /** Board-level filters for the player tier list. Search still runs here. */
@@ -102,6 +105,8 @@ export function PlayerPicker({
   currentId = null,
   usedLabels,
   clearLabel = "Clear slot",
+  clearAriaLabel,
+  showClearChip = false,
   lockedTeam,
   lockedFilters,
   rosterPlayers,
@@ -157,7 +162,6 @@ export function PlayerPicker({
   });
   const [depthReady, setDepthReady] = useState(isEveryTeamRostersReady);
   const boardFilters = lockedFilters ?? localFilters;
-  const filled = Boolean(currentId);
   const hideBoardFilters = Boolean(lockedFilters);
   const applySort = (next: PlayerPickerSort) => {
     setSort(next);
@@ -463,6 +467,16 @@ export function PlayerPicker({
             >
               Blank person
             </button>
+            {onClear && showClearChip ? (
+              <button
+                type="button"
+                className="sc-chip"
+                aria-label={clearAriaLabel ?? clearLabel}
+                onClick={() => onClear()}
+              >
+                {clearLabel}
+              </button>
+            ) : null}
             {hideBoardFilters ? null : (
               <button
                 type="button"
@@ -763,7 +777,8 @@ export function PlayerPicker({
             type="button"
             className="sc-btn sc-btn--ghost"
             onClick={() => onClear?.()}
-            disabled={!filled || !onClear}
+            disabled={!onClear}
+            aria-label={clearAriaLabel ?? clearLabel}
           >
             {clearLabel}
           </button>

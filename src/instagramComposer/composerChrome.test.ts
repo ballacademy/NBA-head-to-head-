@@ -706,6 +706,18 @@ describe("composer chrome", () => {
     expect(potdGraphic).toContain("pod-wl-chip is-win");
     expect(potdGraphic).toContain("pod-wl-chip is-loss");
     expect(potdGraphic).toContain("is-3up");
+    expect(potdGraphic).toContain("is-empty-slot");
+    expect(potdGraphic).toContain("isPotdCardEmpty");
+    expect(potdCanvas).toContain("isPotdCardEmpty");
+    expect(potdCanvas).toContain("if (empty)");
+    expect(readFileSync(
+      join(root, "playerOfTheDayComposer/playerOfTheDayComposer.css"),
+      "utf8",
+    )).toContain(".pod-card.is-empty-slot");
+    expect(readFileSync(
+      join(root, "playerOfTheDayComposer/playerOfTheDayComposer.css"),
+      "utf8",
+    )).toContain(".pod-board.is-exporting .pod-photo__tools");
     expect(potdCanvas).toContain("paintWlChip");
     expect(potdCanvas).toContain("potdResultChipFill");
     expect(potdCanvas).toContain("wlColor?: boolean");
@@ -1120,6 +1132,10 @@ describe("composer chrome", () => {
     expect(potdApp).toContain("sc-hud-full-only");
     expect(potdApp).toContain("landCarriedPotdPlayer");
     expect(potdApp).toContain("FILLED_POTD_TITLE");
+    expect(potdApp).toContain("Change player");
+    expect(potdApp).toContain("POTD_ABSTAIN_LABEL");
+    expect(potdApp).toContain("showClearChip");
+    expect(potdApp).toContain("abstainSlot");
     const compareHud = readFileSync(
       join(root, "compareComposer/CompareComposerApp.tsx"),
       "utf8",
@@ -1131,6 +1147,8 @@ describe("composer chrome", () => {
     );
     expect(picker).toContain("onJumpLastNight");
     expect(picker).toContain("Blank person");
+    expect(picker).toContain("showClearChip");
+    expect(picker).toContain("clearAriaLabel");
     expect(picker).toContain("newBlankPersonId");
     expect(picker).toContain("includeCoaches = true");
     expect(picker).toContain("filterSuggestedPickerRows");
