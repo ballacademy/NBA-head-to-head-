@@ -213,7 +213,7 @@ export const PlayerOfTheDayGraphic = forwardRef<
                   }
                   onPick={() => onPick(index)}
                 />
-                {card.playerId ? (
+                {card.playerId && !abstained ? (
                   <input
                     className="pod-total"
                     value={`TOTAL: ${card.total}`}
@@ -296,7 +296,7 @@ export const PlayerOfTheDayGraphic = forwardRef<
                     <TeamLogo src={team.logoSrc} label="" cover />
                   </div>
                 ) : null}
-                {card.lastName || card.firstName ? (
+                {abstained || card.lastName || card.firstName ? (
                   <>
                     {lines.given ? (
                       <p className="pod-name__line">{lines.given}</p>

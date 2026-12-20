@@ -1145,6 +1145,8 @@ describe("composer chrome", () => {
     expect(potdApp).toContain("POTD_ABSTAIN_LABEL");
     expect(potdApp).toContain("showClearChip");
     expect(potdApp).toContain("abstainSlot");
+    expect(potdApp).toContain("isBlankPersonId");
+    expect(potdApp).toContain("coercePotdAbstainCard");
     const compareHud = readFileSync(
       join(root, "compareComposer/CompareComposerApp.tsx"),
       "utf8",

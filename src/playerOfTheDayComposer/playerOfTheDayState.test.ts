@@ -26,6 +26,7 @@ import {
   POTD_WL_WIN,
   applyPlayerPick,
   blankStats,
+  coercePotdAbstainCard,
   clearCard,
   isEmptyPotdTitle,
   isPotdCardAbstained,
@@ -222,6 +223,28 @@ describe("player of the day state", () => {
     expect(abstained[0]?.lastName).toBe(filled[0]?.lastName);
     expect(isEmptyPotdTitle(DEFAULT_POTD_TITLE)).toBe(true);
     expect(POTD_ABSTAIN_NAME).toBe("ABSTAIN");
+  });
+
+  it("turns Blank person into an ABSTAIN vote instead of a zero-stat ghost", () => {
+    const luka = getPlayer("3945274")!;
+    const cards = applyPlayerPick(createEmptyCards(), 0, luka, null);
+    const blank = getPlayer("blank-test")!;
+    const next = applyPlayerPick(cards, 1, blank, null);
+    expect(isPotdCardAbstained(next[1]!)).toBe(true);
+    expect(next[1]?.lastName).toBe(POTD_ABSTAIN_NAME);
+    expect(next[1]?.playerId).toBeNull();
+    expect(next[1]?.photoSrc).toBeNull();
+    expect(next[1]?.stats).toEqual(blankStats());
+    expect(next[0]?.playerId).toBe("3945274");
+    const ghost = {
+      ...createEmptyCards()[1]!,
+      playerId: "blank-old",
+      total: "0",
+      stats: emptyStats(),
+    };
+    expect(isPotdCardAbstained(ghost)).toBe(true);
+    expect(coercePotdAbstainCard(ghost).lastName).toBe(POTD_ABSTAIN_NAME);
+    expect(coercePotdAbstainCard(ghost).playerId).toBeNull();
   });
 
   it("replaces a custom photo only after upload, and pans inside the frame", () => {

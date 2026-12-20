@@ -1,3 +1,4 @@
+import { isBlankPersonId } from "../instagramComposer/blankPerson";
 import { splitComposerPersonName as splitPlayerName } from "../instagramComposer/composerNameStyle";
 import { splitBalancedTitle } from "../instagramComposer/titleLayout";
 import {
@@ -286,10 +287,24 @@ export const createEmptyCard = (): PotdCard => ({
 export const isPotdCardEmpty = (card: PotdCard) =>
   !card.playerId && !card.photoSrc && !card.firstName && !card.lastName;
 
-export const isPotdCardAbstained = (card: PotdCard) =>
-  !card.playerId &&
-  !card.firstName.trim() &&
-  card.lastName.trim().toUpperCase() === POTD_ABSTAIN_NAME;
+const isNamelessPotdCard = (card: PotdCard) =>
+  !card.firstName.trim() && !card.lastName.trim();
+
+/** Blank-person / No-player vote — empty mug, ABSTAIN on the name plate. */
+export const isPotdCardAbstained = (card: PotdCard) => {
+  if (card.lastName.trim().toUpperCase() === POTD_ABSTAIN_NAME && !card.firstName.trim()) {
+    return true;
+  }
+  if (isBlankPersonId(card.playerId) && isNamelessPotdCard(card)) {
+    return true;
+  }
+  return Boolean(
+    card.playerId && isNamelessPotdCard(card) && !card.photoSrc,
+  );
+};
+
+export const coercePotdAbstainCard = (card: PotdCard): PotdCard =>
+  isPotdCardAbstained(card) ? createAbstainedCard() : card;
 
 export const createAbstainedCard = (): PotdCard => ({
   ...createEmptyCard(),
@@ -457,6 +472,9 @@ export const applyPlayerPick = (
   if (index < 0 || index >= cards.length) {
     return cards;
   }
+  if (isBlankPersonId(player.id) || !player.name.trim()) {
+    return clearCard(cards, index);
+  }
   const next = cards.map((card, cardIndex) =>
     cardIndex === index
       ? fillCardFromPlayer(player, game, card, total, keepCustomPhoto)
@@ -476,7 +494,7 @@ export const landCarriedPotdPlayer = (
   playerId: string | null | undefined,
 ): PotdCard[] => {
   const id = playerId?.trim();
-  if (!id) {
+  if (!id || isBlankPersonId(id)) {
     return cards;
   }
   const index = cards.findIndex((card) => !card.playerId);

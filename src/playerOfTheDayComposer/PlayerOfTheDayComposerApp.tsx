@@ -30,6 +30,7 @@ import {
 } from "../instagramComposer/titleLayout";
 import { readJson, writeJson } from "../lib/browserStorage";
 import { PlayerPicker } from "../tierListComposer/PlayerPicker";
+import { isBlankPersonId } from "../instagramComposer/blankPerson";
 import { getPlayer } from "../tierListComposer/nbaActivePlayers";
 import { showComposerToast } from "../instagramComposer/composerFillToast";
 import { fetchRecentGames, formatDateLabel, type LastGame } from "./lastGame";
@@ -61,6 +62,7 @@ import {
   applyLeaderboardTotals,
   applyPlayerPick,
   cardPlayerName,
+  coercePotdAbstainCard,
   FILLED_POTD_TITLE,
   withPotdTitleQuestion,
   fillPotdFromStandouts,
@@ -109,7 +111,9 @@ const loadDraft = (): PotdDraft => {
     return {
       ...stored,
       title: withPotdTitleQuestion(stored.title),
-      cards: landCarriedPotdPlayers(stored.cards, carriedPlayerIds()),
+      cards: landCarriedPotdPlayers(stored.cards, carriedPlayerIds()).map(
+        coercePotdAbstainCard,
+      ),
     };
   }
   const empty = defaultPotdDraft();
@@ -343,6 +347,10 @@ export function PlayerOfTheDayComposerApp() {
     }
     const player = getPlayer(playerId);
     if (!player) {
+      return;
+    }
+    if (isBlankPersonId(player.id) || !player.name.trim()) {
+      abstainSlot(activeIndex);
       return;
     }
     const standout = nightBest.find((row) => row.athleteId === playerId);
@@ -624,7 +632,7 @@ export function PlayerOfTheDayComposerApp() {
             setBrand(next.brand);
             setTitle(withPotdTitleQuestion(next.title));
             setDate(next.date);
-            setCards(next.cards);
+            setCards(next.cards.map(coercePotdAbstainCard));
             setShowBa(next.showBa === true);
             setWlColor(next.wlColor === true);
             setStatus("Loaded named graphic.");
