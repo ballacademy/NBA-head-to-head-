@@ -28,9 +28,11 @@ import {
   blankStats,
   clearCard,
   isEmptyPotdTitle,
+  isPotdCardAbstained,
   isPotdCardEmpty,
   POTD_ABSTAIN_ARIA,
   POTD_ABSTAIN_LABEL,
+  POTD_ABSTAIN_NAME,
   withPotdTitleQuestion,
   landCarriedPotdPlayer,
   clampPan,
@@ -208,15 +210,18 @@ describe("player of the day state", () => {
     expect(filled[0]?.playerId).toBe("3945274");
     expect(filled[1]?.playerId).toBe("3112335");
     const abstained = clearCard(filled, 1);
-    expect(isPotdCardEmpty(abstained[1]!)).toBe(true);
+    expect(isPotdCardEmpty(abstained[1]!)).toBe(false);
+    expect(isPotdCardAbstained(abstained[1]!)).toBe(true);
     expect(abstained[1]?.firstName).toBe("");
-    expect(abstained[1]?.lastName).toBe("");
+    expect(abstained[1]?.lastName).toBe(POTD_ABSTAIN_NAME);
     expect(abstained[1]?.photoSrc).toBeNull();
+    expect(abstained[1]?.playerId).toBeNull();
     expect(abstained[1]?.stats).toEqual(blankStats());
     expect(abstained[1]?.result).toBe("");
     expect(abstained[0]?.playerId).toBe("3945274");
     expect(abstained[0]?.lastName).toBe(filled[0]?.lastName);
     expect(isEmptyPotdTitle(DEFAULT_POTD_TITLE)).toBe(true);
+    expect(POTD_ABSTAIN_NAME).toBe("ABSTAIN");
   });
 
   it("replaces a custom photo only after upload, and pans inside the frame", () => {

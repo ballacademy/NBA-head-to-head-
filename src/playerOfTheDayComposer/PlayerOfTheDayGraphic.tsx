@@ -17,7 +17,9 @@ import { getTeam } from "../standingsComposer/teams";
 import { PhotoFrame } from "./PhotoFrame";
 import { POTD_STAT_FIELDS, statsFillForTeam } from "./playerOfTheDayLayout";
 import {
+  isPotdCardAbstained,
   isPotdCardEmpty,
+  POTD_ABSTAIN_NAME,
   potdResultFromDisplay,
   potdResultLineDisplay,
   potdResultOutcome,
@@ -169,16 +171,23 @@ export const PlayerOfTheDayGraphic = forwardRef<
         {cards.map((card, index) => {
           const team = getTeam(card.teamId);
           const empty = !card.photoSrc;
-          const abstained = isPotdCardEmpty(card);
-          const lines = composerNameLines(
-            card.firstName,
-            card.lastName,
-            nameStyle,
-          );
+          const vacant = isPotdCardEmpty(card);
+          const abstained = isPotdCardAbstained(card);
+          const lines = abstained
+            ? { given: "", family: POTD_ABSTAIN_NAME }
+            : composerNameLines(
+                card.firstName,
+                card.lastName,
+                nameStyle,
+              );
           return (
             <section
               key={`pod-card-${index}`}
-              className={["pod-card", abstained ? "is-empty-slot" : ""]
+              className={[
+                "pod-card",
+                vacant ? "is-empty-slot" : "",
+                abstained ? "is-abstain" : "",
+              ]
                 .filter(Boolean)
                 .join(" ")}
               style={
@@ -276,13 +285,13 @@ export const PlayerOfTheDayGraphic = forwardRef<
                 />
               </div>
               ) : null}
-              {abstained ? null : (
+              {vacant ? null : (
               <button
                 type="button"
                 className="pod-name"
                 onClick={() => onPick(index)}
               >
-                {team ? (
+                {team && !abstained ? (
                   <div className="pod-name__logo">
                     <TeamLogo src={team.logoSrc} label="" cover />
                   </div>

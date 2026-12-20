@@ -15,7 +15,6 @@ import { useComposerStatsSample } from "../instagramComposer/composerStatsSample
 import {
   copyGraphicCaption,
   graphicCaption,
-  stripCaptionName,
 } from "../instagramComposer/graphicCaption";
 import { KeepCustomPhotoDialog } from "../instagramComposer/KeepCustomPhotoDialog";
 import { keepComposerPhotos } from "../instagramComposer/composerPhotos";
@@ -675,7 +674,7 @@ export function PlayerOfTheDayComposerApp() {
               void copyGraphicCaption(
                 graphicCaption(
                   title,
-                  cards.map(stripCaptionName).filter(Boolean),
+                  cards.map(cardPlayerName).filter(Boolean),
                   [date],
                 ),
               ).then(

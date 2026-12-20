@@ -56,6 +56,7 @@ export const POTD_SLOT_LABELS_2 = ["Left card", "Right card"] as const;
 export const POTD_SLOT_LABELS_3 = ["Left card", "Middle card", "Right card"] as const;
 export const POTD_ABSTAIN_LABEL = "No player";
 export const POTD_ABSTAIN_ARIA = "Abstain, no player";
+export const POTD_ABSTAIN_NAME = "ABSTAIN";
 /** Dark mint/coral chip fills — white letter, readable on team-color bars. */
 export const POTD_WL_WIN = "#1B8F5A";
 export const POTD_WL_LOSS = "#B84A4A";
@@ -281,9 +282,19 @@ export const createEmptyCard = (): PotdCard => ({
   result: "",
 });
 
-/** Empty photo-first / abstain — no leftover name, stats, or mug. */
+/** Never-picked empty photo-first — no leftover name, stats, or mug. */
 export const isPotdCardEmpty = (card: PotdCard) =>
   !card.playerId && !card.photoSrc && !card.firstName && !card.lastName;
+
+export const isPotdCardAbstained = (card: PotdCard) =>
+  !card.playerId &&
+  !card.firstName.trim() &&
+  card.lastName.trim().toUpperCase() === POTD_ABSTAIN_NAME;
+
+export const createAbstainedCard = (): PotdCard => ({
+  ...createEmptyCard(),
+  lastName: POTD_ABSTAIN_NAME,
+});
 
 export const createEmptyCards = (count = POTD_CARD_COUNT): PotdCard[] =>
   Array.from({ length: parsePotdCardCount(count) }, createEmptyCard);
@@ -490,7 +501,7 @@ export const clearCard = (cards: PotdCard[], index: number): PotdCard[] => {
     return cards;
   }
   const next = cards.slice();
-  next[index] = createEmptyCard();
+  next[index] = createAbstainedCard();
   return next;
 };
 
@@ -536,8 +547,12 @@ export const usedPlayerIds = (cards: PotdCard[]) => {
 
 export const playerForCard = (card: PotdCard) => getPlayer(card.playerId);
 
-export const cardPlayerName = (card: PotdCard) =>
-  `${card.firstName} ${card.lastName}`.replace(/\s+/g, " ").trim();
+export const cardPlayerName = (card: PotdCard) => {
+  if (isPotdCardAbstained(card)) {
+    return "";
+  }
+  return `${card.firstName} ${card.lastName}`.replace(/\s+/g, " ").trim();
+};
 
 export const leaderboardTotalForName = (name: string) =>
   String(winsForName(name, readLeaderboardDraft().entries));

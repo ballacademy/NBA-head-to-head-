@@ -74,7 +74,9 @@ import {
 } from "./playerOfTheDayLayout";
 import {
   POTD_TITLE_TRACK,
+  isPotdCardAbstained,
   isPotdCardEmpty,
+  POTD_ABSTAIN_NAME,
   photoRotate,
   photoZoom,
   potdResultChipFill,
@@ -316,10 +318,11 @@ export const renderPlayerOfTheDayCanvas = async (
     const radius = POTD_CARD_RADIUS * s;
     const cardH = bodyH;
     const empty = isPotdCardEmpty(card);
-    const photoH = empty ? cardH : filledPhotoH;
+    const abstained = isPotdCardAbstained(card);
+    const photoH = empty ? cardH : abstained ? bodyH - nameH : filledPhotoH;
     const statsY = photoY + filledPhotoH;
     const resultY = statsY + statsH;
-    const nameY = resultY + resultH;
+    const nameY = abstained ? photoY + photoH : resultY + resultH;
     const fill = statsFillForTeam(card.teamId);
     const team = getTeam(card.teamId);
     const photoRadii = empty
@@ -392,6 +395,42 @@ export const renderPlayerOfTheDayCanvas = async (
     if (empty) {
       if (input.purpleFlair) {
         paintPurpleInnerHairline(context, x, photoY, w, photoH, s, input.look);
+      }
+      context.restore();
+      continue;
+    }
+
+    if (abstained) {
+      context.fillStyle = "#0a0a0a";
+      context.fillRect(x, nameY, w, nameH);
+      context.save();
+      clipToInnerFrame(context, x, nameY, w, nameH, s, input.look);
+      const nameShade = context.createLinearGradient(x, nameY, x, nameY + nameH);
+      nameShade.addColorStop(0, "rgba(0, 0, 0, 0.42)");
+      nameShade.addColorStop(1, "rgba(0, 0, 0, 0.82)");
+      context.fillStyle = nameShade;
+      context.fillRect(x, nameY, w, nameH);
+      context.font = `900 ${potdNameSize(cardCount) * s}px ${POSTER_FONT}`;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      setLetterSpacing(context, 0.04 * potdNameSize(cardCount) * s);
+      context.lineJoin = "round";
+      context.strokeStyle = "#000";
+      context.lineWidth = 4.2 * s;
+      context.fillStyle = "#fff";
+      context.strokeText(POTD_ABSTAIN_NAME, x + w / 2, nameY + nameH * 0.55);
+      context.fillText(POTD_ABSTAIN_NAME, x + w / 2, nameY + nameH * 0.55);
+      setLetterSpacing(context, 0);
+      context.restore();
+      paintPotdPlateBorder(context, x, nameY, w, nameH, s, input.look, [
+        0,
+        0,
+        radius,
+        radius,
+      ]);
+      if (input.purpleFlair) {
+        paintPurpleInnerHairline(context, x, photoY, w, photoH, s, input.look);
+        paintPurpleInnerHairline(context, x, nameY, w, nameH, s, input.look);
       }
       context.restore();
       continue;

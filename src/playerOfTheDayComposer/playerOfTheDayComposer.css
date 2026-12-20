@@ -202,6 +202,10 @@
   border-radius: var(--card-radius);
 }
 
+.pod-card.is-abstain {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
 .pod-photo-stack {
   position: relative;
   min-height: 0;

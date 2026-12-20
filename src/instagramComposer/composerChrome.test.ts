@@ -707,13 +707,22 @@ describe("composer chrome", () => {
     expect(potdGraphic).toContain("pod-wl-chip is-loss");
     expect(potdGraphic).toContain("is-3up");
     expect(potdGraphic).toContain("is-empty-slot");
+    expect(potdGraphic).toContain("is-abstain");
     expect(potdGraphic).toContain("isPotdCardEmpty");
+    expect(potdGraphic).toContain("isPotdCardAbstained");
+    expect(potdGraphic).toContain("POTD_ABSTAIN_NAME");
     expect(potdCanvas).toContain("isPotdCardEmpty");
+    expect(potdCanvas).toContain("isPotdCardAbstained");
+    expect(potdCanvas).toContain("POTD_ABSTAIN_NAME");
     expect(potdCanvas).toContain("if (empty)");
     expect(readFileSync(
       join(root, "playerOfTheDayComposer/playerOfTheDayComposer.css"),
       "utf8",
     )).toContain(".pod-card.is-empty-slot");
+    expect(readFileSync(
+      join(root, "playerOfTheDayComposer/playerOfTheDayComposer.css"),
+      "utf8",
+    )).toContain(".pod-card.is-abstain");
     expect(readFileSync(
       join(root, "playerOfTheDayComposer/playerOfTheDayComposer.css"),
       "utf8",
