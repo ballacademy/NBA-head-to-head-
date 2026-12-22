@@ -618,6 +618,8 @@ describe("composer chrome", () => {
     expect(canvas).toContain("ET_STAT_SIZE * scale");
     expect(css).toContain(".et-cell__stat");
     expect(css).toContain("calc(19 * var(--u))");
+    expect(css).toContain(".et-headshot.is-coach-stamp");
+    expect(css).toContain("object-fit: contain");
   });
 
   it("drops the BALLACADEMY wordmark when BA is on and shrinks TOTW Plus logos", () => {
@@ -2223,6 +2225,8 @@ describe("composer chrome", () => {
     expect(pyramidCss).toContain("#0a0a0d");
     expect(pyramidCss).toContain("object-fit: cover");
     expect(pyramidCss).toContain('src*="/coaches/65/"');
+    expect(pyramidCss).toContain(".pod-photo.is-coach-stamp .pod-photo__img");
+    expect(pyramidCss).toContain("object-fit: contain");
     expect(pyramidCss).not.toContain("object-position: 50% 100%");
     expect(pyramidCss).not.toContain('url("/mvp-race-arena.jpg")');
     expect(pyramidCss).toContain("overflow: hidden");
@@ -2235,9 +2239,19 @@ describe("composer chrome", () => {
     expect(pyramidCss).toContain(".pyr-cell__backdrop");
     expect(pyramidGraphic).toContain("pyr-cell__backdrop");
     expect(pyramidGraphic).toContain("TeamLogo");
+    expect(pyramidGraphic).toContain("knockoutStamp");
     expect(pyramidCanvas).toContain("paintPyramidTeamFill");
     expect(pyramidCanvas).toContain("coverPanDraw");
+    expect(pyramidCanvas).toContain("containPanDraw");
+    expect(pyramidCanvas).toContain("knockoutCoachStampImage");
     expect(pyramidCanvas).toContain("drawCenteredLogo");
+    const playerHeadshot = readFileSync(
+      join(root, "tierListComposer/PlayerHeadshot.tsx"),
+      "utf8",
+    );
+    expect(playerHeadshot).toContain("knockoutCoachStampImage");
+    expect(playerHeadshot).toContain("is-coach-stamp");
+    expect(playerHeadshot).toContain("containPanDraw");
     expect(pyramidCanvas).not.toContain("drawCoveredLogo");
     expect(pyramidCanvas).toContain("everyTeamLogoBackdrop");
     expect(pyramidCanvas).toContain("PYR_NAME_BAR_TOP");

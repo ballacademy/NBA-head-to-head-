@@ -433,11 +433,34 @@ export const renderEveryTeamCanvas = async (
     } else if (cell.headshot || cell.partnerShot) {
       const shot = cell.headshot ?? cell.partnerShot;
       if (shot) {
-        const hx = inner.x - inner.w * 0.04;
-        const hy = inner.y - inner.h * 0.08;
-        drawCoverHeadshot(context, shot, hx, hy, inner.w * 1.08, inner.h * 1.1, {
-          silhouette: true,
-        });
+        const stamp =
+          (shot.naturalWidth || shot.width) === 65 &&
+          (shot.naturalHeight || shot.height) === 90;
+        if (stamp) {
+          drawCoverHeadshot(
+            context,
+            shot,
+            inner.x,
+            inner.y,
+            inner.w,
+            inner.h,
+            { silhouette: true },
+          );
+        } else {
+          const hx = inner.x - inner.w * 0.04;
+          const hy = inner.y - inner.h * 0.08;
+          drawCoverHeadshot(
+            context,
+            shot,
+            hx,
+            hy,
+            inner.w * 1.08,
+            inner.h * 1.1,
+            {
+              silhouette: true,
+            },
+          );
+        }
       }
     }
     context.restore();

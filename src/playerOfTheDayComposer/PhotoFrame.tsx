@@ -18,6 +18,10 @@ import {
   composerSlotFromPoint,
 } from "../instagramComposer/composerSlotSwap";
 import {
+  isCoachStampUrl,
+  useCoachStampPhoto,
+} from "../instagramComposer/coachStamp";
+import {
   clampPan,
   DEFAULT_CUSTOM_PAN,
   DEFAULT_HEADSHOT_PAN,
@@ -37,6 +41,9 @@ interface PhotoFrameProps {
   pop?: boolean;
   pickLabel?: string;
   changeLabel?: string;
+  className?: string;
+  /** Knock out ESPN 65×90 studio grey so a cell logo can sit behind the face. */
+  knockoutStamp?: boolean;
   onPan: (pan: PhotoPan) => void;
   onUpload: (dataUrl: string) => void;
   onUploadMany?: (dataUrls: string[]) => void;
@@ -117,6 +124,8 @@ export function PhotoFrame({
   pop = false,
   pickLabel = "Pick player",
   changeLabel = "Change player",
+  className,
+  knockoutStamp = false,
   onPan,
   onUpload,
   onUploadMany,
@@ -126,6 +135,9 @@ export function PhotoFrame({
   onActivate,
 }: PhotoFrameProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const stamp = knockoutStamp && isCoachStampUrl(src);
+  const knocked = useCoachStampPhoto(stamp ? src : null);
+  const photoSrc = stamp ? (knocked ?? src) : src;
   const panRef = useRef(pan);
   panRef.current = pan;
   const onPanRef = useRef(onPan);
@@ -276,6 +288,8 @@ export function PhotoFrame({
         custom ? "is-custom" : "",
         vignette ? "is-vignette" : "",
         pop ? "is-pop" : "",
+        stamp ? "is-coach-stamp" : "",
+        className,
       ]
         .filter(Boolean)
         .join(" ")}
@@ -405,12 +419,12 @@ export function PhotoFrame({
         );
       }}
     >
-      {src ? (
+      {photoSrc ? (
         <>
           <div className={PHOTO_SURFACE_CLASS}>
             <img
               className="pod-photo__img"
-              src={src}
+              src={photoSrc}
               alt=""
               draggable={false}
               style={{
@@ -427,7 +441,7 @@ export function PhotoFrame({
             <div className="pod-photo__pop-rim" aria-hidden="true">
               <img
                 className="pod-photo__img"
-                src={src}
+                src={photoSrc}
                 alt=""
                 draggable={false}
                 style={{

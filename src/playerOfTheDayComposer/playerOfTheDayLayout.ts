@@ -260,3 +260,28 @@ export const coverPanDraw = (
     dh,
   };
 };
+
+/** Full 65×90 stamp inside the square — logo watermark shows in the pad. */
+export const containPanDraw = (
+  imageW: number,
+  imageH: number,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  panX: number,
+  panY: number,
+  zoom = 1,
+) => {
+  const scale =
+    Math.min(w / Math.max(1, imageW), h / Math.max(1, imageH)) *
+    Math.max(1, zoom);
+  const dw = imageW * scale;
+  const dh = imageH * scale;
+  return {
+    dx: x + (w - dw) * Math.min(1, Math.max(0, panX)),
+    dy: y + (h - dh) * Math.min(1, Math.max(0, panY)),
+    dw,
+    dh,
+  };
+};

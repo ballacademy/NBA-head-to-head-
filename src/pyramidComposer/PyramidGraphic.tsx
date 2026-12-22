@@ -281,6 +281,7 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                         custom={slot.customPhoto}
                         empty={empty}
                         pop={false}
+                        knockoutStamp={Boolean(team)}
                         slotSwapEnabled={!exporting && Boolean(onSwap)}
                         onActivate={() => onHover?.(index)}
                         onPan={(pan) => onPan(index, pan)}

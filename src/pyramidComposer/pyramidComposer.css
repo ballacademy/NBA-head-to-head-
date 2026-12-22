@@ -280,6 +280,13 @@
   object-position: 50% 18%;
 }
 
+/* Stamp-only HCs: full 65×90 mug contained so the team mark shows behind. */
+.pyr-cell.has-team .pod-photo.is-coach-stamp .pod-photo__img,
+.pyr-cell.has-team .pod-photo__img[src*="/coaches/65/"] {
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
 .pyr-cell .pod-photo::after {
   content: "";
   position: absolute;

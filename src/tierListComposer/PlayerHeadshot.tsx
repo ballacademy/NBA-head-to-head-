@@ -1,8 +1,14 @@
 import { useEffect, useState } from "react";
 import {
+  isCoachStampUrl,
+  knockoutCoachStampImage,
+  useCoachStampPhoto,
+} from "../instagramComposer/coachStamp";
+import {
   headshotGlowPx,
   paintHeadshotSilhouette,
 } from "../instagramComposer/composerLook";
+import { containPanDraw } from "../playerOfTheDayComposer/playerOfTheDayLayout";
 
 interface PlayerHeadshotProps {
   src: string;
@@ -21,15 +27,19 @@ const collegeHeadshotUrl = (src: string) => {
 };
 
 export function PlayerHeadshot({ src, label, className }: PlayerHeadshotProps) {
+  const stamp = isCoachStampUrl(src);
+  const knocked = useCoachStampPhoto(stamp ? src : null);
   const [url, setUrl] = useState(src);
 
   useEffect(() => {
-    setUrl(src);
-  }, [src]);
+    setUrl(stamp ? (knocked ?? src) : src);
+  }, [src, stamp, knocked]);
 
   return (
     <img
-      className={["tl-headshot", className].filter(Boolean).join(" ")}
+      className={["tl-headshot", className, stamp ? "is-coach-stamp" : ""]
+        .filter(Boolean)
+        .join(" ")}
       src={url}
       alt=""
       data-player={label}
@@ -77,9 +87,24 @@ export const drawCoverHeadshot = (
 ) => {
   const nw = image.naturalWidth || image.width || 1;
   const nh = image.naturalHeight || image.height || 1;
+  const stamp = nw === 65 && nh === 90;
+  const source = stamp ? knockoutCoachStampImage(image) : image;
   const { sx, sy, sw, sh } = coverSourceRect(nw, nh, w, h);
+  const contained = stamp
+    ? containPanDraw(nw, nh, x, y, w, h, 0.5, 0.5, 1)
+    : null;
   const size = Math.min(w, h);
   const paint = () => {
+    if (contained) {
+      context.drawImage(
+        source,
+        contained.dx,
+        contained.dy,
+        contained.dw,
+        contained.dh,
+      );
+      return;
+    }
     context.drawImage(image, sx, sy, sw, sh, x, y, w, h);
   };
   if (options?.glow) {

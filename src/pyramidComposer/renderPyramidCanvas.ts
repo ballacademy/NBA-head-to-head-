@@ -19,7 +19,14 @@ import {
   canvasGradeFilter,
 } from "../instagramComposer/photoGrade";
 import { loadCorsImage } from "../lib/playerHeadshots";
-import { coverPanDraw } from "../playerOfTheDayComposer/playerOfTheDayLayout";
+import {
+  isCoachStampUrl,
+  knockoutCoachStampImage,
+} from "../instagramComposer/coachStamp";
+import {
+  containPanDraw,
+  coverPanDraw,
+} from "../playerOfTheDayComposer/playerOfTheDayLayout";
 import {
   coerceCoachStampPan,
   photoRotate,
@@ -231,13 +238,19 @@ const drawSlotPhoto = (
   photoSrc: string | null,
   photoGrade = false,
 ) => {
-  const iw = photo.naturalWidth || photo.width;
-  const ih = photo.naturalHeight || photo.height;
+  const stamp = isCoachStampUrl(photoSrc);
+  const source = stamp ? knockoutCoachStampImage(photo) : photo;
+  const iw = stamp
+    ? source.width
+    : photo.naturalWidth || photo.width;
+  const ih = stamp
+    ? source.height
+    : photo.naturalHeight || photo.height;
   if (iw < 1 || ih < 1) {
     return;
   }
   const framed = coerceCoachStampPan(photoSrc, pan);
-  const dest = coverPanDraw(
+  const dest = (stamp ? containPanDraw : coverPanDraw)(
     iw,
     ih,
     x,
@@ -255,9 +268,9 @@ const drawSlotPhoto = (
   if (rotate) {
     context.translate(dx + dw / 2, dy + dh / 2);
     context.rotate((rotate * Math.PI) / 180);
-    context.drawImage(photo, -dw / 2, -dh / 2, dw, dh);
+    context.drawImage(source, -dw / 2, -dh / 2, dw, dh);
   } else {
-    context.drawImage(photo, dx, dy, dw, dh);
+    context.drawImage(source, dx, dy, dw, dh);
   }
   context.restore();
   applyPhotoGrade(context, x, drawY, w, drawH, photoGrade);

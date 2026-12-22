@@ -14,7 +14,11 @@ import { PhotoGradeToggle } from "../instagramComposer/PhotoGradeToggle";
 import { coveredLogoRect } from "../standingsComposer/logoDraw";
 import { isPhotoChromeClassName, photoFrameFilled } from "./PhotoFrame";
 import * as potdLayout from "./playerOfTheDayLayout";
-import { coverPanDraw, statsFillForTeam } from "./playerOfTheDayLayout";
+import {
+  containPanDraw,
+  coverPanDraw,
+  statsFillForTeam,
+} from "./playerOfTheDayLayout";
 import {
   DEFAULT_CUSTOM_PAN,
   DEFAULT_HEADSHOT_PAN,
@@ -279,6 +283,10 @@ describe("player of the day state", () => {
     expect(stamp.dh).toBeGreaterThan(300);
     expect(stamp.dy).toBeGreaterThan(bottomStamp.dy);
     expect(stamp.dy).toBeGreaterThan(-80);
+    const contained = containPanDraw(65, 90, 0, 0, 300, 300, 0.5, 0.5);
+    expect(contained.dh).toBeLessThanOrEqual(300);
+    expect(contained.dw).toBeLessThan(300);
+    expect(contained.dx).toBeGreaterThan(0);
     const drawn = coverPanDraw(2000, 1000, 0, 0, 520, 640, 1, 0.5);
     expect(drawn.dw).toBeGreaterThanOrEqual(520);
     expect(drawn.dh).toBeGreaterThanOrEqual(640);
