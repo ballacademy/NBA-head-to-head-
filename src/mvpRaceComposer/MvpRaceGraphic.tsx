@@ -13,7 +13,10 @@ import {
 import { composerGradeClass } from "../instagramComposer/photoGrade";
 import { COMPOSER_TITLE_MAX_LENGTH } from "../instagramComposer/titleLayout";
 import { PhotoFrame } from "../playerOfTheDayComposer/PhotoFrame";
-import type { PhotoPan } from "../playerOfTheDayComposer/playerOfTheDayState";
+import {
+  coerceCoachStampPan,
+  type PhotoPan,
+} from "../playerOfTheDayComposer/playerOfTheDayState";
 import {
   GRAPHIC_HEIGHT,
   GRAPHIC_WIDTH,
@@ -311,7 +314,7 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
                   <PhotoFrame
                     src={row.photoSrc}
                     label={row.lastName || DEFAULT_MVP_RACE_TITLE}
-                    pan={row.pan}
+                    pan={coerceCoachStampPan(row.photoSrc, row.pan)}
                     custom={row.customPhoto}
                     empty={!row.photoSrc}
                     pickLabel="Pick player"

@@ -19,8 +19,9 @@ import {
   canvasGradeFilter,
 } from "../instagramComposer/photoGrade";
 import { loadCorsImage } from "../lib/playerHeadshots";
+import { coverPanDraw } from "../playerOfTheDayComposer/playerOfTheDayLayout";
 import {
-  coverPhotoScale,
+  coerceCoachStampPan,
   photoRotate,
   photoZoom,
 } from "../playerOfTheDayComposer/playerOfTheDayState";
@@ -227,6 +228,7 @@ const drawSlotPhoto = (
   w: number,
   drawH: number,
   pan: PyramidSlot["pan"],
+  photoSrc: string | null,
   photoGrade = false,
 ) => {
   const iw = photo.naturalWidth || photo.width;
@@ -234,13 +236,20 @@ const drawSlotPhoto = (
   if (iw < 1 || ih < 1) {
     return;
   }
-  const zoom = photoZoom(pan);
-  const fit = coverPhotoScale(iw, ih, w, drawH, zoom);
-  const dw = iw * fit;
-  const dh = ih * fit;
-  const dx = x + (w - dw) / 2 + (pan.x - 0.5) * Math.abs(w - dw) * 0.4;
-  const dy = drawY + drawH - dh;
-  const rotate = photoRotate(pan);
+  const framed = coerceCoachStampPan(photoSrc, pan);
+  const dest = coverPanDraw(
+    iw,
+    ih,
+    x,
+    drawY,
+    w,
+    drawH,
+    framed.x,
+    framed.y,
+    photoZoom(framed),
+  );
+  const { dx, dy, dw, dh } = dest;
+  const rotate = photoRotate(framed);
   context.save();
   context.filter = canvasGradeFilter(photoGrade);
   if (rotate) {
@@ -357,7 +366,17 @@ export const renderPyramidCanvas = async (
     context.rect(x, y, w, h);
     context.clip();
     if (photo) {
-      drawSlotPhoto(context, photo, x, y, w, h, slot.pan, input.photoGrade === true);
+      drawSlotPhoto(
+        context,
+        photo,
+        x,
+        y,
+        w,
+        h,
+        slot.pan,
+        slot.photoSrc,
+        input.photoGrade === true,
+      );
     }
     context.restore();
     if (input.showNames) {

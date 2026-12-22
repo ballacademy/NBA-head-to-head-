@@ -15,8 +15,9 @@ import {
   setTracking,
 } from "../leaderboardComposer/leaderboardPaint";
 import { loadCorsImage } from "../lib/playerHeadshots";
+import { coverPanDraw } from "../playerOfTheDayComposer/playerOfTheDayLayout";
 import {
-  coverPhotoScale,
+  coerceCoachStampPan,
   photoRotate,
   photoZoom,
   type PhotoPan,
@@ -165,15 +166,21 @@ const paintCutoutPhoto = async (
   if (!photo) {
     return;
   }
-  const zoom = photoZoom(pan);
   const iw = photo.naturalWidth || photo.width;
   const ih = photo.naturalHeight || photo.height;
-  const scale = coverPhotoScale(iw, ih, w, h, zoom);
-  const dw = iw * scale;
-  const dh = ih * scale;
-  const dx = x + (w - dw) / 2 + (pan.x - 0.5) * Math.abs(w - dw) * 0.4;
-  const dy = y + h - dh;
-  const rotate = photoRotate(pan);
+  const framed = coerceCoachStampPan(src, pan);
+  const { dx, dy, dw, dh } = coverPanDraw(
+    iw,
+    ih,
+    x,
+    y,
+    w,
+    h,
+    framed.x,
+    framed.y,
+    photoZoom(framed),
+  );
+  const rotate = photoRotate(framed);
   context.save();
   context.filter = canvasGradeFilter(photoGrade);
   if (rotate) {

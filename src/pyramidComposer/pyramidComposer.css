@@ -274,7 +274,10 @@
 
 .pyr-cell .pod-photo__img {
   object-fit: cover;
-  object-position: 50% 100%;
+}
+
+.pyr-cell .pod-photo__img[src*="/coaches/65/"] {
+  object-position: 50% 18%;
 }
 
 .pyr-cell .pod-photo::after {

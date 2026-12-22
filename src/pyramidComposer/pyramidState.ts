@@ -5,6 +5,7 @@ import {
 import { normalizeComposerTitle } from "../instagramComposer/titleLayout";
 import { measureTitleAdvance } from "../instagramComposer/titleLayout";
 import {
+  coerceCoachStampPan,
   DEFAULT_HEADSHOT_PAN,
   type PhotoPan,
 } from "../playerOfTheDayComposer/playerOfTheDayState";
@@ -163,7 +164,9 @@ export const applyPyramidPick = (
   if (keepCustomPhoto) {
     return next;
   }
-  return patchStrip(next, index, { pan: { ...PYRAMID_HEADSHOT_PAN } });
+  return patchStrip(next, index, {
+    pan: coerceCoachStampPan(player.headshotUrl, PYRAMID_HEADSHOT_PAN),
+  });
 };
 
 export const clearPyramidSlot = (slots: TotwStrip[], index: number) =>

@@ -226,6 +226,19 @@ export const DEFAULT_HEADSHOT_PAN: PhotoPan = {
   zoom: DEFAULT_PHOTO_ZOOM,
   rotate: 0,
 };
+
+/** 65×90 ESPN coach stamps crop to the face, not the suit hem. */
+export const COACH_STAMP_PAN_Y = 0.18;
+
+export const coerceCoachStampPan = (
+  url: string | null | undefined,
+  pan: PhotoPan,
+): PhotoPan => {
+  if (!url || !/\/coaches\/65\//i.test(url) || pan.y < 0.95) {
+    return pan;
+  }
+  return { ...pan, y: COACH_STAMP_PAN_Y };
+};
 export const DEFAULT_CUSTOM_PAN: PhotoPan = {
   x: 0.5,
   y: 0.5,

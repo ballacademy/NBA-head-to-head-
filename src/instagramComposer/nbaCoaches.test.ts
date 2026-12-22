@@ -45,6 +45,10 @@ describe("nba coaches catalog", () => {
     const snyder = NBA_CURRENT_COACHES.find((coach) => coach.team === "ATL");
     expect(snyder?.headshotUrl).toMatch(/coaches\/65\/52081/);
     expect(coachHasPortrait(snyder!)).toBe(true);
+    const atkinson = NBA_CURRENT_COACHES.find((coach) => coach.team === "CLE");
+    expect(atkinson?.headshotUrl).toMatch(/players\/full\/6809\.png/);
+    const bickerstaff = NBA_CURRENT_COACHES.find((coach) => coach.team === "DET");
+    expect(bickerstaff?.headshotUrl).toMatch(/players\/full\/2613478\.png/);
     const mazzulla = NBA_CURRENT_COACHES.find((coach) => coach.team === "BOS");
     expect(mazzulla?.headshotUrl).toMatch(/coaches\/65\/2232684/);
     const brown = NBA_CURRENT_COACHES.find((coach) => coach.team === "NYK");

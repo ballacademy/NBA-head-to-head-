@@ -37,6 +37,7 @@ import {
   withPotdTitleQuestion,
   landCarriedPotdPlayer,
   clampPan,
+  coerceCoachStampPan,
   clampZoom,
   createEmptyCards,
   exportPotdFilename,
@@ -261,6 +262,23 @@ describe("player of the day state", () => {
       zoom: DEFAULT_PHOTO_ZOOM,
       rotate: 0,
     });
+    expect(
+      coerceCoachStampPan(
+        "https://a.espncdn.com/i/headshots/nba/coaches/65/52081.jpg",
+        { x: 0.5, y: 1, zoom: 1, rotate: 0 },
+      ).y,
+    ).toBeCloseTo(0.18);
+    expect(
+      coerceCoachStampPan(
+        "https://a.espncdn.com/i/headshots/nba/players/full/3945274.png",
+        { x: 0.5, y: 1, zoom: 1, rotate: 0 },
+      ).y,
+    ).toBe(1);
+    const stamp = coverPanDraw(65, 90, 0, 0, 300, 300, 0.5, 0.22);
+    const bottomStamp = coverPanDraw(65, 90, 0, 0, 300, 300, 0.5, 1);
+    expect(stamp.dh).toBeGreaterThan(300);
+    expect(stamp.dy).toBeGreaterThan(bottomStamp.dy);
+    expect(stamp.dy).toBeGreaterThan(-80);
     const drawn = coverPanDraw(2000, 1000, 0, 0, 520, 640, 1, 0.5);
     expect(drawn.dw).toBeGreaterThanOrEqual(520);
     expect(drawn.dh).toBeGreaterThanOrEqual(640);

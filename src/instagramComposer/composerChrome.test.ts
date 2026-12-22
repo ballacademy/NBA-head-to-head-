@@ -2222,7 +2222,8 @@ describe("composer chrome", () => {
     expect(pyramidCss).toContain(".pyr-brand");
     expect(pyramidCss).toContain("#0a0a0d");
     expect(pyramidCss).toContain("object-fit: cover");
-    expect(pyramidCss).toContain("object-position: 50% 100%");
+    expect(pyramidCss).toContain('src*="/coaches/65/"');
+    expect(pyramidCss).not.toContain("object-position: 50% 100%");
     expect(pyramidCss).not.toContain('url("/mvp-race-arena.jpg")');
     expect(pyramidCss).toContain("overflow: hidden");
     expect(pyramidCss).not.toContain(
@@ -2235,7 +2236,7 @@ describe("composer chrome", () => {
     expect(pyramidGraphic).toContain("pyr-cell__backdrop");
     expect(pyramidGraphic).toContain("TeamLogo");
     expect(pyramidCanvas).toContain("paintPyramidTeamFill");
-    expect(pyramidCanvas).toContain("coverPhotoScale");
+    expect(pyramidCanvas).toContain("coverPanDraw");
     expect(pyramidCanvas).toContain("drawCenteredLogo");
     expect(pyramidCanvas).not.toContain("drawCoveredLogo");
     expect(pyramidCanvas).toContain("everyTeamLogoBackdrop");
@@ -2564,7 +2565,8 @@ describe("composer chrome", () => {
     expect(css).not.toContain(".mr-mark");
     expect(css).not.toContain(".mr-flare");
     expect(css).toContain("object-fit: cover");
-    expect(css).toContain("object-position: 50% 100%");
+    expect(css).toContain('src*="/coaches/65/"');
+    expect(css).not.toContain("object-position: 50% 100%");
     expect(css).toContain(".mr-board.is-exporting .pod-photo__pick");
     expect(css).not.toContain(".mr-diamond");
     expect(css).not.toContain("Boost post");
@@ -2578,7 +2580,7 @@ describe("composer chrome", () => {
     expect(canvas).toContain("mvpRaceLayout");
     expect(canvas).toContain("paintObsidianField");
     expect(canvas).toContain("paintCutoutPhoto");
-    expect(canvas).toContain("coverPhotoScale");
+    expect(canvas).toContain("coverPanDraw");
     expect(canvas).toContain("MR_FIELD");
     expect(canvas).not.toContain("paintMetalText");
     expect(canvas).not.toContain("MR_ARENA_SRC");

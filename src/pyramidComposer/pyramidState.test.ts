@@ -201,6 +201,10 @@ describe("pyramid composer", () => {
     expect(next[6]?.playerId).toBe(luka.id);
     expect(next[6]?.teamId).toBe(luka.team);
     expect(next[6]?.pan).toEqual(PYRAMID_HEADSHOT_PAN);
+    const snyder = getPlayer("coach-ATL")!;
+    expect(snyder.headshotUrl).toMatch(/coaches\/65\//);
+    const coached = applyPyramidPick(createEmptyPyramidSlots(), 0, snyder);
+    expect(coached[0]?.pan.y).toBeCloseTo(0.18);
     expect(fitPyramidNameSize("GILGEOUS-ALEXANDER", 80, 16)).toBeLessThan(16);
     expect(fitPyramidNameSize("TATUM", 200, 16)).toBe(16);
     expect(usedPyramidPlayerIds(next)[luka.id]).toMatch(/^Slot /);

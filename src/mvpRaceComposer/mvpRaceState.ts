@@ -10,6 +10,7 @@ import {
 } from "../everyTeamComposer/historicalRosters";
 import { nbaTodayIso } from "../playerOfTheDayComposer/lastGame";
 import {
+  coerceCoachStampPan,
   DEFAULT_CUSTOM_PAN,
   isPhotoPan,
   type PhotoPan,
@@ -365,7 +366,9 @@ export const applyMvpRacePlayer = (
     record: stats.record,
     photoSrc: keep ? row.photoSrc : blank ? null : player.headshotUrl || null,
     customPhoto: Boolean(keep),
-    pan: keep ? { ...row.pan } : { ...DEFAULT_MVP_RACE_PAN },
+    pan: keep
+      ? { ...row.pan }
+      : coerceCoachStampPan(player.headshotUrl, DEFAULT_MVP_RACE_PAN),
   };
 };
 

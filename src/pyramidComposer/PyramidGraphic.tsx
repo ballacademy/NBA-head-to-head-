@@ -16,7 +16,10 @@ import {
   onComposerTextChange,
 } from "../instagramComposer/titleLayout";
 import { PhotoFrame } from "../playerOfTheDayComposer/PhotoFrame";
-import type { PhotoPan } from "../playerOfTheDayComposer/playerOfTheDayState";
+import {
+  coerceCoachStampPan,
+  type PhotoPan,
+} from "../playerOfTheDayComposer/playerOfTheDayState";
 import { ET_LOGO_FIT } from "../everyTeamComposer/everyTeamLayout";
 import { TeamLogo } from "../standingsComposer/TeamLogo";
 import {
@@ -274,7 +277,7 @@ export const PyramidGraphic = forwardRef<HTMLElement, PyramidGraphicProps>(
                       <PhotoFrame
                         src={slot.photoSrc}
                         label={label}
-                        pan={slot.pan}
+                        pan={coerceCoachStampPan(slot.photoSrc, slot.pan)}
                         custom={slot.customPhoto}
                         empty={empty}
                         pop={false}

@@ -316,7 +316,10 @@
 
 .mr-photo .pod-photo__img {
   object-fit: cover;
-  object-position: 50% 100%;
+}
+
+.mr-photo .pod-photo__img[src*="/coaches/65/"] {
+  object-position: 50% 18%;
 }
 
 .mr-photo .pod-photo__pick {
