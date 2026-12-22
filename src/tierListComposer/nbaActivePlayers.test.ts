@@ -86,6 +86,15 @@ describe("active NBA player catalog", () => {
     ).toBe(true);
   });
 
+  it("puts Aaron Gordon on the Clippers and Rui Hachimura on the Nuggets", () => {
+    const gordon = getPlayer("3064290");
+    expect(gordon?.name).toBe("Aaron Gordon");
+    expect(gordon?.team).toBe("LAC");
+    const rui = getPlayer("4066648");
+    expect(rui?.name).toBe("Rui Hachimura");
+    expect(rui?.team).toBe("DEN");
+  });
+
   it("uses a previous-team or college shot when the NBA ESPN PNG 404s", () => {
     const payton = getPlayer("4066354");
     expect(payton?.name).toBe("Payton Pritchard");

@@ -2,8 +2,8 @@
   "season": "2025-26",
   "seasonType": "Regular Season",
   "source": "basketball-reference",
-  "generatedAt": "2026-11-30T01:21:41.119140+00:00",
-  "rosterAsOf": "2026-11-29",
+  "generatedAt": "2026-12-22T01:20:58.764144+00:00",
+  "rosterAsOf": "2026-12-22",
   "playerCount": 603,
   "uniquePlayerCount": 603,
   "players": [
@@ -842,10 +842,10 @@
       "heightInches": 80
     },
     {
-      "id": "portemi01-brk",
+      "id": "portemi01-nop",
       "bbrPlayerId": "portemi01",
       "name": "Michael Porter Jr.",
-      "team": "BRK",
+      "team": "NOP",
       "position": "SF",
       "positions": [
         "SF",
@@ -1302,10 +1302,10 @@
       "heightInches": 80
     },
     {
-      "id": "murphtr02-nop",
+      "id": "murphtr02-brk",
       "bbrPlayerId": "murphtr02",
       "name": "Trey Murphy III",
-      "team": "NOP",
+      "team": "BRK",
       "position": "SF",
       "positions": [
         "SF"
@@ -2758,10 +2758,10 @@
       "heightInches": 74
     },
     {
-      "id": "greenja05-pho",
+      "id": "greenja05-nop",
       "bbrPlayerId": "greenja05",
       "name": "Jalen Green",
-      "team": "PHO",
+      "team": "NOP",
       "position": "SG",
       "positions": [
         "SG"
@@ -3299,10 +3299,10 @@
       "heightInches": 76
     },
     {
-      "id": "murrade01-nop",
+      "id": "murrade01-pho",
       "bbrPlayerId": "murrade01",
       "name": "Dejounte Murray",
-      "team": "NOP",
+      "team": "PHO",
       "position": "PG",
       "positions": [
         "PG",
@@ -3800,10 +3800,10 @@
       "heightInches": 80
     },
     {
-      "id": "gordoaa01-den",
+      "id": "gordoaa01-lac",
       "bbrPlayerId": "gordoaa01",
       "name": "Aaron Gordon",
-      "team": "DEN",
+      "team": "LAC",
       "position": "PF",
       "positions": [
         "PF"
@@ -5751,10 +5751,10 @@
       "heightInches": 77
     },
     {
-      "id": "poolejo01-nop",
+      "id": "poolejo01-brk",
       "bbrPlayerId": "poolejo01",
       "name": "Jordan Poole",
-      "team": "NOP",
+      "team": "BRK",
       "position": "PG",
       "positions": [
         "PG"
@@ -7574,10 +7574,10 @@
       "heightInches": 81
     },
     {
-      "id": "hachiru01-lac",
+      "id": "hachiru01-den",
       "bbrPlayerId": "hachiru01",
       "name": "Rui Hachimura",
-      "team": "LAC",
+      "team": "DEN",
       "position": "PF",
       "positions": [
         "PF"
@@ -8945,10 +8945,10 @@
       "heightInches": 80
     },
     {
-      "id": "jonesde02-lac",
+      "id": "jonesde02-den",
       "bbrPlayerId": "jonesde02",
       "name": "Derrick Jones Jr.",
-      "team": "LAC",
+      "team": "DEN",
       "position": "SF",
       "positions": [
         "SF",
@@ -13253,10 +13253,10 @@
       "heightInches": 81
     },
     {
-      "id": "dunnkr01-lac",
+      "id": "dunnkr01-den",
       "bbrPlayerId": "dunnkr01",
       "name": "Kris Dunn",
-      "team": "LAC",
+      "team": "DEN",
       "position": "PG",
       "positions": [
         "PG"
@@ -13583,10 +13583,10 @@
       "heightInches": 74
     },
     {
-      "id": "mannte01-brk",
+      "id": "mannte01-nop",
       "bbrPlayerId": "mannte01",
       "name": "Terance Mann",
-      "team": "BRK",
+      "team": "NOP",
       "position": "SG",
       "positions": [
         "SG"
@@ -17482,10 +17482,10 @@
       "heightInches": 82
     },
     {
-      "id": "weslebl01-lac",
+      "id": "weslebl01-ind",
       "bbrPlayerId": "weslebl01",
       "name": "Blake Wesley",
-      "team": "LAC",
+      "team": "IND",
       "position": "SG",
       "positions": [
         "SG"
@@ -19934,10 +19934,10 @@
       "heightInches": 83
     },
     {
-      "id": "nnajize01-den",
+      "id": "nnajize01-lac",
       "bbrPlayerId": "nnajize01",
       "name": "Zeke Nnaji",
-      "team": "DEN",
+      "team": "LAC",
       "position": "PF",
       "positions": [
         "PF"
@@ -24581,10 +24581,10 @@
       "heightInches": 82
     },
     {
-      "id": "peterdr01-fa",
+      "id": "peterdr01-chi",
       "bbrPlayerId": "peterdr01",
       "name": "Drew Peterson",
-      "team": "FA",
+      "team": "CHI",
       "position": "PF",
       "positions": [
         "PF"

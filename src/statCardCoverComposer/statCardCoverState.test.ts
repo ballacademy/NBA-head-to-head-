@@ -184,7 +184,7 @@ describe("stat card cover", () => {
   it("fills the first three ranked standouts and leaves leftover slots empty", () => {
     const jokic = getPlayer("3112335")!;
     const shai = getPlayer("4278073")!;
-    const wemby = getPlayer("4684737")!;
+    const wemby = getPlayer("5104157")!;
     const ranked = [
       standout(wemby.id, 90),
       standout(jokic.id, 80),
@@ -240,7 +240,7 @@ describe("stat card cover", () => {
       slots: [
         fillCoverSlotFromPlayer(getPlayer("3112335")!),
         fillCoverSlotFromPlayer(getPlayer("4278073")!),
-        fillCoverSlotFromPlayer(getPlayer("4684737")!),
+        fillCoverSlotFromPlayer(getPlayer("5104157")!),
         fillCoverSlotFromPlayer(getPlayer("3975")!),
       ],
     });
@@ -267,7 +267,7 @@ describe("stat card cover", () => {
     expect(coverPasteSlotIndex(9)).toBe(2);
     const jokic = getPlayer("3112335")!;
     const shai = getPlayer("4278073")!;
-    const wemby = getPlayer("4684737")!;
+    const wemby = getPlayer("5104157")!;
     const slots = [
       fillCoverSlotFromPlayer(jokic),
       fillCoverSlotFromPlayer(shai),

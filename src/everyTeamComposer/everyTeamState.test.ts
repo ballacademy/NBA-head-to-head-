@@ -414,8 +414,10 @@ describe("every-team order and slots", () => {
   });
 
   it("uses live ESPN counting stats instead of last year for 2026-27 leaders", () => {
-    expect(pickSeasonLeader("LAC", "2026-27", "rebounds")?.name).toBe(
-      "Brandon Ingram",
+    expect(getRosterPlayer("LAC", "2026-27", "3064290")?.name).toBe("Aaron Gordon");
+    expect(getRosterPlayer("LAC", "2026-27", "4066648")).toBeNull();
+    expect(getRosterPlayer("DEN", "2026-27", "4066648")?.name).toBe(
+      "Rui Hachimura",
     );
     hydrateLiveSeasonAverages({
       "4066648": {
@@ -428,33 +430,23 @@ describe("every-team order and slots", () => {
         blk: 0.2,
         tov: 1.7,
       },
-      "3448": {
-        gp: 15,
-        min: 24.6,
-        pts: 15.7,
-        reb: 5.3,
-        ast: 1.4,
-        stl: 0.4,
-        blk: 1.2,
-        tov: 1.1,
-      },
     });
-    expect(pickSeasonLeader("LAC", "2026-27", "rebounds")?.name).toBe(
+    expect(pickSeasonLeader("DEN", "2026-27", "rebounds")?.name).toBe(
       "Rui Hachimura",
     );
     expect(
       rosterStatValue(
-        getRosterPlayer("LAC", "2026-27", "4066648"),
+        getRosterPlayer("DEN", "2026-27", "4066648"),
         "rebounds",
       ),
     ).toBe(6.2);
-    expect(formatEveryTeamCellStat(getRosterPlayer("LAC", "2026-27", "4066648"), "rebounds")).toBe(
+    expect(formatEveryTeamCellStat(getRosterPlayer("DEN", "2026-27", "4066648"), "rebounds")).toBe(
       "6.2 REB",
     );
-    const ingram = getRosterPlayer("LAC", "2026-27", "3913176");
-    expect(rosterStatValue(ingram, "rebounds")).toBeNull();
-    expect(ingram?.gp).toBe(0);
-    expect(autoFillEveryTeamSlots("2026-27", {}, "rebounds")[slotIndexForTeam("LAC")]).toBe(
+    const jokic = getRosterPlayer("DEN", "2026-27", "3112335");
+    expect(rosterStatValue(jokic, "rebounds")).toBeNull();
+    expect(jokic?.gp).toBe(0);
+    expect(autoFillEveryTeamSlots("2026-27", {}, "rebounds")[slotIndexForTeam("DEN")]).toBe(
       "4066648",
     );
     const ranked = autoSortRankedOrder(
@@ -468,7 +460,7 @@ describe("every-team order and slots", () => {
       ),
     );
     expect(ranked.ranked).toBe(1);
-    expect(ranked.order[0]).toBe("LAC");
+    expect(ranked.order[0]).toBe("DEN");
   });
 
   it("uses 60% of team games so McDaniels fills over 4-GP Edwards", () => {

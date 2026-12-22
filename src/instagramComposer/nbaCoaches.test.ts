@@ -27,8 +27,20 @@ describe("nba coaches catalog", () => {
     expect(getCoach(kerr?.id)?.name).toBe(kerr?.name);
     expect(getPlayer(kerr!.id)?.role).toBe("coach");
     const finch = NBA_CURRENT_COACHES.find((coach) => coach.team === "MIN");
-    expect(finch?.headshotUrl).toMatch(/nba-logos\/MIN/);
-    expect(coachHasPortrait(finch!)).toBe(false);
+    expect(finch?.headshotUrl).toMatch(/players\/full\/2613479\.png/);
+    expect(coachHasPortrait(finch!)).toBe(true);
+    const iisalo = NBA_CURRENT_COACHES.find((coach) => coach.team === "MEM");
+    expect(iisalo?.name).toMatch(/iisalo/i);
+    expect(iisalo?.headshotUrl).toMatch(/players\/full\/5277133\.png/);
+    expect(coachHasPortrait(iisalo!)).toBe(true);
+    const woodson = NBA_CURRENT_COACHES.find((coach) => coach.team === "SAC");
+    expect(woodson?.name).toMatch(/woodson/i);
+    expect(woodson?.coachTeams).toEqual(expect.arrayContaining(["SAC", "NYK"]));
+    expect(getPlayer("coach-16")?.name).toMatch(/christie/i);
+    expect(getPlayer("coach-16")?.team).toBe("SAC");
+    expect(NBA_CURRENT_COACHES.find((coach) => coach.team === "WAS")?.name).toMatch(
+      /caporn/i,
+    );
     expect(coachHasPortrait(kerr!)).toBe(true);
     const snyder = NBA_CURRENT_COACHES.find((coach) => coach.team === "ATL");
     expect(snyder?.headshotUrl).toMatch(/coaches\/65\/52081/);
