@@ -7,34 +7,42 @@ import {
 
 export const MR_PAD_X = 40;
 export const MR_PAD_BOTTOM = 40;
-export const MR_GAP = 24;
-export const MR_RADIUS = 16;
+export const MR_GAP = 8;
+export const MR_RADIUS = 3;
 export const MR_TITLE_CLEAR = composerBaClearance();
 export const MR_KICKER_SIZE = 18;
-export const MR_TITLE_SIZE = 56;
-export const MR_MVP_SIZE = 80;
-export const MR_DATE_SIZE = 20;
-export const MR_DATE_H = 36;
-/** Title sits beside the left BA, just under the empty kicker slot. */
-export const MR_TITLE_Y = 48;
-/** Hug the 80px gold MVP line so the date pill can sit close underneath. */
-export const MR_TITLE_H = 84;
-/** Short band between title glyphs and the date pill. */
-export const MR_TITLE_DATE_GAP = 12;
-/** Short band between the date pill and row 1 — leftover grows the bars. */
-export const MR_DATE_STACK_GAP = 16;
+export const MR_TITLE_SIZE = 62;
+/** Same size as the rest of the title — no gold novelty middle. */
+export const MR_MVP_SIZE = MR_TITLE_SIZE;
+export const MR_DATE_SIZE = 15;
+export const MR_DATE_H = 20;
+/** Title sits beside the left BA. */
+export const MR_TITLE_Y = 38;
+export const MR_TITLE_H = 66;
+/** Tight band between title and the small-caps date line. */
+export const MR_TITLE_DATE_GAP = 4;
+/** Tight band between the date line and row 1 — leftover fattens the bars. */
+export const MR_DATE_STACK_GAP = 12;
 export const MR_HEADER =
   MR_TITLE_Y + MR_TITLE_H + MR_TITLE_DATE_GAP + MR_DATE_H + MR_DATE_STACK_GAP;
-export const MR_RANK_SIZE = 0.18;
+export const MR_RANK_LEAD = 0.5;
+export const MR_RANK_SIZE = 0.4;
 export const MR_FIRST_SIZE = 0.11;
 export const MR_LAST_SIZE = 0.22;
-export const MR_LOGO = 0.4;
+export const MR_LOGO = 0.26;
 export const MR_PHOTO = 1;
+/** Grow the face left toward the name; leftover color holds the rank. */
+export const MR_PHOTO_MAX_W = 0.42;
+export const MR_PHOTO_MAX_H = 1.32;
 export const MR_RANK_GOLD = "#F5C542";
 export const MR_INK = "#FFFFFF";
 export const MR_INK_SOFT = "rgba(255,255,255,0.88)";
+export const MR_INK_DARK = "#0B1C3A";
+export const MR_INK_DARK_SOFT = "rgba(11,28,58,0.78)";
 export const MR_FIELD = "#0A0A0D";
 export const MR_FIELD_LIFT = "#111115";
+export const MR_GRID_INK = "rgba(255,255,255,0.016)";
+export const MR_LIGHT_PLATE = 0.48;
 
 export interface MrRect {
   x: number;
@@ -70,7 +78,7 @@ export const mvpRaceLayout = (
 ): MrBoardLayout => {
   const n = Math.max(1, rowCount);
   const headerH = MR_HEADER;
-  const gap = n >= 8 ? 12 : n >= 6 ? 16 : MR_GAP;
+  const gap = n >= 8 ? 6 : n >= 6 ? 7 : MR_GAP;
   const bodyH = Math.max(0, boardH - headerH - MR_PAD_BOTTOM);
   const rowH = n > 0 ? (bodyH - gap * (n - 1)) / n : 0;
   const titleW = GRAPHIC_WIDTH - MR_TITLE_CLEAR * 2;
@@ -84,9 +92,9 @@ export const mvpRaceLayout = (
       h: MR_TITLE_H,
     },
     date: {
-      x: GRAPHIC_WIDTH * 0.28,
+      x: MR_TITLE_CLEAR,
       y: dateY,
-      w: GRAPHIC_WIDTH * 0.44,
+      w: titleW,
       h: MR_DATE_H,
     },
     rows: {
@@ -112,38 +120,46 @@ export const mvpRaceRowRect = (
   h: layout.rowH,
 });
 
-export const mvpRaceRowParts = (row: MrRect) => {
-  const pad = row.h * 0.1;
-  const logoSize = row.h * MR_LOGO;
-  const logo = {
-    x: row.x + pad,
-    y: row.y + (row.h - logoSize) / 2 - row.h * 0.06,
-    w: logoSize,
-    h: logoSize,
-  };
-  const rankH = Math.min(36, row.h * MR_RANK_SIZE);
-  const rank = {
-    x: logo.x,
-    y: logo.y + logo.h + row.h * 0.02,
-    w: logo.w,
-    h: rankH,
-  };
+export const mvpRaceRankSize = (rowH: number, rank: number) =>
+  rowH * (rank === 1 ? MR_RANK_LEAD : MR_RANK_SIZE);
+
+export const mvpRaceRowParts = (row: MrRect, rank = 1) => {
+  const pad = Math.max(10, row.h * 0.07);
   const photoH = row.h * MR_PHOTO;
-  const photoW = row.h * 0.9;
+  const photoW = Math.min(row.w * MR_PHOTO_MAX_W, row.h * MR_PHOTO_MAX_H);
   const photo = {
     x: row.x + row.w - photoW,
     y: row.y + row.h - photoH,
     w: photoW,
     h: photoH,
   };
-  const copyX = logo.x + logo.w + pad * 0.85;
-  const copyW = Math.max(72, photo.x - copyX - pad * 0.35);
-  const copyH = row.h * 0.62;
+  const logoSize = row.h * MR_LOGO;
+  const rankH = mvpRaceRankSize(row.h, rank);
+  const rankW = Math.max(logoSize * 1.15, rankH * 0.62);
+  const leftW = Math.max(logoSize, rankW);
+  const logo = {
+    x: row.x + pad,
+    y: row.y + pad * 0.55,
+    w: logoSize,
+    h: logoSize,
+  };
+  const rankBox = {
+    x: row.x + pad,
+    y: Math.min(
+      logo.y + logo.h + pad * 0.08,
+      row.y + row.h - rankH - pad * 0.2,
+    ),
+    w: leftW,
+    h: rankH,
+  };
+  const copyX = row.x + pad + leftW + pad * 0.45;
+  const copyW = Math.max(72, photo.x - copyX - pad * 0.4);
+  const copyH = row.h * 0.7;
   const copy = {
     x: copyX,
     y: row.y + (row.h - copyH) / 2,
     w: copyW,
     h: copyH,
   };
-  return { logo, copy, photo, rank };
+  return { logo, copy, photo, rank: rankBox };
 };

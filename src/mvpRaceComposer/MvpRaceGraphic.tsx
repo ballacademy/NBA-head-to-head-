@@ -27,6 +27,7 @@ import { teamLogoSrc } from "../everyTeamComposer/historicalRosters";
 import {
   MR_TITLE_SIZE,
   mvpRaceLayout,
+  mvpRaceRankSize,
   mvpRaceRowParts,
   mvpRaceRowRect,
 } from "./mvpRaceLayout";
@@ -37,8 +38,9 @@ import {
   MR_NAME_MAX,
   MR_TITLE_MAX,
   mvpRaceAccentParts,
-  mvpRaceLastLines,
+  mvpRaceLastFit,
   mvpRaceLastMaxEm,
+  mvpRacePlateInk,
   mvpRaceRowFills,
   mvpRaceTitleLines,
   mvpRaceTitleWidth,
@@ -217,12 +219,13 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
         <ol className="mr-rows">
           {draft.rows.map((row, index) => {
             const fills = mvpRaceRowFills(row.teamId);
+            const ink = mvpRacePlateInk(row.teamId);
             const logo = row.teamId
               ? getTeam(row.teamId)?.logoSrc ??
                 teamLogoSrc(row.teamId, draft.season)
               : null;
             const bar = mvpRaceRowRect(layout, index);
-            const parts = mvpRaceRowParts(bar);
+            const parts = mvpRaceRowParts(bar, index + 1);
             const local = (rect: { x: number; y: number; w: number; h: number }) =>
               unitBox({
                 x: rect.x - bar.x,
@@ -230,20 +233,28 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
                 w: rect.w,
                 h: rect.h,
               });
-            const lastLines = mvpRaceLastLines(
+            const lastFit = mvpRaceLastFit(
               row.lastName,
               mvpRaceLastMaxEm(parts.copy.w, bar.h),
             );
+            const lastLines = lastFit.lines;
             const firstSize = Math.min(26, bar.h * 0.11);
-            const lastSize = Math.min(52, bar.h * 0.22);
+            const lastSize = Math.min(52, bar.h * 0.22) * lastFit.sizeRatio;
+            const rankSize = mvpRaceRankSize(bar.h, index + 1);
             return (
               <li
                 key={`mr-row-${index}`}
-                className="mr-row"
+                className={["mr-row", ink.light ? "is-light" : ""]
+                  .filter(Boolean)
+                  .join(" ")}
                 style={
                   {
                     ["--mr-from" as string]: fills.from,
                     ["--mr-to" as string]: fills.to,
+                    ["--mr-rank" as string]: ink.rank,
+                    ["--mr-name" as string]: ink.name,
+                    ["--mr-first" as string]: ink.first,
+                    ["--mr-edge" as string]: ink.edge,
                   } as CSSProperties
                 }
               >
@@ -301,13 +312,13 @@ export const MvpRaceGraphic = forwardRef<HTMLElement, MvpRaceGraphicProps>(
                 </div>
                 <input
                   className="mr-rank"
-                  value={`#${index + 1}`}
+                  value={`${index + 1}`}
                   readOnly
                   aria-label={`MVP race rank ${index + 1}`}
                   tabIndex={-1}
                   style={{
                     ...local(parts.rank),
-                    fontSize: `calc(${Math.min(34, bar.h * 0.18)} * var(--u))`,
+                    fontSize: `calc(${rankSize} * var(--u))`,
                   }}
                 />
                 <div className="mr-photo" style={local(parts.photo)}>

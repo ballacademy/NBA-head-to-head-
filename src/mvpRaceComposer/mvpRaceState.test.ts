@@ -6,19 +6,23 @@ import {
   MR_DATE_STACK_GAP,
   MR_FIELD,
   MR_HEADER,
+  MR_INK_DARK,
   MR_PAD_BOTTOM,
+  MR_RADIUS,
   MR_RANK_GOLD,
   MR_TITLE_CLEAR,
   MR_TITLE_DATE_GAP,
   MR_TITLE_H,
   MR_TITLE_Y,
   mvpRaceLayout,
+  mvpRaceRankSize,
   mvpRaceRowParts,
   mvpRaceRowRect,
 } from "./mvpRaceLayout";
 import {
   applyMvpRacePlayerToDraft,
   DEFAULT_MVP_RACE_ACCENT,
+  DEFAULT_MVP_RACE_PAN,
   DEFAULT_MVP_RACE_TITLE,
   defaultMvpRaceDraft,
   formatMvpRaceDate,
@@ -27,9 +31,12 @@ import {
   MR_ROW_DEFAULT,
   MR_ROW_MAX,
   mvpRaceAccentParts,
+  mvpRaceLastFit,
   mvpRaceLastLines,
   mvpRaceLastMaxEm,
   mvpRacePillParts,
+  mvpRacePlateInk,
+  mvpRaceRowFills,
   mvpRaceStatsFromRoster,
   mvpRaceTitleLines,
   parseMvpRaceRowCount,
@@ -82,7 +89,7 @@ describe("MVP race", () => {
     expect(layout.title.x + layout.title.w).toBe(GRAPHIC_WIDTH - MR_TITLE_CLEAR);
   });
 
-  it("stacks title, date pill, and rows with a short header", () => {
+  it("stacks title, small-caps date line, and rows with a short header", () => {
     const layout = mvpRaceLayout(3, GRAPHIC_HEIGHT);
     expect(layout.title.y).toBe(MR_TITLE_Y);
     expect(layout.title.h).toBe(MR_TITLE_H);
@@ -92,7 +99,9 @@ describe("MVP race", () => {
       layout.date.y + layout.date.h + MR_DATE_STACK_GAP,
     );
     expect(layout.header.h).toBe(layout.rows.y);
-    expect(layout.header.h).toBeLessThan(240);
+    expect(layout.header.h).toBe(MR_HEADER);
+    expect(layout.header.h).toBeLessThan(160);
+    expect(layout.radius).toBe(MR_RADIUS);
     expect(layout.date.y - (layout.title.y + layout.title.h)).toBe(
       MR_TITLE_DATE_GAP,
     );
@@ -101,6 +110,35 @@ describe("MVP race", () => {
     );
     const last = mvpRaceRowRect(layout, 2);
     expect(last.y + last.h).toBeCloseTo(GRAPHIC_HEIGHT - MR_PAD_BOTTOM);
+  });
+
+  it("pins five even rows to the bottom inset and fattens leftover into the bars", () => {
+    const five = mvpRaceLayout(5, GRAPHIC_HEIGHT);
+    const last = mvpRaceRowRect(five, 4);
+    expect(five.rowH).toBeGreaterThan(240);
+    expect(five.gap).toBe(8);
+    expect(last.y + last.h).toBeCloseTo(GRAPHIC_HEIGHT - MR_PAD_BOTTOM);
+    expect(mvpRaceRankSize(five.rowH, 1)).toBeGreaterThan(
+      mvpRaceRankSize(five.rowH, 2),
+    );
+    expect(mvpRaceRankSize(five.rowH, 2)).toBe(mvpRaceRankSize(five.rowH, 5));
+  });
+
+  it("inverts ink on light plates and two-tones Suns vs Knicks", () => {
+    const pacers = mvpRacePlateInk("IND");
+    const thunder = mvpRacePlateInk("OKC");
+    const knicks = mvpRaceRowFills("NYK");
+    const suns = mvpRaceRowFills("PHX");
+    expect(pacers.light).toBe(true);
+    expect(pacers.rank).toBe(MR_INK_DARK);
+    expect(pacers.name).toBe(MR_INK_DARK);
+    expect(thunder.light).toBe(false);
+    expect(thunder.rank).toBe(MR_RANK_GOLD);
+    expect(knicks.to).toBe("#1d428a");
+    expect(suns.to).toBe("#3a1860");
+    expect(knicks.from).not.toBe(suns.from);
+    expect(knicks.to).not.toBe(suns.to);
+    expect(DEFAULT_MVP_RACE_PAN.y).toBe(1);
   });
 
   it("places one left logo, no watermark, and no stat pill on each card", () => {
@@ -161,20 +199,24 @@ describe("MVP race", () => {
     expect(draft.rows[1]!.lastName).toBe("Wembanyama");
   });
 
-  it("wraps GILGEOUS-ALEXANDER and never invents stats", () => {
-    const layout = mvpRaceLayout(3, GRAPHIC_HEIGHT);
-    const parts = mvpRaceRowParts(mvpRaceRowRect(layout, 0));
-    const fitted = mvpRaceLastLines(
+  it("shrinks GILGEOUS-ALEXANDER to one line before a hyphen stack", () => {
+    const layout = mvpRaceLayout(5, GRAPHIC_HEIGHT);
+    const parts = mvpRaceRowParts(mvpRaceRowRect(layout, 0), 1);
+    const fitted = mvpRaceLastFit(
       "Gilgeous-Alexander",
       mvpRaceLastMaxEm(parts.copy.w, layout.rowH),
     );
-    expect(fitted.length).toBe(2);
-    expect(fitted.join(" ")).toContain("GILGEOUS");
-    expect(fitted.join(" ")).toContain("ALEXANDER");
-    const lines = mvpRaceLastLines("Gilgeous-Alexander", 8);
-    expect(lines.length).toBe(2);
-    expect(lines.join(" ")).toContain("GILGEOUS");
-    expect(lines.join(" ")).toContain("ALEXANDER");
+    expect(fitted.lines.every((line) => !line.endsWith("-"))).toBe(true);
+    expect(fitted.lines.join(" ")).toContain("GILGEOUS");
+    expect(fitted.lines.join(" ")).toContain("ALEXANDER");
+    expect(fitted.lines.length).toBeLessThanOrEqual(2);
+    expect(fitted.sizeRatio).toBeLessThanOrEqual(1);
+    const stacked = mvpRaceLastFit("Gilgeous-Alexander", 6);
+    expect(stacked.lines).toEqual(["GILGEOUS", "ALEXANDER"]);
+    expect(mvpRaceLastLines("Gilgeous-Alexander", 6)).toEqual([
+      "GILGEOUS",
+      "ALEXANDER",
+    ]);
     expect(formatMvpRaceStat(null)).toBe("");
     expect(formatMvpRaceStat(31.4)).toBe("31.4");
     expect(formatMvpRaceRecord(undefined)).toBe("");

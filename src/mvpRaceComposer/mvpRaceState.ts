@@ -1,6 +1,6 @@
 import { isBlankPersonId } from "../instagramComposer/blankPerson";
 import { splitComposerPersonName } from "../instagramComposer/composerNameStyle";
-import { wrapNameToWidth } from "../instagramComposer/nameFit";
+import { abbreviateOverflowName } from "../instagramComposer/nameFit";
 import { measureTitleAdvance } from "../instagramComposer/titleLayout";
 import {
   getRosterPlayer,
@@ -18,7 +18,17 @@ import {
 import type { StandingRecord } from "../standingsComposer/rankingState";
 import { getTeam, NBA_TEAMS } from "../standingsComposer/teams";
 import type { TierPlayer } from "../tierListComposer/nbaActivePlayers";
-import { MR_LAST_SIZE, MR_TITLE_SIZE, mvpRaceLayout } from "./mvpRaceLayout";
+import {
+  MR_INK,
+  MR_INK_DARK,
+  MR_INK_DARK_SOFT,
+  MR_INK_SOFT,
+  MR_LAST_SIZE,
+  MR_LIGHT_PLATE,
+  MR_RANK_GOLD,
+  MR_TITLE_SIZE,
+  mvpRaceLayout,
+} from "./mvpRaceLayout";
 
 /** Bottom-aligned contain so ESPN transparent busts read as cut-ins. */
 export const DEFAULT_MVP_RACE_PAN: PhotoPan = {
@@ -226,23 +236,26 @@ export const setMvpRacePhoto = (row: MvpRaceRow, dataUrl: string): MvpRaceRow =>
   pan: { ...DEFAULT_CUSTOM_PAN },
 });
 
-const mixHex = (hex: string, other: string, amount: number) => {
-  const parse = (value: string) => {
-    const raw = value.replace("#", "");
-    return {
-      r: Number.parseInt(raw.slice(0, 2), 16) || 0,
-      g: Number.parseInt(raw.slice(2, 4), 16) || 0,
-      b: Number.parseInt(raw.slice(4, 6), 16) || 0,
-    };
-  };
-  const a = parse(hex);
-  const b = parse(other);
-  const t = Math.min(1, Math.max(0, amount));
-  const ch = (left: number, right: number) =>
-    Math.round(left + (right - left) * t)
-      .toString(16)
-      .padStart(2, "0");
-  return `#${ch(a.r, b.r)}${ch(a.g, b.g)}${ch(a.b, b.b)}`;
+const channel = (hex: string, index: number) => {
+  const raw = hex.replace("#", "");
+  const v = Number.parseInt(raw.slice(index, index + 2), 16) / 255;
+  if (!Number.isFinite(v)) {
+    return 0;
+  }
+  return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+};
+
+export const hexLuminance = (hex: string) =>
+  0.2126 * channel(hex, 0) + 0.7152 * channel(hex, 2) + 0.0722 * channel(hex, 4);
+
+export const mvpRacePlateIsLight = (hex: string) =>
+  hexLuminance(hex) >= MR_LIGHT_PLATE;
+
+/** Navy/identity secondaries so adjacent oranges (Suns / Knicks) stay distinct. */
+const BAR_SECONDARY: Record<string, string> = {
+  NYK: "#1d428a",
+  IND: "#002d62",
+  PHX: "#3a1860",
 };
 
 export const mvpRaceRowFills = (teamId: string | null) => {
@@ -252,7 +265,27 @@ export const mvpRaceRowFills = (teamId: string | null) => {
   }
   return {
     from: team.cellFrom,
-    to: mixHex(team.cellFrom, "#0A0A0D", 0.28),
+    to: BAR_SECONDARY[team.id] ?? team.cellTo,
+  };
+};
+
+export const mvpRacePlateInk = (teamId: string | null) => {
+  const fills = mvpRaceRowFills(teamId);
+  if (mvpRacePlateIsLight(fills.from)) {
+    return {
+      rank: MR_INK_DARK,
+      name: MR_INK_DARK,
+      first: MR_INK_DARK_SOFT,
+      edge: "rgba(11, 28, 58, 0.28)",
+      light: true,
+    };
+  }
+  return {
+    rank: MR_RANK_GOLD,
+    name: MR_INK,
+    first: MR_INK_SOFT,
+    edge: "rgba(255, 255, 255, 0.16)",
+    light: false,
   };
 };
 
@@ -305,17 +338,55 @@ export const mvpRacePillParts = (row: MvpRaceRow): MvpRacePillPart[] => {
   return parts;
 };
 
+export const MR_LAST_FLOOR = 0.72;
+
+export interface MvpRaceLastFit {
+  lines: string[];
+  sizeRatio: number;
+}
+
+const lastAdvance = (value: string) => measureTitleAdvance(value, -0.03);
+
+/**
+ * Shrink to one line first. Stack only at the hyphen. Never CSS-wrap into the face.
+ */
+export const mvpRaceLastFit = (
+  lastName: string,
+  maxEm: number,
+): MvpRaceLastFit => {
+  const upper = lastName.replace(/\s+/g, " ").trim().toUpperCase();
+  if (!upper) {
+    return { lines: [""], sizeRatio: 1 };
+  }
+  const ratios = [1, 0.94, 0.88, 0.82, 0.76, MR_LAST_FLOOR];
+  for (const sizeRatio of ratios) {
+    if (lastAdvance(upper) <= maxEm / sizeRatio) {
+      return { lines: [upper], sizeRatio };
+    }
+  }
+  const hyphen = upper.lastIndexOf("-");
+  if (hyphen > 0 && hyphen < upper.length - 1) {
+    const first = upper.slice(0, hyphen);
+    const second = upper.slice(hyphen + 1);
+    for (const sizeRatio of ratios) {
+      const budget = maxEm / sizeRatio;
+      if (lastAdvance(first) <= budget && lastAdvance(second) <= budget) {
+        return { lines: [first, second], sizeRatio };
+      }
+    }
+  }
+  return {
+    lines: [abbreviateOverflowName(upper, maxEm / MR_LAST_FLOOR, lastAdvance)],
+    sizeRatio: MR_LAST_FLOOR,
+  };
+};
+
 export const mvpRaceLastLines = (lastName: string, maxEm: number) =>
-  wrapNameToWidth(
-    lastName,
-    maxEm,
-    (value) => measureTitleAdvance(value, -0.03),
-    2,
-  );
+  mvpRaceLastFit(lastName, maxEm).lines;
 
 export const mvpRaceLastMaxEm = (copyW: number, rowH: number) => {
   const size = Math.min(52, rowH * MR_LAST_SIZE);
-  return size > 0 ? (copyW * 0.9) / size : 0;
+  return size > 0 ? (copyW * 0.96) / size : 0;
 };
 
 export const setMvpRaceRowTeam = (

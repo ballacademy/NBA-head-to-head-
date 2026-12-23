@@ -2540,7 +2540,7 @@ describe("composer chrome", () => {
     expect(pack).not.toContain("Instagram");
   });
 
-  it("ships a graphic-only MVP race board with even rows and a gold date bar", () => {
+  it("ships a graphic-only MVP race board with even rows and a small-caps date line", () => {
     const layout = readFileSync(
       join(root, "mvpRaceComposer/mvpRaceLayout.ts"),
       "utf8",
@@ -2574,6 +2574,9 @@ describe("composer chrome", () => {
     expect(css).toContain("#0a0a0d");
     expect(css).toContain("#f5c542");
     expect(css).toContain(".mr-date");
+    expect(css).toContain("font-variant: small-caps");
+    expect(css).toContain("var(--mr-rank");
+    expect(css).not.toContain("border-radius: calc(18 * var(--u))");
     expect(css).not.toContain('url("/mvp-race-arena.jpg")');
     expect(css).not.toContain(".mr-pill");
     expect(css).not.toContain(".mr-mark");
@@ -2596,6 +2599,9 @@ describe("composer chrome", () => {
     expect(canvas).toContain("paintCutoutPhoto");
     expect(canvas).toContain("coverPanDraw");
     expect(canvas).toContain("MR_FIELD");
+    expect(canvas).toContain("mvpRacePlateInk");
+    expect(canvas).toContain("mvpRaceLastFit");
+    expect(canvas).not.toContain("paintDatePill");
     expect(canvas).not.toContain("paintMetalText");
     expect(canvas).not.toContain("MR_ARENA_SRC");
     expect(canvas).not.toContain("mvpRacePillParts");
@@ -2603,6 +2609,11 @@ describe("composer chrome", () => {
     expect(state).toContain('DEFAULT_MVP_RACE_TITLE = "RACE TO THE MVP"');
     expect(state).toContain("MR_ROW_MAX = 10");
     expect(state).toContain("MR_ROW_DEFAULT = 3");
+    expect(state).toContain("mvpRacePlateInk");
+    expect(state).toContain("mvpRaceLastFit");
+    expect(state).toContain("y: 1");
+    expect(layout).toContain("MR_RADIUS = 3");
+    expect(graphic).toContain("mvpRaceRankSize");
     expect(pack).toContain('"10"');
     expect(pack).toContain("includeCoaches");
     expect(pack).not.toContain("Instagram");

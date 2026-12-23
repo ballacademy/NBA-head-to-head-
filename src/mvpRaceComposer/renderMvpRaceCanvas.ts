@@ -27,24 +27,23 @@ import {
   MR_FIELD,
   MR_FIELD_LIFT,
   MR_FIRST_SIZE,
+  MR_GRID_INK,
   MR_INK,
-  MR_INK_SOFT,
   MR_KICKER_SIZE,
   MR_LAST_SIZE,
-  MR_MVP_SIZE,
-  MR_RANK_GOLD,
-  MR_RANK_SIZE,
   MR_TITLE_SIZE,
   mvpRaceBoardHeight,
   mvpRaceLayout,
+  mvpRaceRankSize,
   mvpRaceRowParts,
   mvpRaceRowRect,
 } from "./mvpRaceLayout";
 import {
   DEFAULT_MVP_RACE_TITLE,
   mvpRaceAccentParts,
-  mvpRaceLastLines,
+  mvpRaceLastFit,
   mvpRaceLastMaxEm,
+  mvpRacePlateInk,
   mvpRaceRowFills,
   mvpRaceTitleLines,
   mvpRaceTitleWidth,
@@ -120,7 +119,7 @@ const paintObsidianField = (
   context.fillRect(0, 0, width, height);
   const cell = 48 * scale;
   context.save();
-  context.strokeStyle = "rgba(255,255,255,0.035)";
+  context.strokeStyle = MR_GRID_INK;
   context.lineWidth = Math.max(1, scale * 0.5);
   context.beginPath();
   for (let x = 0; x <= width + cell; x += cell) {
@@ -133,18 +132,6 @@ const paintObsidianField = (
   }
   context.stroke();
   context.restore();
-};
-
-const paintDatePill = (
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-) => {
-  roundPlate(context, x, y, w, h, h / 2);
-  context.fillStyle = MR_RANK_GOLD;
-  context.fill();
 };
 
 const paintCutoutPhoto = async (
@@ -228,18 +215,13 @@ export const renderMvpRaceCanvas = async (
 
   const title = input.title || DEFAULT_MVP_RACE_TITLE;
   const lines = mvpRaceTitleLines(title, mvpRaceTitleWidth() / MR_TITLE_SIZE);
-  const firstParts = mvpRaceAccentParts(lines[0] || "", input.accent);
-  const firstSize = firstParts.some((part) => part.accent)
-    ? MR_MVP_SIZE
-    : MR_TITLE_SIZE;
-  let titleY = (layout.title.y + firstSize * 0.86) * s;
+  let titleY = (layout.title.y + MR_TITLE_SIZE * 0.86) * s;
   lines.forEach((line) => {
     const parts = mvpRaceAccentParts(line, input.accent);
     const widths = parts.map((part) => {
-      const size = part.accent ? MR_MVP_SIZE : MR_TITLE_SIZE;
       context.save();
-      context.font = `900 ${size * s}px ${BOARD_FONT}`;
-      setTracking(context, size * -0.04 * s);
+      context.font = `900 ${MR_TITLE_SIZE * s}px ${BOARD_FONT}`;
+      setTracking(context, MR_TITLE_SIZE * -0.04 * s);
       const w = context.measureText(part.text.toUpperCase()).width;
       setTracking(context, 0);
       context.restore();
@@ -247,40 +229,35 @@ export const renderMvpRaceCanvas = async (
     });
     const total = widths.reduce((sum, w) => sum + w, 0);
     let x = width / 2 - total / 2;
-    const lineSize = parts.some((part) => part.accent)
-      ? MR_MVP_SIZE
-      : MR_TITLE_SIZE;
     parts.forEach((part, index) => {
-      const size = part.accent ? MR_MVP_SIZE : MR_TITLE_SIZE;
       paintLabel(
         context,
         part.text,
         x + widths[index]! / 2,
         titleY,
         widths[index]!,
-        size * s,
-        size * -0.04 * s,
-        part.accent ? MR_RANK_GOLD : MR_INK,
+        MR_TITLE_SIZE * s,
+        MR_TITLE_SIZE * -0.04 * s,
+        MR_INK,
         "center",
       );
       x += widths[index]!;
     });
-    titleY += lineSize * 0.92 * s;
+    titleY += MR_TITLE_SIZE * 0.92 * s;
   });
 
   const date = layout.date;
-  paintDatePill(context, date.x * s, date.y * s, date.w * s, date.h * s);
   paintLabel(
     context,
     input.date,
     (date.x + date.w / 2) * s,
-    (date.y + date.h * 0.7) * s,
-    (date.w - 28) * s,
+    (date.y + date.h * 0.78) * s,
+    date.w * s,
     MR_DATE_SIZE * s,
-    MR_DATE_SIZE * 0.12 * s,
-    MR_FIELD,
+    MR_DATE_SIZE * 0.18 * s,
+    "rgba(255,255,255,0.7)",
     "center",
-    800,
+    700,
   );
 
   if (input.showBa !== false) {
@@ -300,22 +277,23 @@ export const renderMvpRaceCanvas = async (
   for (let index = 0; index < rows.length; index += 1) {
     const row = rows[index]!;
     const bar = mvpRaceRowRect(layout, index);
-    const parts = mvpRaceRowParts(bar);
+    const parts = mvpRaceRowParts(bar, index + 1);
     const fills = mvpRaceRowFills(row.teamId);
+    const ink = mvpRacePlateInk(row.teamId);
     const x = bar.x * s;
     const y = bar.y * s;
     const w = bar.w * s;
     const h = bar.h * s;
     const radius = layout.radius * s;
-    const gradient = context.createLinearGradient(x, y, x + w, y);
-    gradient.addColorStop(0, fills.from);
-    gradient.addColorStop(1, fills.to);
     context.save();
     roundPlate(context, x, y, w, h, radius);
     context.clip();
-    context.fillStyle = gradient;
+    context.fillStyle = fills.from;
     context.fillRect(x, y, w, h);
-    context.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    context.fillStyle = fills.to;
+    context.fillRect(x, y + h * 0.68, w, h * 0.32);
+    context.fillRect(x, y, 24 * s, h);
+    context.strokeStyle = ink.edge;
     context.lineWidth = 1 * s;
     roundPlate(
       context,
@@ -356,17 +334,18 @@ export const renderMvpRaceCanvas = async (
       parts.logo.w * s,
     );
 
+    const lastFit = mvpRaceLastFit(
+      row.lastName,
+      mvpRaceLastMaxEm(parts.copy.w, bar.h),
+    );
     const firstPx = Math.min(26, bar.h * MR_FIRST_SIZE) * s;
-    const lastPx = Math.min(52, bar.h * MR_LAST_SIZE) * s;
-    const rankPx = Math.min(34, bar.h * MR_RANK_SIZE) * s;
+    const lastPx = Math.min(52, bar.h * MR_LAST_SIZE) * lastFit.sizeRatio * s;
+    const rankPx = mvpRaceRankSize(bar.h, index + 1) * s;
     const copyX = parts.copy.x * s;
     const copyW = Math.max(40, parts.copy.w * s);
     const copyY = parts.copy.y * s;
     const copyMid = copyY + parts.copy.h * s * 0.5;
-    const lastLines = mvpRaceLastLines(
-      row.lastName,
-      mvpRaceLastMaxEm(parts.copy.w, bar.h),
-    );
+    const lastLines = lastFit.lines;
     const lastBlock = lastPx * 0.92 * Math.max(1, lastLines.length);
     const nameTop = copyMid - (firstPx + lastBlock) / 2;
     paintLabel(
@@ -377,7 +356,7 @@ export const renderMvpRaceCanvas = async (
       copyW,
       firstPx,
       firstPx * 0.08,
-      MR_INK_SOFT,
+      ink.first,
       "left",
       800,
     );
@@ -390,19 +369,19 @@ export const renderMvpRaceCanvas = async (
         copyW,
         lastPx,
         lastPx * -0.03,
-        MR_INK,
+        ink.name,
       );
     });
     paintLabel(
       context,
-      `#${index + 1}`,
-      (parts.rank.x + parts.rank.w / 2) * s,
-      (parts.rank.y + parts.rank.h * 0.82) * s,
+      `${index + 1}`,
+      parts.rank.x * s,
+      (parts.rank.y + parts.rank.h * 0.86) * s,
       parts.rank.w * s,
       rankPx,
-      rankPx * 0.02,
-      MR_RANK_GOLD,
-      "center",
+      rankPx * -0.04,
+      ink.rank,
+      "left",
     );
   }
 
