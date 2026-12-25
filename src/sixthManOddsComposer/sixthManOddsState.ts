@@ -1,12 +1,17 @@
 import { getTeamColors } from "../lib/teamColors";
 import {
   DEFAULT_CUSTOM_PAN,
-  DEFAULT_HEADSHOT_PAN,
   isPhotoPan,
   type PhotoPan,
 } from "../playerOfTheDayComposer/playerOfTheDayState";
-import { splitComposerPersonName } from "../instagramComposer/composerNameStyle";
+import {
+  parseComposerPersonName,
+  splitComposerPersonName,
+} from "../instagramComposer/composerNameStyle";
+import { abbreviateOverflowName } from "../instagramComposer/nameFit";
+import { measureTitleAdvance } from "../instagramComposer/titleLayout";
 import { getTeam, NBA_TEAMS } from "../standingsComposer/teams";
+import { SMO_LAST_TYPE } from "./sixthManOddsLayout";
 import type { TierPlayer } from "../tierListComposer/nbaActivePlayers";
 import type { ComposerStatsSample } from "../instagramComposer/composerStatsSample";
 import {
@@ -34,6 +39,15 @@ export const SMO_KICKER_MAX = 32;
 export const SMO_ODDS_MAX = 8;
 export const SMO_LINE_MAX = 80;
 export const SMO_NAME_MAX = 32;
+export const SMO_LAST_FLOOR = 0.72;
+
+/** Matched circular mug: head fills the circle, eyes on one line. */
+export const DEFAULT_SMO_PAN: PhotoPan = {
+  x: 0.5,
+  y: 0.22,
+  zoom: 1.16,
+  rotate: 0,
+};
 
 export interface SixthManOddsRow {
   playerId: string | null;
@@ -79,7 +93,7 @@ export const emptySixthManRow = (): SixthManOddsRow => ({
   odds: "",
   photoSrc: null,
   customPhoto: false,
-  pan: { ...DEFAULT_HEADSHOT_PAN },
+  pan: { ...DEFAULT_SMO_PAN },
 });
 
 export const emptySixthManRows = (count = SMO_ROW_DEFAULT) =>
@@ -133,7 +147,7 @@ export const normalizeSixthManOddsDraft = (
       ...emptySixthManRow(),
       ...row,
       customPhoto: row.customPhoto === true,
-      pan: isPhotoPan(row.pan) ? row.pan : { ...DEFAULT_HEADSHOT_PAN },
+      pan: isPhotoPan(row.pan) ? row.pan : { ...DEFAULT_SMO_PAN },
       photoSrc: isNullable(row.photoSrc) ? row.photoSrc : null,
       playerId: isNullable(row.playerId) ? row.playerId : null,
       teamId: isNullable(row.teamId) ? row.teamId : null,
@@ -193,36 +207,90 @@ export const setSixthManPhoto = (
   pan: { ...DEFAULT_CUSTOM_PAN },
 });
 
-const mixHex = (hex: string, other: string, amount: number) => {
-  const parse = (value: string) => {
-    const raw = value.replace("#", "");
-    return {
-      r: Number.parseInt(raw.slice(0, 2), 16) || 0,
-      g: Number.parseInt(raw.slice(2, 4), 16) || 0,
-      b: Number.parseInt(raw.slice(4, 6), 16) || 0,
-    };
-  };
-  const a = parse(hex);
-  const b = parse(other);
-  const t = Math.min(1, Math.max(0, amount));
-  const ch = (left: number, right: number) =>
-    Math.round(left + (right - left) * t)
-      .toString(16)
-      .padStart(2, "0");
-  return `#${ch(a.r, b.r)}${ch(a.g, b.g)}${ch(a.b, b.b)}`;
+/** Quiet secondaries so adjacent navies (Pacers / Jazz) stay distinct. */
+const BAR_SECONDARY: Record<string, string> = {
+  UTA: "#4E2A84",
 };
 
 export const sixthManRowFills = (teamId: string | null) => {
   if (!teamId) {
-    return { from: "#2c2c2c", mid: "#222222", to: "#161616" };
+    return {
+      from: "#2c2c2c",
+      to: "#161616",
+      hairline: false,
+      stripe: true,
+    };
   }
-  const primary = getTeamColors(teamId).primary;
-  const fill = primary.toLowerCase() === "#000000" ? "#2f2f2f" : primary;
+  const colors = getTeamColors(teamId);
+  const from =
+    colors.primary.toLowerCase() === "#000000" ? "#2f2f2f" : colors.primary;
+  const to = BAR_SECONDARY[teamId] ?? colors.secondary;
   return {
-    from: fill,
-    mid: mixHex(fill, "#080808", 0.28),
-    to: mixHex(fill, "#050505", 0.52),
+    from,
+    to,
+    hairline: teamId === "IND",
+    stripe: true,
   };
+};
+
+export const sixthManFamilyName = (lastName: string) => {
+  const parsed = parseComposerPersonName("", lastName);
+  return (parsed.lastName || lastName).replace(/\s+/g, " ").trim();
+};
+
+export interface SixthManLastFit {
+  text: string;
+  sizeRatio: number;
+}
+
+const lastAdvance = (value: string) => measureTitleAdvance(value, -0.04);
+
+export const sixthManLastFit = (
+  lastName: string,
+  maxEm: number,
+): SixthManLastFit => {
+  const upper = sixthManFamilyName(lastName).toUpperCase();
+  if (!upper) {
+    return { text: "", sizeRatio: 1 };
+  }
+  const ratios = [1, 0.94, 0.88, 0.82, 0.76, SMO_LAST_FLOOR];
+  for (const sizeRatio of ratios) {
+    if (lastAdvance(upper) <= maxEm / sizeRatio) {
+      return { text: upper, sizeRatio };
+    }
+  }
+  return {
+    text: abbreviateOverflowName(upper, maxEm / SMO_LAST_FLOOR, lastAdvance),
+    sizeRatio: SMO_LAST_FLOOR,
+  };
+};
+
+export const sixthManLastMaxEm = (copyW: number, rowH: number) => {
+  const size = Math.min(56, rowH * SMO_LAST_TYPE);
+  return size > 0 ? (copyW * 0.98) / size : 0;
+};
+
+export const parseAmericanOdds = (raw: string) => {
+  const t = raw.trim().replace(/[^\d+-]/g, "");
+  if (!t || t === "+" || t === "-") {
+    return null;
+  }
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+};
+
+export const sixthManFavoriteIndex = (rows: Array<{ odds: string }>) => {
+  let best = Infinity;
+  let index = -1;
+  rows.forEach((row, i) => {
+    const n = parseAmericanOdds(row.odds);
+    if (n == null || n >= best) {
+      return;
+    }
+    best = n;
+    index = i;
+  });
+  return index;
 };
 
 export const formatSixthManStat = (value: number | null) => {
@@ -237,18 +305,16 @@ export const formatSixthManLine = (player: EveryTeamRosterPlayer | null) => {
     return "";
   }
   const parts = [
-    ["PPG", rosterStatValue(player, "points")],
-    ["APG", rosterStatValue(player, "assists")],
-    ["RPG", rosterStatValue(player, "rebounds")],
-    ["SPG", rosterStatValue(player, "steals")],
-    ["BPG", rosterStatValue(player, "blocks")],
+    ["PTS", rosterStatValue(player, "points")],
+    ["REB", rosterStatValue(player, "rebounds")],
+    ["AST", rosterStatValue(player, "assists")],
   ]
     .map(([label, value]) => {
       const text = formatSixthManStat(value as number | null);
       return text ? `${text} ${label}` : null;
     })
     .filter((part): part is string => Boolean(part));
-  return parts.join(", ").slice(0, SMO_LINE_MAX);
+  return parts.join("  ").slice(0, SMO_LINE_MAX);
 };
 
 /** ESPN depth 1 = starter PG–C. 6MOY Fill uses bench units only. */
@@ -326,10 +392,10 @@ export const applySixthManPlayer = (
       playerId: player.id,
       teamId: row.teamId,
       firstName: names.firstName.slice(0, SMO_NAME_MAX),
-      lastName: names.lastName.slice(0, SMO_NAME_MAX),
+      lastName: sixthManFamilyName(names.lastName).slice(0, SMO_NAME_MAX),
       photoSrc: keep ? row.photoSrc : null,
       customPhoto: Boolean(keep),
-      pan: keep ? { ...row.pan } : { ...DEFAULT_HEADSHOT_PAN },
+      pan: keep ? { ...row.pan } : { ...DEFAULT_SMO_PAN },
     };
   }
   const keep = keepPhoto && hasCustomSixthManPhoto(row);
@@ -343,11 +409,11 @@ export const applySixthManPlayer = (
     playerId: player.id,
     teamId,
     firstName: names.firstName.slice(0, SMO_NAME_MAX),
-    lastName: names.lastName.slice(0, SMO_NAME_MAX),
+    lastName: sixthManFamilyName(names.lastName).slice(0, SMO_NAME_MAX),
     statLine: formatSixthManLine(roster),
     photoSrc: keep ? row.photoSrc : player.headshotUrl || null,
     customPhoto: Boolean(keep),
-    pan: keep ? { ...row.pan } : { ...DEFAULT_HEADSHOT_PAN },
+    pan: keep ? { ...row.pan } : { ...DEFAULT_SMO_PAN },
   };
 };
 
@@ -370,12 +436,12 @@ export const applySixthManFill = (
       playerId: fill.playerId,
       teamId: fill.teamId,
       firstName: names.firstName.slice(0, SMO_NAME_MAX),
-      lastName: names.lastName.slice(0, SMO_NAME_MAX),
+      lastName: sixthManFamilyName(names.lastName).slice(0, SMO_NAME_MAX),
       statLine: fill.statLine,
       odds: "",
       photoSrc: keep ? current.photoSrc : fill.headshotUrl,
       customPhoto: Boolean(keep),
-      pan: keep ? { ...current.pan } : { ...DEFAULT_HEADSHOT_PAN },
+      pan: keep ? { ...current.pan } : { ...DEFAULT_SMO_PAN },
     };
   });
   return { ...draft, rows };

@@ -1,8 +1,5 @@
 import {
-  FRAME_BLACK,
-  FRAME_WHITE,
   paintPurpleBaGlow,
-  paintPurplePlateEdge,
   type ComposerLook,
 } from "../instagramComposer/composerLook";
 import { GRAPHIC_WIDTH } from "../standingsComposer/rankingState";
@@ -24,12 +21,13 @@ import {
 } from "../standingsComposer/headerTexture";
 import {
   SMO_FIRST_TYPE,
+  SMO_HAIRLINE,
   SMO_KICKER_TYPE,
   SMO_LAST_TYPE,
   SMO_LINE_TYPE,
-  SMO_MARK,
   SMO_MUG_MARK,
-  SMO_ODDS_TYPE,
+  SMO_PAD_BOTTOM,
+  SMO_STRIPE,
   SMO_SUB_TYPE,
   SMO_TITLE_TYPE,
   sixthManOddsBoardHeight,
@@ -37,9 +35,14 @@ import {
   sixthManOddsLockup,
   sixthManOddsRowParts,
   sixthManOddsRowRect,
+  sixthManOddsSize,
 } from "./sixthManOddsLayout";
 import {
   DEFAULT_SIXTH_MAN_TITLE,
+  sixthManFamilyName,
+  sixthManFavoriteIndex,
+  sixthManLastFit,
+  sixthManLastMaxEm,
   sixthManRowFills,
   sixthManVisibleRows,
   type SixthManOddsDraft,
@@ -66,6 +69,7 @@ const paintLabel = (
   fill: string,
   align: CanvasTextAlign = "left",
   uppercase = true,
+  weight = 800,
 ) => {
   if (!text) {
     return;
@@ -74,20 +78,13 @@ const paintLabel = (
   context.fillStyle = fill;
   context.textAlign = align;
   context.textBaseline = "alphabetic";
-  context.font = `800 ${size}px ${BOARD_FONT}`;
+  context.font = `${weight} ${size}px ${BOARD_FONT}`;
   setTracking(context, tracking);
   const drawn = uppercase ? text.toUpperCase() : text;
+  context.shadowColor = "transparent";
   context.shadowBlur = 0;
-  if (size >= SMO_TITLE_TYPE * 0.7) {
-    context.shadowColor = "rgba(0,0,0,0.32)";
-    context.shadowOffsetX = Math.max(1, 2 * (size / 28));
-    context.shadowOffsetY = Math.max(1, 2.4 * (size / 28));
-    context.fillText(drawn, x, y, w);
-  }
-  context.shadowColor =
-    size >= SMO_TITLE_TYPE * 0.7 ? "rgba(0,0,0,0.82)" : "rgba(0,0,0,0.72)";
-  context.shadowOffsetX = Math.max(1, 1 * (size / 28));
-  context.shadowOffsetY = Math.max(1, 1.2 * (size / 28));
+  context.shadowOffsetX = 0;
+  context.shadowOffsetY = 0;
   context.fillText(drawn, x, y, w);
   setTracking(context, 0);
   context.restore();
@@ -102,6 +99,7 @@ const paintCirclePhoto = async (
   size: number,
   photoGrade: boolean | undefined,
   teamId: string | null,
+  mark: { x: number; y: number; w: number; h: number },
 ) => {
   const cx = x + size / 2;
   const cy = y + size / 2;
@@ -116,31 +114,24 @@ const paintCirclePhoto = async (
     context.save();
     context.globalAlpha = alpha;
     context.globalCompositeOperation = blend;
-    const mark = size * 1.18;
-    await paintTeamLogo(
-      context,
-      teamId,
-      cx - mark / 2,
-      cy - mark / 2 - mark * 0.03,
-      mark,
-    );
+    await paintTeamLogo(context, teamId, mark.x, mark.y, mark.w);
     context.restore();
   };
-  await paintMugMark("source-over", src ? 0.22 : SMO_MUG_MARK);
+  await paintMugMark("source-over", src ? 0.12 : SMO_MUG_MARK);
   if (src) {
     await paintLeaderPhoto(context, src, pan, x, y, size, size, photoGrade);
     await paintMugMark("overlay", SMO_MUG_MARK);
   }
   context.restore();
-  if (!src) {
-    context.save();
-    context.beginPath();
-    context.arc(cx, cy, size / 2, 0, Math.PI * 2);
-    context.strokeStyle = "rgba(255, 255, 255, 0.18)";
-    context.lineWidth = Math.max(1.5, size * 0.012);
-    context.stroke();
-    context.restore();
-  }
+  context.save();
+  context.beginPath();
+  context.arc(cx, cy, size / 2 - 0.5, 0, Math.PI * 2);
+  context.strokeStyle = src
+    ? "rgba(255, 255, 255, 0.72)"
+    : "rgba(255, 255, 255, 0.18)";
+  context.lineWidth = Math.max(1, size * 0.008);
+  context.stroke();
+  context.restore();
 };
 
 export const renderSixthManOddsCanvas = async (
@@ -163,6 +154,7 @@ export const renderSixthManOddsCanvas = async (
   await document.fonts?.ready.catch(() => undefined);
   const rows = sixthManVisibleRows(input, true);
   const layout = sixthManOddsLayout(Math.max(1, rows.length), boardH);
+  const favorite = sixthManFavoriteIndex(rows);
   const s = scale;
 
   context.fillStyle = "#070707";
@@ -181,6 +173,8 @@ export const renderSixthManOddsCanvas = async (
   }
 
   const lockup = sixthManOddsLockup(layout);
+  context.save();
+  context.globalAlpha = 0.35;
   paintStuddedCharcoal(
     context,
     lockup.x * s,
@@ -189,41 +183,20 @@ export const renderSixthManOddsCanvas = async (
     lockup.h * s,
     s,
   );
-  if (input.look !== "none") {
-    context.save();
-    context.strokeStyle = input.look === "black" ? FRAME_BLACK : FRAME_WHITE;
-    context.lineWidth = 3 * s;
-    context.strokeRect(
-      (lockup.x + 1.5) * s,
-      (lockup.y + 1.5) * s,
-      (lockup.w - 3) * s,
-      (lockup.h - 3) * s,
-    );
-    context.restore();
-  }
-  if (input.purpleFlair) {
-    paintPurplePlateEdge(
-      context,
-      lockup.x * s,
-      lockup.y * s,
-      lockup.w * s,
-      lockup.h * s,
-      s,
-    );
-  }
+  context.restore();
 
   const kickerOn = Boolean(input.kicker.trim());
   const title = input.title || DEFAULT_SIXTH_MAN_TITLE;
-  const titleW = (lockup.w - 144) * s;
-  const cx = (lockup.x + lockup.w / 2) * s;
+  const titleW = layout.title.w * s;
+  const cx = (layout.title.x + layout.title.w / 2) * s;
   paintLabel(
     context,
     input.kicker,
     cx,
-    (lockup.y + (kickerOn ? 42 : 64)) * s,
+    (layout.title.y + (kickerOn ? 18 : 8)) * s,
     titleW,
     SMO_KICKER_TYPE * s,
-    3.2 * s,
+    SMO_KICKER_TYPE * 0.18 * s,
     "rgba(255,255,255,0.82)",
     "center",
   );
@@ -231,10 +204,10 @@ export const renderSixthManOddsCanvas = async (
     context,
     title,
     cx,
-    (lockup.y + (kickerOn ? 118 : 128)) * s,
+    (layout.title.y + SMO_TITLE_TYPE * 0.86) * s,
     titleW,
     SMO_TITLE_TYPE * s,
-    -3 * s,
+    SMO_TITLE_TYPE * -0.04 * s,
     "#fff",
     "center",
   );
@@ -242,13 +215,12 @@ export const renderSixthManOddsCanvas = async (
     context,
     input.subtitle,
     cx,
-    (lockup.y + (kickerOn ? 164 : 172)) * s,
+    (layout.sub.y + layout.sub.h * 0.78) * s,
     titleW,
     SMO_SUB_TYPE * s,
-    0.3 * s,
-    "rgba(255,255,255,0.92)",
+    SMO_SUB_TYPE * 0.18 * s,
+    "rgba(255,255,255,0.7)",
     "center",
-    false,
   );
 
   if (input.showBa !== false) {
@@ -270,28 +242,47 @@ export const renderSixthManOddsCanvas = async (
     const bar = sixthManOddsRowRect(layout, index);
     const parts = sixthManOddsRowParts(bar);
     const fills = sixthManRowFills(row.teamId);
-    const gradient = context.createLinearGradient(
-      bar.x * s,
-      bar.y * s,
-      (bar.x + bar.w) * s,
-      bar.y * s,
-    );
-    gradient.addColorStop(0, fills.from);
-    gradient.addColorStop(0.46, fills.mid);
-    gradient.addColorStop(1, fills.to);
-    context.fillStyle = gradient;
-    context.fillRect(bar.x * s, bar.y * s, bar.w * s, bar.h * s);
-
+    const x = bar.x * s;
+    const y = bar.y * s;
+    const w = bar.w * s;
+    const h = bar.h * s;
     context.save();
-    context.globalAlpha = SMO_MARK;
-    await paintTeamLogo(
-      context,
-      row.teamId,
-      parts.mark.x * s,
-      parts.mark.y * s,
-      parts.mark.w * s,
-    );
+    context.beginPath();
+    if (typeof context.roundRect === "function") {
+      context.roundRect(x, y, w, h, layout.radius * s);
+    } else {
+      context.rect(x, y, w, h);
+    }
+    context.clip();
+    context.fillStyle = fills.from;
+    context.fillRect(x, y, w, h);
+    context.fillStyle = fills.to;
+    context.fillRect(x, y + h * 0.68, w, h * 0.32);
+    if (fills.stripe) {
+      context.fillRect(x, y, SMO_STRIPE * s, h);
+    }
+    if (fills.hairline) {
+      context.fillRect(x, y, w, SMO_HAIRLINE * s);
+    }
+    context.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    context.lineWidth = 1 * s;
+    context.stroke();
     context.restore();
+
+    if (row.teamId) {
+      context.save();
+      context.beginPath();
+      context.arc(
+        (parts.logo.x + parts.logo.w / 2) * s,
+        (parts.logo.y + parts.logo.h / 2) * s,
+        (parts.logo.w / 2) * s,
+        0,
+        Math.PI * 2,
+      );
+      context.fillStyle = "rgba(255,255,255,0.08)";
+      context.fill();
+      context.restore();
+    }
     await paintTeamLogo(
       context,
       row.teamId,
@@ -300,41 +291,76 @@ export const renderSixthManOddsCanvas = async (
       parts.logo.w * s,
     );
 
-    const firstPx = Math.min(28, bar.h * SMO_FIRST_TYPE) * s;
-    const lastPx = Math.min(72, bar.h * SMO_LAST_TYPE) * s;
-    const linePx = Math.min(22, bar.h * SMO_LINE_TYPE) * s;
-    const copyX = (parts.copy.x + 4) * s;
-    const copyW = Math.max(40, (parts.copy.w - 16) * s);
+    const lastFit = sixthManLastFit(
+      sixthManFamilyName(row.lastName),
+      sixthManLastMaxEm(parts.copy.w, bar.h),
+    );
+    const firstPx = Math.min(24, bar.h * SMO_FIRST_TYPE) * s;
+    const lastPx = Math.min(56, bar.h * SMO_LAST_TYPE) * lastFit.sizeRatio * s;
+    const linePx = Math.min(15, bar.h * SMO_LINE_TYPE) * s;
+    const copyX = parts.copy.x * s;
+    const copyW = Math.max(40, parts.copy.w * s);
     const midY = (bar.y + bar.h / 2) * s;
     paintLabel(
       context,
       row.firstName,
       copyX,
-      midY - lastPx * 0.42,
+      midY - lastPx * 0.55,
       copyW,
       firstPx,
-      1.6 * s,
-      "#fff",
+      firstPx * 0.08,
+      "rgba(255,255,255,0.88)",
     );
     paintLabel(
       context,
-      row.lastName,
+      lastFit.text || row.lastName,
       copyX,
-      midY + lastPx * 0.42,
+      midY + lastPx * 0.28,
       copyW,
       lastPx,
-      -2.8 * s,
+      lastPx * -0.04,
       "#fff",
     );
     paintLabel(
       context,
       row.statLine,
       copyX,
-      midY + lastPx * 0.72 + linePx,
+      midY + lastPx * 0.55 + linePx,
       copyW,
       linePx,
-      0.4 * s,
-      "rgba(255,255,255,0.92)",
+      linePx * 0.04,
+      "rgba(255,255,255,0.62)",
+    );
+
+    const isFav = favorite === index;
+    const oddsPx = sixthManOddsSize(bar.h, isFav) * s;
+    const ox = parts.odds.x * s;
+    const oy = parts.odds.y * s;
+    const ow = parts.odds.w * s;
+    const oh = parts.odds.h * s;
+    const odds = row.odds.trim();
+    context.save();
+    context.beginPath();
+    if (typeof context.roundRect === "function") {
+      context.roundRect(ox, oy, ow, oh, 4 * s);
+    } else {
+      context.rect(ox, oy, ow, oh);
+    }
+    context.fillStyle = odds ? "#c81e1e" : "rgba(12,12,12,0.45)";
+    context.fill();
+    context.restore();
+    paintLabel(
+      context,
+      odds,
+      ox + ow / 2,
+      oy + oh * 0.68,
+      ow - 12 * s,
+      oddsPx,
+      oddsPx * -0.04,
+      odds ? "#fff" : "rgba(255,255,255,0.4)",
+      "center",
+      false,
+      isFav ? 900 : 800,
     );
 
     await paintCirclePhoto(
@@ -346,36 +372,22 @@ export const renderSixthManOddsCanvas = async (
       parts.mug.w * s,
       input.photoGrade,
       row.teamId,
+      {
+        x: parts.mark.x * s,
+        y: parts.mark.y * s,
+        w: parts.mark.w * s,
+        h: parts.mark.h * s,
+      },
     );
-
-    const odds = row.odds.trim();
-    if (odds) {
-      const ox = (parts.odds.x + parts.odds.w / 2) * s;
-      const oy = (parts.odds.y + parts.odds.h / 2) * s;
-      const r = (parts.odds.w / 2) * s;
-      context.save();
-      context.beginPath();
-      context.arc(ox, oy, r, 0, Math.PI * 2);
-      context.fillStyle = "#c81e1e";
-      context.shadowColor = "rgba(0,0,0,0.45)";
-      context.shadowBlur = 6 * s;
-      context.shadowOffsetY = 2 * s;
-      context.fill();
-      context.restore();
-      paintLabel(
-        context,
-        odds,
-        ox,
-        oy + SMO_ODDS_TYPE * 0.32 * s,
-        parts.odds.w * s,
-        SMO_ODDS_TYPE * s,
-        -0.6 * s,
-        "#fff",
-        "center",
-        false,
-      );
-    }
   }
+
+  context.fillStyle = "#070707";
+  context.fillRect(
+    0,
+    (layout.rows.y + layout.rows.h) * s,
+    width,
+    SMO_PAD_BOTTOM * s,
+  );
 
   paintLeaderFrame(context, width, height, input.look, s, input.purpleFlair);
   return canvas;

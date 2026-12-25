@@ -2508,12 +2508,16 @@ describe("composer chrome", () => {
       join(root, "sixthManOddsComposer/SixthManOddsComposerApp.tsx"),
       "utf8",
     );
-    expect(layout).toContain("SMO_HEADER = 228");
+    expect(layout).toContain("SMO_HEADER =");
+    expect(layout).toContain("SMO_PAD_BOTTOM");
     expect(layout).toContain("sixthManOddsLockup");
     expect(css).toContain('url("/composer-background-texture.png")');
     expect(css).toContain(".smo-lockup");
     expect(css).toContain(".smo-row");
     expect(css).not.toContain(".smo-row.is-hot");
+    expect(css).toContain("font-variant: small-caps");
+    expect(css).toContain("font-variant-numeric: tabular-nums");
+    expect(css).not.toContain("border-radius: 50%;\n  appearance");
     expect(css).not.toContain("Boost post");
     expect(css).not.toContain("For you");
     expect(css).toContain(".smo-board.is-exporting .pod-photo__pick");

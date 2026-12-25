@@ -8,8 +8,12 @@ import {
   SMO_HEADER,
   SMO_LOCKUP_INSET_X,
   SMO_MUG_MARK,
+  SMO_PAD_BOTTOM,
   sixthManOddsLayout,
   sixthManOddsLockup,
+  sixthManOddsRowParts,
+  sixthManOddsRowRect,
+  sixthManOddsSize,
 } from "./sixthManOddsLayout";
 import {
   applySixthManFill,
@@ -25,6 +29,10 @@ import {
   resizeSixthManRows,
   SMO_ROW_DEFAULT,
   SMO_ROW_MAX,
+  sixthManFamilyName,
+  sixthManFavoriteIndex,
+  sixthManLastFit,
+  sixthManLastMaxEm,
   sixthManRowFills,
   sixthManVisibleRows,
   type SixthManFill,
@@ -36,7 +44,7 @@ const fill = (name: string, teamId: string, odds = ""): SixthManFill => ({
   teamId,
   name,
   headshotUrl: null,
-  statLine: "13.8 PPG, 4.5 APG",
+  statLine: "13.8 PTS  4.5 REB  3.1 AST",
   score: 50,
 });
 
@@ -74,38 +82,71 @@ describe("6MOY odds pack", () => {
     expect(normalizeSixthManOddsDraft({}).rows).toHaveLength(5);
   });
 
-  it("keeps a studded lockup inset from the metal header band", () => {
+  it("keeps a short metal header with BA-cleared title lockup", () => {
     const layout = sixthManOddsLayout(10, GRAPHIC_HEIGHT);
     const lockup = sixthManOddsLockup(layout);
     expect(lockup.x).toBe(SMO_LOCKUP_INSET_X);
-    expect(lockup.y).toBe(22);
+    expect(layout.header.h).toBe(SMO_HEADER);
+    expect(layout.header.h).toBeLessThan(160);
     expect(lockup.w).toBe(GRAPHIC_WIDTH - SMO_LOCKUP_INSET_X * 2);
-    expect(lockup.h).toBe(SMO_HEADER - 44);
     expect(lockup.h).toBeLessThan(layout.header.h);
   });
 
-  it("keeps a clipped team-logo watermark behind each circular mug", () => {
+  it("keeps a faint team-logo watermark behind each circular mug", () => {
     expect(SMO_MUG_MARK).toBeGreaterThan(0);
-    expect(SMO_MUG_MARK).toBeLessThan(0.8);
+    expect(SMO_MUG_MARK).toBeLessThan(0.4);
   });
 
-  it("keeps leftover 9:16 / 1:1 height on the rows, not the header", () => {
+  it("pins the last row to the bottom inset and fattens leftover into even bars", () => {
     const feed = sixthManOddsLayout(5, GRAPHIC_HEIGHT);
     const story = sixthManOddsLayout(5, STORY_DESIGN_HEIGHT);
     const square = sixthManOddsLayout(5, GRAPHIC_WIDTH);
+    const last = sixthManOddsRowRect(feed, 4);
     expect(feed.header.h).toBe(SMO_HEADER);
     expect(story.header.h).toBe(SMO_HEADER);
     expect(square.header.h).toBe(SMO_HEADER);
-    expect(feed.rowH).toBeCloseTo((GRAPHIC_HEIGHT - SMO_HEADER) / 5);
+    expect(last.y + last.h).toBeCloseTo(GRAPHIC_HEIGHT - SMO_PAD_BOTTOM);
+    expect(feed.rowH).toBeCloseTo(
+      (GRAPHIC_HEIGHT - SMO_HEADER - SMO_PAD_BOTTOM) / 5,
+    );
     expect(story.rowH).toBeGreaterThan(feed.rowH);
     expect(square.rowH).toBeLessThan(feed.rowH);
-    expect(story.rows.h + story.header.h).toBe(STORY_DESIGN_HEIGHT);
   });
 
-  it("keeps every row the same height — no extended highlight bar", () => {
+  it("keeps every row the same height and reserves an odds column", () => {
     const layout = sixthManOddsLayout(5, GRAPHIC_HEIGHT);
-    expect(layout.rowH).toBeCloseTo(layout.rowH);
+    const parts = sixthManOddsRowParts(sixthManOddsRowRect(layout, 0));
     expect(layout.rows.h).toBe(layout.rowH * 5);
+    expect(parts.odds.x).toBeGreaterThan(parts.copy.x + parts.copy.w);
+    expect(parts.mug.x).toBeGreaterThan(parts.odds.x + parts.odds.w);
+    expect(sixthManOddsSize(layout.rowH, true)).toBeGreaterThan(
+      sixthManOddsSize(layout.rowH, false),
+    );
+  });
+
+  it("two-tones Pacers gold vs Jazz purple so navies stay distinct", () => {
+    const pacers = sixthManRowFills("IND");
+    const jazz = sixthManRowFills("UTA");
+    expect(pacers.from.toLowerCase()).toBe("#002d62");
+    expect(pacers.to.toLowerCase()).toBe("#fdbb30");
+    expect(pacers.hairline).toBe(true);
+    expect(jazz.from.toLowerCase()).toBe("#002b5c");
+    expect(jazz.to).toBe("#4E2A84");
+    expect(jazz.to.toLowerCase()).not.toBe(pacers.to.toLowerCase());
+  });
+
+  it("shrinks ANTETOKOUNMPO to one line and drops JR.", () => {
+    expect(sixthManFamilyName("Jackson Jr.")).toBe("Jackson");
+    expect(sixthManFamilyName("JACKSON JR")).toBe("JACKSON");
+    const layout = sixthManOddsLayout(5, GRAPHIC_HEIGHT);
+    const parts = sixthManOddsRowParts(sixthManOddsRowRect(layout, 0));
+    const fitted = sixthManLastFit(
+      "Antetokounmpo",
+      sixthManLastMaxEm(parts.copy.w, layout.rowH),
+    );
+    expect(fitted.text).toContain("ANTETO");
+    expect(fitted.text.includes(" ")).toBe(false);
+    expect(sixthManFavoriteIndex([{ odds: "+800" }, { odds: "-120" }])).toBe(1);
   });
 
   it("never invents Kalshi odds on Fill, and skips starter depth", () => {
@@ -147,7 +188,9 @@ describe("6MOY odds pack", () => {
     expect(grown).toHaveLength(10);
     expect(grown[9]?.odds).toBe("");
     const ten = sixthManOddsLayout(10, GRAPHIC_HEIGHT);
-    expect(ten.rowH * 10).toBeCloseTo(GRAPHIC_HEIGHT - SMO_HEADER);
+    expect(ten.rowH * 10).toBeCloseTo(
+      GRAPHIC_HEIGHT - SMO_HEADER - SMO_PAD_BOTTOM,
+    );
     const shrunk = resizeSixthManRows(grown, 4);
     expect(shrunk).toHaveLength(4);
   });
