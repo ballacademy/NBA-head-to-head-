@@ -33,7 +33,7 @@ export interface TierPlayer {
   country: string | null;
   experienceYears: number;
   allStar: boolean;
-  /** Points per game in the active stats window; catalog seed is 2025-26 BBR. */
+  /** Points per game in the active stats window; catalog seed is 2026-27 ESPN Regular. */
   ppg: number;
   /** Minutes per game in the active stats window; 0 when the window has no row. */
   mpg?: number;
@@ -89,7 +89,7 @@ export const NBA_ACTIVE_PLAYER_COUNT = data.playerCount;
 export const NBA_HEADSHOT_CDN = data.headshotCdn;
 export const NBA_ROSTER_SOURCE = data.source;
 export const NBA_HEADSHOT_FALLBACKS = data.headshotFallbacks ?? [];
-/** Basketball-Reference 2025-26 regular-season PPG (per-game table). */
+/** ESPN 2026-27 Regular Season PPG (by-athlete, isqualified=false). */
 export const PLAYER_SCORING_SEASON = scoringData.season;
 export const PLAYER_SCORING_SOURCE = scoringData.source;
 export const PLAYER_SCORING_METRIC = "pointsPerGame";

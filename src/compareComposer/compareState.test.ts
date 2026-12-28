@@ -72,7 +72,7 @@ describe("compare composer recs", () => {
     expect(compareUsesLiveSeasonAverages("2026-27", "regular")).toBe(true);
     expect(compareUsesLiveSeasonAverages("2025-26", "regular")).toBe(false);
     expect(compareUsesLiveSeasonAverages("2026-27", "preseason")).toBe(false);
-    expect(statsSeasonFor("2026-27", "regular")).toBe("2025-26");
+    expect(statsSeasonFor("2026-27", "regular")).toBe("2026-27");
     expect(autoCompareStatsLabel("game", "2026-27")).toBe("ONE GAME");
     expect(autoCompareStatsLabel("game", "2026-27", "2026-11-09")).toBe(
       "NOV 9",
@@ -151,7 +151,7 @@ describe("compare composer recs", () => {
     ).toBe(luka.id);
   });
 
-  it("reads season averages through last-year fallback", () => {
+  it("reads season averages from this-season ESPN Regular", () => {
     const sga = getPlayer("4278073");
     const id = sga?.id ?? "4278073";
     const values = statsFromSeason(id, "OKC", "2026-27", defaultCompareStats());

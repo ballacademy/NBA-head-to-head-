@@ -278,22 +278,25 @@ describe("active NBA player catalog", () => {
     expect(westAllStars.length).toBeLessThan(allStars.length);
   });
 
-  it("sorts the picker by 2025-26 Basketball-Reference PPG, then by name", () => {
-    expect(PLAYER_SCORING_SEASON).toBe("2025-26");
-    expect(PLAYER_SCORING_SOURCE).toContain("basketball-reference.com");
-    expect(PLAYER_SCORING_SOURCE).toContain("NBA_2026_per_game");
+  it("sorts the picker by 2026-27 ESPN Regular PPG, then by name", () => {
+    expect(PLAYER_SCORING_SEASON).toBe("2026-27");
+    expect(PLAYER_SCORING_SOURCE).toContain("site.web.api.espn.com");
+    expect(PLAYER_SCORING_SOURCE).toContain("isqualified=false");
 
     const luka = getPlayer("3945274");
     const shai = getPlayer("4278073");
-    expect(luka?.ppg).toBe(33.5);
-    expect(shai?.ppg).toBe(31.1);
+    const mikel = getPlayer("5101761");
+    expect(luka?.ppg).toBe(36);
+    expect(shai?.ppg).toBe(30.7);
+    expect(mikel?.name).toBe("Mikel Brown Jr.");
+    expect(mikel?.ppg).toBe(15);
     expect(NBA_ACTIVE_PLAYERS.filter((player) => player.ppg > 0).length).toBeGreaterThan(
       450,
     );
 
     const byPoints = sortPlayers(NBA_ACTIVE_PLAYERS, "points");
     expect(byPoints[0]?.id).toBe("3945274");
-    expect(byPoints[1]?.id).toBe("4278073");
+    expect(byPoints[1]?.id).toBe("4594268");
     for (let index = 1; index < byPoints.length; index += 1) {
       expect(byPoints[index - 1].ppg).toBeGreaterThanOrEqual(byPoints[index].ppg);
     }

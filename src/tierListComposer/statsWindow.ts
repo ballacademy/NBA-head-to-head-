@@ -1,10 +1,12 @@
 import type { ComposerStatsSample } from "../instagramComposer/composerStatsSample";
 import {
+  ESPN_REGULAR_AVERAGES_SEASON,
   everyTeamCurrentSeason,
   everyTeamSeasons,
   isEveryTeamRostersReady,
   playerRowForSeason,
   playerStatValue,
+  regularCountingForPlayer,
   teamStatValue,
   type EveryTeamStatMetric,
 } from "../everyTeamComposer/historicalRosters";
@@ -211,13 +213,35 @@ export const overlayCountingStats = (
   filters: Pick<PlayerSearchFilters, "statsWindow" | "statsFrom" | "statsTo">,
   sample: ComposerStatsSample = "regular",
 ): TierPlayer[] => {
-  if (!isEveryTeamRostersReady() && everyTeamSeasons().length === 0) {
+  const seasons = seasonsForStatsWindow(filters);
+  const current = everyTeamCurrentSeason();
+  const useEspnRegular =
+    sample === "regular" &&
+    seasons.length === 1 &&
+    seasons[0] === current &&
+    ESPN_REGULAR_AVERAGES_SEASON === current;
+  if (
+    !useEspnRegular &&
+    !isEveryTeamRostersReady() &&
+    everyTeamSeasons().length === 0
+  ) {
     return players.map((player) => ({ ...player, mpg: player.mpg ?? 0 }));
   }
-  const seasons = seasonsForStatsWindow(filters);
   return players.map((player) => {
     if (player.role === "coach") {
       return { ...player, mpg: 0 };
+    }
+    if (useEspnRegular) {
+      const counting = regularCountingForPlayer(
+        player.id,
+        seasons[0],
+        sample,
+      );
+      return {
+        ...player,
+        ppg: counting?.pts ?? 0,
+        mpg: counting?.min ?? 0,
+      };
     }
     const pts = averagePlayerStat(
       player.id,

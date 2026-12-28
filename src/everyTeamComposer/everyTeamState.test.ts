@@ -33,7 +33,9 @@ import {
   usedEveryTeamLabels,
 } from "./everyTeamState";
 import catalog from "../../data/every-team-historical-rosters.json";
+import espnRegular from "../../data/nba-espn-regular-season-averages.json";
 import {
+  ESPN_REGULAR_AVERAGES_SEASON,
   EVERY_TEAM_STAT_METRICS,
   formatEveryTeamCellStat,
   formatRosterStat,
@@ -52,6 +54,7 @@ import {
   playerMatchesEveryTeamPosition,
   playerRowForSeason,
   playerStatValue,
+  regularCountingForPlayer,
   rosterAsTierPlayers,
   rosterStatValue,
   seasonForTeam,
@@ -323,35 +326,44 @@ describe("every-team order and slots", () => {
     expect(rosterStatValue(knicks.find((player) => player.pts != null) ?? null, "pra")).not.toBeNull();
   });
 
-  it("uses 2025-26 stats on the current season until that year has a real table", () => {
-    expect(statsSeasonFor("2026-27")).toBe("2025-26");
-    expect(statsSeasonFor("2026-27", "regular")).toBe("2025-26");
+  it("uses 2026-27 Regular ESPN stats, including Mikel Brown Jr.", () => {
+    expect(ESPN_REGULAR_AVERAGES_SEASON).toBe("2026-27");
+    expect(statsSeasonFor("2026-27")).toBe("2026-27");
+    expect(statsSeasonFor("2026-27", "regular")).toBe("2026-27");
     expect(statsSeasonFor("2026-27", "preseason")).toBe("2026-27");
     expect(statsSeasonFor("2012-13")).toBe("2012-13");
+    const sgaEspn = espnRegular.byEspnId["4278073"];
     const sgaPreseason = listRosterPlayers("OKC", "2026-27", "preseason").find(
       (player) => player.id === "4278073",
     );
-    expect(sgaPreseason?.gp).not.toBe(68);
+    expect(sgaPreseason?.gp).not.toBe(sgaEspn.gp);
     const sga = listRosterPlayers("OKC", "2026-27").find(
       (player) => player.id === "4278073",
     );
-    expect(sga?.pts).toBe(31.1);
-    expect(sga?.gp).toBe(68);
-    expect(sga?.min).toBe(33.2);
-    expect(sga?.tov).toBe(2.2);
-    expect(sga?.fgPct).toBe(0.557);
-    expect(rosterStatValue(sga ?? null, "points")).toBe(31.1);
-    expect(rosterStatValue(sga ?? null, "games")).toBe(68);
-    expect(rosterStatValue(sga ?? null, "minutes")).toBe(33.2);
-    expect(rosterStatValue(sga ?? null, "turnovers")).toBe(2.2);
-    expect(rosterStatValue(sga ?? null, "fgPct")).toBe(0.557);
-    expect(playerStatValue("4278073", "2026-27", "usgPct", "OKC", "preseason")).toBeGreaterThan(
+    expect(sga?.pts).toBe(sgaEspn.pts);
+    expect(sga?.pts).not.toBe(31.1);
+    expect(sga?.gp).toBe(sgaEspn.gp);
+    expect(sga?.min).toBe(sgaEspn.min);
+    expect(sga?.tov).toBe(sgaEspn.tov);
+    expect(sga?.fgPct).toBe(sgaEspn.fgPct);
+    expect(rosterStatValue(sga ?? null, "points")).toBe(sgaEspn.pts);
+    expect(rosterStatValue(sga ?? null, "games")).toBe(sgaEspn.gp);
+    expect(rosterStatValue(sga ?? null, "minutes")).toBe(sgaEspn.min);
+    expect(rosterStatValue(sga ?? null, "turnovers")).toBe(sgaEspn.tov);
+    expect(rosterStatValue(sga ?? null, "fgPct")).toBe(sgaEspn.fgPct);
+    const mikel = getRosterPlayer("BKN", "2026-27", "5101761");
+    expect(mikel?.name).toBe("Mikel Brown Jr.");
+    expect(mikel?.pts).toBe(15);
+    expect(mikel?.gp).toBe(27);
+    expect(regularCountingForPlayer("5101761", "2026-27")?.pts).toBe(15);
+    expect(regularCountingForPlayer("6430", "2026-27")).toBeNull();
+    expect(playerStatValue("4278073", "2025-26", "usgPct", "OKC")).toBeGreaterThan(
       0.2,
     );
     expect(
-      playerStatValue("4278073", "2026-27", "chargesDrawn", "OKC", "preseason"),
+      playerStatValue("4278073", "2025-26", "chargesDrawn", "OKC"),
     ).toBeGreaterThan(0);
-    expect(formatRosterStat(sga ?? null, "fgPct")).toBe("55.7% FG%");
+    expect(formatRosterStat(sga ?? null, "fgPct")).toBe("46.4% FG%");
     expect(pickSeasonLeader("OKC", "2026-27", "points")?.id).toBe("4278073");
     expect(pickSeasonLeader("OKC", "2025-26", "points")?.name).toBe(
       "Shai Gilgeous-Alexander",
@@ -383,7 +395,7 @@ describe("every-team order and slots", () => {
     expect(teamLogoSrc("OKC", "2025-26", true)).toContain("OKC");
   });
 
-  it("auto-sorts 2026-27 starter PGs by PRA using last season’s table", () => {
+  it("auto-sorts 2026-27 starter PGs by PRA using this season’s ESPN table", () => {
     const order = createDefaultRankedOrder();
     const values = order.map((teamId) => {
       const pg = listRosterPlayers(teamId, "2026-27").find(
@@ -563,15 +575,17 @@ describe("every-team order and slots", () => {
     expect(centers[slotIndexForTeam("OKC")]).not.toBe("4278073");
   });
 
-  it("borrows last-season stats for 2026-27 team-switchers", () => {
+  it("uses this-season ESPN stats for 2026-27 team-switchers", () => {
     const powell = listRosterPlayers("CHI", "2026-27").find(
       (player) => player.name === "Norman Powell",
     );
-    expect(powell?.pts).toBe(21.7);
+    expect(powell?.pts).toBe(espnRegular.byEspnId["2595516"].pts);
+    expect(powell?.pts).not.toBe(21.7);
     const giannis = listRosterPlayers("MIA", "2026-27").find((player) =>
       /Antetokounmpo/i.test(player.name),
     );
-    expect(giannis?.pts).toBe(27.6);
+    expect(giannis?.pts).toBe(espnRegular.byEspnId["3032977"].pts);
+    expect(giannis?.pts).not.toBe(27.6);
     expect(pickSeasonLeader("MIA", "2026-27", "points")?.name).toMatch(
       /Antetokounmpo/i,
     );
@@ -651,9 +665,12 @@ describe("every-team order and slots", () => {
       (player) => player.name === "Kevin Durant",
     );
     expect(rosterStatValue(durant ?? null, "fgPct")).toBeNull();
-    expect(playerRowForSeason("4278073", "2026-27", "OKC")?.fgPct).toBe(0.557);
+    const sgaEspn = espnRegular.byEspnId["4278073"];
+    expect(playerRowForSeason("4278073", "2026-27", "OKC")?.fgPct).toBe(
+      sgaEspn.fgPct,
+    );
     expect(rosterStatValue(playerRowForSeason("4278073", "2026-27", "OKC"), "threes")).toBe(
-      1.7,
+      sgaEspn.fg3m,
     );
     expect(pickSeasonLeader("GSW", "2026-27", "threes")?.id).toBe("3975");
   });
@@ -662,18 +679,23 @@ describe("every-team order and slots", () => {
     const sga = listRosterPlayers("OKC", "2026-27").find(
       (player) => player.id === "4278073",
     );
-    expect(rosterStatValue(sga ?? null, "points")).toBe(31.1);
-    expect(rosterStatValue(sga ?? null, "points", "totals")).toBeCloseTo(2114.8);
-    expect(rosterStatValue(sga ?? null, "points", "per-minute")).toBeCloseTo(
-      31.1 / 33.2,
+    const sgaEspn = espnRegular.byEspnId["4278073"];
+    expect(rosterStatValue(sga ?? null, "points")).toBe(sgaEspn.pts);
+    expect(rosterStatValue(sga ?? null, "points", "totals")).toBeCloseTo(
+      sgaEspn.pts * sgaEspn.gp,
     );
-    expect(rosterStatValue(sga ?? null, "threes", "totals")).toBeCloseTo(1.7 * 68);
-    expect(rosterStatValue(sga ?? null, "fgPct", "per-minute")).toBe(0.557);
+    expect(rosterStatValue(sga ?? null, "points", "per-minute")).toBeCloseTo(
+      sgaEspn.pts / sgaEspn.min,
+    );
+    expect(rosterStatValue(sga ?? null, "threes", "totals")).toBeCloseTo(
+      sgaEspn.fg3m * sgaEspn.gp,
+    );
+    expect(rosterStatValue(sga ?? null, "fgPct", "per-minute")).toBe(sgaEspn.fgPct);
     expect(formatEveryTeamCellStat(sga ?? null, "points", "per-minute")).toBe(
-      "0.94 PTS/MIN",
+      `${(sgaEspn.pts / sgaEspn.min).toFixed(2)} PTS/MIN`,
     );
     expect(formatEveryTeamCellStat(sga ?? null, "points", "totals")).toBe(
-      "2115 PTS",
+      `${Math.round(sgaEspn.pts * sgaEspn.gp)} PTS`,
     );
     expect(autoSortMetricLabel("points", "per-minute")).toBe("PTS/MIN");
     expect(autoSortMetricLabel("threes", "totals")).toBe("3PM total");

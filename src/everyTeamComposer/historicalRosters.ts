@@ -1,3 +1,4 @@
+import espnRegularFile from "../../data/nba-espn-regular-season-averages.json";
 import playerAveragesFile from "../../data/nba-player-stat-averages.json";
 import type { ComposerStatsSample } from "../instagramComposer/composerStatsSample";
 import {
@@ -76,6 +77,16 @@ export interface LiveCountingStats {
   fg3Pct?: number | null;
   ftPct?: number | null;
 }
+
+const espnRegularAverages = espnRegularFile as {
+  season: string;
+  byEspnId: Record<string, LiveCountingStats>;
+};
+
+export const ESPN_REGULAR_AVERAGES_SEASON = espnRegularAverages.season;
+const espnRegularById = new Map(
+  Object.entries(espnRegularAverages.byEspnId),
+);
 
 type SeasonAverageExtras = Omit<
   EveryTeamRosterPlayer,
@@ -156,6 +167,7 @@ let depthIndexCache: {
 } | null = null;
 let liveSeasonAverages: Map<string, LiveCountingStats> | null = null;
 let liveWindowAverages: Map<string, LiveCountingStats> | null = null;
+let liveEpoch = 0;
 
 export const EVERY_TEAM_SORT_KEY = "ddgm:every-team-player-sort";
 
@@ -185,7 +197,10 @@ export const hydrateLiveSeasonAverages = (
     | null,
 ) => {
   liveSeasonAverages = toLiveMap(value);
+  liveEpoch += 1;
 };
+
+export const liveCountingEpoch = () => liveEpoch;
 
 /** Box-score window (last week / last 5) — wins over season averages while set. */
 export const hydrateLiveWindowAverages = (
@@ -332,14 +347,20 @@ const highScorerCount = (season: string) => {
 
 /**
  * Upcoming/current year often has ESPN preseason scraps, not a BBR table.
- * Regular-season sample borrows last year until this year’s table exists.
- * Preseason sample keeps the current year so those scraps are usable now.
+ * Regular sample uses this season once the ESPN by-athlete table exists;
+ * otherwise it borrows last year. Preseason keeps the current year scraps.
  */
 export const statsSeasonFor = (
   season: string,
   sample: ComposerStatsSample = "regular",
 ) => {
   if (sample === "preseason" || season !== currentSeason) {
+    return season;
+  }
+  if (
+    ESPN_REGULAR_AVERAGES_SEASON === currentSeason &&
+    espnRegularById.size > 0
+  ) {
     return season;
   }
   const prev = previousSeason(season);
@@ -467,12 +488,37 @@ const resolveLiveCounting = (
   return undefined;
 };
 
+/** Live overlay, then the baked ESPN Regular table for this board year. */
+const resolveCountingOverlay = (
+  playerId: string,
+  season: string,
+  sample: ComposerStatsSample,
+): LiveCountingStats | null | undefined => {
+  const live = resolveLiveCounting(playerId, season, sample);
+  if (live !== undefined) {
+    return live;
+  }
+  if (sample === "regular" && season === ESPN_REGULAR_AVERAGES_SEASON) {
+    return espnRegularById.get(playerId) ?? null;
+  }
+  return undefined;
+};
+
+export const regularCountingForPlayer = (
+  playerId: string,
+  season: string,
+  sample: ComposerStatsSample = "regular",
+): LiveCountingStats | null => {
+  const overlay = resolveCountingOverlay(playerId, season, sample);
+  return overlay ?? null;
+};
+
 const applyLiveLayer = (
   player: EveryTeamRosterPlayer,
   season: string,
   sample: ComposerStatsSample,
 ): EveryTeamRosterPlayer => {
-  const live = resolveLiveCounting(player.id, season, sample);
+  const live = resolveCountingOverlay(player.id, season, sample);
   if (live === undefined) {
     return player;
   }
@@ -513,7 +559,7 @@ const overlayLastSeasonStats = (
   season: string,
   sample: ComposerStatsSample = "regular",
 ): EveryTeamRosterPlayer => {
-  if (resolveLiveCounting(player.id, season, sample) !== undefined) {
+  if (resolveCountingOverlay(player.id, season, sample) !== undefined) {
     return applyLiveLayer(player, season, sample);
   }
   const statsSeason = statsSeasonFor(season, sample);

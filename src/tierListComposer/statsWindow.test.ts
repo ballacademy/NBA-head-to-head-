@@ -109,4 +109,23 @@ describe("tier list stats window", () => {
       minutesRange: { min: 20, max: 36 },
     });
   });
+
+  it("overlays 2026-27 Regular ESPN PPG, including Mikel Brown Jr.", () => {
+    hydrateEveryTeamRosters(
+      catalog as unknown as Parameters<typeof hydrateEveryTeamRosters>[0],
+    );
+    const current = overlayCountingStats(NBA_ACTIVE_PLAYERS, {
+      statsWindow: STATS_WINDOW_CURRENT,
+    });
+    const mikel = current.find((player) => player.id === "5101761");
+    expect(mikel?.name).toBe("Mikel Brown Jr.");
+    expect(mikel?.ppg).toBe(15);
+    expect(mikel?.mpg).toBe(27);
+    const butler = current.find((player) => player.id === "6430");
+    expect(butler?.name).toBe("Jimmy Butler III");
+    expect(butler?.ppg).toBe(0);
+    const luka = current.find((player) => player.id === "3945274");
+    expect(luka?.ppg).toBe(36);
+    expect(luka?.ppg).not.toBe(33.5);
+  });
 });

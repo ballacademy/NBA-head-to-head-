@@ -14,7 +14,10 @@ import {
 } from "../instagramComposer/blankPerson";
 import { withCoaches } from "../instagramComposer/nbaCoaches";
 import { readJson, writeJson } from "../lib/browserStorage";
+import { fetchEspnSeasonAverages } from "../everyTeamComposer/espnSeasonAverages";
 import {
+  everyTeamCurrentSeason,
+  hydrateLiveSeasonAverages,
   isEveryTeamRostersReady,
   loadEveryTeamRosters,
   withRosterDepth,
@@ -162,6 +165,7 @@ export function PlayerPicker({
     team: lockedTeam ?? ALL_PLAYER_FILTER,
   });
   const [depthReady, setDepthReady] = useState(isEveryTeamRostersReady);
+  const [liveEpoch, setLiveEpoch] = useState(0);
   const boardFilters = lockedFilters ?? localFilters;
   const hideBoardFilters = Boolean(lockedFilters);
   const applySort = (next: PlayerPickerSort) => {
@@ -182,15 +186,35 @@ export function PlayerPicker({
   }, [sort, sortStorageKey]);
 
   useEffect(() => {
-    if (depthReady) {
-      return;
-    }
-    void loadEveryTeamRosters()
-      .then(() => setDepthReady(true))
-      .catch(() => {
-        /* catalog still searchable */
-      });
-  }, [depthReady]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        if (!isEveryTeamRostersReady()) {
+          await loadEveryTeamRosters();
+        }
+        if (cancelled) {
+          return;
+        }
+        setDepthReady(true);
+        const rows = await fetchEspnSeasonAverages(
+          everyTeamCurrentSeason(),
+          "regular",
+        );
+        if (cancelled) {
+          return;
+        }
+        hydrateLiveSeasonAverages(rows.size > 0 ? rows : null);
+        setLiveEpoch((value) => value + 1);
+      } catch {
+        if (!cancelled) {
+          setDepthReady(true);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   type PickerSuggestedRow = {
     id: string;
@@ -302,6 +326,7 @@ export function PlayerPicker({
     rosterPlayers,
     includeCoaches,
     depthReady,
+    liveEpoch,
   ]);
 
   const restPlayers = players.filter((player) => !recIds.has(player.id));
