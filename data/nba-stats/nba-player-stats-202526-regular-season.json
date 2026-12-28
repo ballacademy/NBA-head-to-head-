@@ -2,8 +2,8 @@
   "season": "2025-26",
   "seasonType": "Regular Season",
   "source": "basketball-reference",
-  "generatedAt": "2026-12-22T01:20:58.764144+00:00",
-  "rosterAsOf": "2026-12-22",
+  "generatedAt": "2026-12-28T19:14:37.544210+00:00",
+  "rosterAsOf": "2026-12-28",
   "playerCount": 603,
   "uniquePlayerCount": 603,
   "players": [
@@ -11921,10 +11921,10 @@
       "heightInches": 78
     },
     {
-      "id": "trentga02-mil",
+      "id": "trentga02-por",
       "bbrPlayerId": "trentga02",
       "name": "Gary Trent Jr.",
-      "team": "MIL",
+      "team": "POR",
       "position": "SG",
       "positions": [
         "SG"

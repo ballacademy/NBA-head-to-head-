@@ -1,8 +1,8 @@
 {
   "season": "2025-26",
   "source": "basketball-reference",
-  "generatedAt": "2026-12-22T01:20:58.809455+00:00",
-  "updatedAt": "2026-12-22T01:20:58.809455+00:00",
+  "generatedAt": "2026-12-28T19:14:37.563920+00:00",
+  "updatedAt": "2026-12-28T19:14:37.563920+00:00",
   "rosterSource": "espn",
   "playerCount": 603,
   "byPlayerId": {
@@ -142,7 +142,7 @@
       "name": "Jayson Tatum"
     },
     "tonjejo01": {
-      "jerseyNumber": 2,
+      "jerseyNumber": 4,
       "team": "POR",
       "name": "John Tonje"
     },
@@ -1812,8 +1812,8 @@
       "name": "Cormac Ryan"
     },
     "trentga02": {
-      "jerseyNumber": 5,
-      "team": "MIL",
+      "jerseyNumber": 2,
+      "team": "POR",
       "name": "Gary Trent Jr."
     },
     "jaqueja01": {
@@ -1972,7 +1972,7 @@
       "name": "DeAndre Jordan"
     },
     "murrade01": {
-      "jerseyNumber": 5,
+      "jerseyNumber": 4,
       "team": "PHO",
       "name": "Dejounte Murray"
     },
@@ -2017,7 +2017,7 @@
       "name": "Karlo Matković"
     },
     "peavymi01": {
-      "jerseyNumber": 14,
+      "jerseyNumber": 16,
       "team": "OKC",
       "name": "Micah Peavy"
     },
@@ -2332,7 +2332,7 @@
       "name": "Joel Embiid"
     },
     "broomjo01": {
-      "jerseyNumber": 22,
+      "jerseyNumber": 12,
       "team": "MIN",
       "name": "Johni Broome"
     },
@@ -3300,7 +3300,7 @@
       "bbrPlayerId": "tonjejo01",
       "name": "John Tonje",
       "team": "POR",
-      "jerseyNumber": 2,
+      "jerseyNumber": 4,
       "position": "SG"
     },
     {
@@ -5679,8 +5679,8 @@
     {
       "bbrPlayerId": "trentga02",
       "name": "Gary Trent Jr.",
-      "team": "MIL",
-      "jerseyNumber": 5,
+      "team": "POR",
+      "jerseyNumber": 2,
       "position": "SG"
     },
     {
@@ -5925,7 +5925,7 @@
       "bbrPlayerId": "murrade01",
       "name": "Dejounte Murray",
       "team": "PHO",
-      "jerseyNumber": 5,
+      "jerseyNumber": 4,
       "position": "PG"
     },
     {
@@ -5939,7 +5939,7 @@
       "bbrPlayerId": "peavymi01",
       "name": "Micah Peavy",
       "team": "OKC",
-      "jerseyNumber": 14,
+      "jerseyNumber": 16,
       "position": "SG"
     },
     {
@@ -6415,7 +6415,7 @@
       "bbrPlayerId": "broomjo01",
       "name": "Johni Broome",
       "team": "MIN",
-      "jerseyNumber": 22,
+      "jerseyNumber": 12,
       "position": "C"
     },
     {

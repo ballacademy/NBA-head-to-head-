@@ -2,7 +2,7 @@
   "description": "Currently active NBA roster players for the Instagram player tier-list composer, plus a short list of recent free agents (team FA). Metadata only \u2014 headshots load from ESPN CDN on demand. Age/height/positionGroup from ESPN site roster API; five-spot position filled from Basketball-Reference when an ESPN id matches. Draft, country, and experience from ESPN core athlete; All-Star from BBR career/recent/2026 lists mapped through ESPN ids.",
   "source": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{id}/roster",
   "headshotCdn": "https://a.espncdn.com/i/headshots/nba/players/full/{espnId}.png",
-  "generatedAt": "2026-12-22T01:20:52Z",
+  "generatedAt": "2026-12-28T19:14:27Z",
   "playerCount": 558,
   "players": [
     {
@@ -354,7 +354,7 @@
       "name": "Alijah Martin",
       "team": "TOR",
       "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/4702656.png",
-      "age": 24,
+      "age": 25,
       "heightInches": 74,
       "displayHeight": "6' 2\"",
       "position": "SG",
@@ -2502,7 +2502,7 @@
       "name": "Derik Queen",
       "team": "NOP",
       "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/4869780.png",
-      "age": 21,
+      "age": 22,
       "heightInches": 81,
       "displayHeight": "6' 9\"",
       "position": "C",
@@ -3205,14 +3205,14 @@
     {
       "id": "4277843",
       "name": "Gary Trent Jr.",
-      "team": "MIL",
+      "team": "POR",
       "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/4277843.png",
       "age": 27,
       "heightInches": 77,
       "displayHeight": "6' 5\"",
       "position": "SG",
       "positionGroup": "G",
-      "division": "Central",
+      "division": "Northwest",
       "draftYear": 2018,
       "draftRound": 2,
       "draftPick": 37,
@@ -6355,7 +6355,7 @@
       "draftRound": null,
       "draftPick": null,
       "country": "United States",
-      "experienceYears": 0,
+      "experienceYears": 2,
       "allStar": false
     },
     {
@@ -6508,7 +6508,7 @@
       "name": "Luka Garza",
       "team": "BOS",
       "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/4277951.png",
-      "age": 27,
+      "age": 28,
       "heightInches": 82,
       "displayHeight": "6' 10\"",
       "position": "C",
@@ -9053,7 +9053,7 @@
       "name": "Thomas Sorber",
       "team": "OKC",
       "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/5061603.png",
-      "age": 20,
+      "age": 21,
       "heightInches": 81,
       "displayHeight": "6' 9\"",
       "position": "C",
@@ -9794,7 +9794,7 @@
       "name": "Will Richard",
       "team": "GSW",
       "headshotUrl": "https://a.espncdn.com/i/headshots/nba/players/full/4897262.png",
-      "age": 23,
+      "age": 24,
       "heightInches": 75,
       "displayHeight": "6' 3\"",
       "position": "SG",
@@ -10080,60 +10080,12 @@
   ],
   "headshotFallbacks": [
     {
-      "id": "4897155",
-      "name": "Anthony Pritchard",
-      "team": "OKC",
+      "id": "5106708",
+      "name": "John Ukomadu",
+      "team": "WAS",
       "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4897155.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4897155.png"
-    },
-    {
-      "id": "4712902",
-      "name": "Cameron Corhen",
-      "team": "ATL",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4712902.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4712902.png"
-    },
-    {
-      "id": "5105853",
-      "name": "Fletcher Loyer",
-      "team": "LAC",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5105853.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/5105853.png"
-    },
-    {
-      "id": "4432753",
-      "name": "Gabe Madsen",
-      "team": "MIA",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4432753.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4432753.png"
-    },
-    {
-      "id": "4702784",
-      "name": "J'Vonne Hadley",
-      "team": "MIA",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4702784.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4702784.png"
-    },
-    {
-      "id": "4683730",
-      "name": "Jaden Akins",
-      "team": "NYK",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4683730.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4683730.png"
-    },
-    {
-      "id": "4684737",
-      "name": "Jaylen Martin",
-      "team": "POR",
-      "source": "nba-cdn-local",
-      "url": "/composer-headshots/4684737.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4684737.png"
+      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5106708.png",
+      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/5106708.png"
     },
     {
       "id": "4997530",
@@ -10144,60 +10096,12 @@
       "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4997530.png"
     },
     {
-      "id": "4683857",
-      "name": "Kobe Johnson",
-      "team": "ATL",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4683857.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4683857.png"
-    },
-    {
-      "id": "4702134",
-      "name": "Norchad Omier",
-      "team": "MIN",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4702134.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4702134.png"
-    },
-    {
-      "id": "4909710",
-      "name": "Phillip Wheeler",
-      "team": "PHX",
-      "source": "nba-espn-missing",
-      "url": "https://a.espncdn.com/i/headshots/nba/players/full/4909710.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4909710.png"
-    },
-    {
       "id": "4684443",
       "name": "Rafael Castro",
-      "team": "LAL",
+      "team": "ATL",
       "source": "college-espn",
       "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4684443.png",
       "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4684443.png"
-    },
-    {
-      "id": "4278395",
-      "name": "Taylor Funk",
-      "team": "UTA",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4278395.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4278395.png"
-    },
-    {
-      "id": "4898260",
-      "name": "Tyson Degenhart",
-      "team": "TOR",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4898260.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4898260.png"
-    },
-    {
-      "id": "4897504",
-      "name": "Wyatt Fricks",
-      "team": "CHA",
-      "source": "college-espn",
-      "url": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4897504.png",
-      "previousNbaEspn": "https://a.espncdn.com/i/headshots/nba/players/full/4897504.png"
     }
   ]
 }

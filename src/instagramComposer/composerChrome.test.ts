@@ -1164,6 +1164,10 @@ describe("composer chrome", () => {
     expect(picker).toContain("clearAriaLabel");
     expect(picker).toContain("newBlankPersonId");
     expect(picker).toContain("includeCoaches = true");
+    expect(picker).toContain("collegeHeadshotUrl");
+    expect(picker).toContain("tl-picker-mug");
+    expect(sheet).toContain("img.tl-picker-mug");
+    expect(sheet).toContain("object-position: center 18%");
     expect(picker).toContain("filterSuggestedPickerRows");
     expect(picker).toContain("Filter recs by name");
     expect(picker).toContain("Filter recs by points");

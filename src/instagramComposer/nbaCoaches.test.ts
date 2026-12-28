@@ -38,6 +38,7 @@ describe("nba coaches catalog", () => {
     expect(woodson?.coachTeams).toEqual(expect.arrayContaining(["SAC", "NYK"]));
     expect(getPlayer("coach-16")?.name).toMatch(/christie/i);
     expect(getPlayer("coach-16")?.team).toBe("SAC");
+    expect(coachHasPortrait(getPlayer("coach-16")!)).toBe(false);
     expect(NBA_CURRENT_COACHES.find((coach) => coach.team === "WAS")?.name).toMatch(
       /caporn/i,
     );
@@ -72,9 +73,14 @@ describe("nba coaches catalog", () => {
     expect(getPlayer("coach-52083")?.name).toMatch(/stevens/i);
     expect(getPlayer("coach-1579")?.name).toMatch(/rivers/i);
     expect(getPlayer("coach-1579")?.team).toBe("MIL");
+    expect(getPlayer("coach-1579")?.headshotUrl).toMatch(/coaches\/65\/1579/);
     expect(getPlayer("coach-1579")?.coachTeams).toEqual(
       expect.arrayContaining(["MIL", "PHI", "LAC"]),
     );
+    expect(getPlayer("coach-2679")?.headshotUrl).toMatch(/coaches\/65\/2679/);
+    expect(getPlayer("coach-2004")?.headshotUrl).toMatch(/players\/full\/2004/);
+    expect(getPlayer("coach-3654")?.headshotUrl).toMatch(/coaches\/65\/3654/);
+    expect(getPlayer("coach-874")?.headshotUrl).toMatch(/coaches\/65\/874/);
     expect(searchPlayers("popovich", {}, withCoaches([])).some((row) =>
       /popovich/i.test(row.name),
     )).toBe(true);

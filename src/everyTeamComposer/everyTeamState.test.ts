@@ -419,6 +419,15 @@ describe("every-team order and slots", () => {
     expect(getRosterPlayer("DEN", "2026-27", "4066648")?.name).toBe(
       "Rui Hachimura",
     );
+    expect(getRosterPlayer("POR", "2026-27", "4277843")?.name).toBe("Gary Trent Jr.");
+    expect(getRosterPlayer("MIL", "2026-27", "4277843")).toBeNull();
+    const flemings = getRosterPlayer("ATL", "2026-27", "5149077");
+    expect(flemings?.name).toBe("Kingston Flemings");
+    expect(flemings?.headshotUrl).toBe(
+      "https://a.espncdn.com/i/headshots/nba/players/full/5149077.png",
+    );
+    const castro = getRosterPlayer("ATL", "2026-27", "4684443");
+    expect(castro?.headshotUrl).toContain("mens-college-basketball");
     hydrateLiveSeasonAverages({
       "4066648": {
         gp: 13,

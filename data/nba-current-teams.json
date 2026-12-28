@@ -1,7 +1,7 @@
 {
   "description": "Current NBA team overrides synced from ESPN rosters for players traded after the Basketball Reference export window.",
   "source": "espn-roster-api",
-  "rosterAsOf": "2026-12-22",
+  "rosterAsOf": "2026-12-28",
   "overrides": {
     "achiupr01": "SAC",
     "aldamsa01": "DAL",
@@ -175,7 +175,7 @@
     "thybuma01": "LAL",
     "timmedr01": "PHO",
     "tonjejo01": "POR",
-    "trentga02": "MIL",
+    "trentga02": "POR",
     "tshieos01": "HOU",
     "vincega01": "SAC",
     "vucevni01": "ORL",

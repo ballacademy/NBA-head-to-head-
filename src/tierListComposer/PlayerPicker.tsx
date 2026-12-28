@@ -20,6 +20,7 @@ import {
   withRosterDepth,
 } from "../everyTeamComposer/historicalRosters";
 import { FilterRange, FilterSelect } from "./PlayerFilterBar";
+import { collegeHeadshotUrl } from "./PlayerHeadshot";
 import {
   AGE_SPAN,
   ALL_PLAYER_FILTER,
@@ -851,10 +852,17 @@ function PlayerButton({
     >
       <span className="sc-team__shot">
         <img
+          className="tl-picker-mug"
           src={player.headshotUrl}
           alt=""
           loading="lazy"
           referrerPolicy="no-referrer"
+          onError={(event) => {
+            const fallback = collegeHeadshotUrl(player.headshotUrl);
+            if (fallback && event.currentTarget.src !== fallback) {
+              event.currentTarget.src = fallback;
+            }
+          }}
         />
         {isUsed ? (
           <span className="sc-team__taken-mark" aria-hidden="true">

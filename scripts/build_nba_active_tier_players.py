@@ -105,21 +105,35 @@ def fetch_json(url: str) -> dict:
     raise last_error if last_error else RuntimeError(f"Failed to fetch {url}")
 
 
-def head_ok(url: str, min_bytes: int = MIN_REAL_HEADSHOT_BYTES) -> bool:
-    req = urllib.request.Request(
-        url,
-        method="HEAD",
-        headers={"User-Agent": "Mozilla/5.0 NBA-tier-list"},
-    )
+def image_byte_length(url: str) -> int:
+    """Content length of a CDN image. Range GET first — HEAD often lies."""
+    headers = {
+        "User-Agent": "Mozilla/5.0 NBA-tier-list",
+        "Range": "bytes=0-0",
+    }
+    req = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=20) as response:
-            if response.status != 200:
-                return False
-            length = int(response.headers.get("Content-Length") or 0)
-            content_type = str(response.headers.get("Content-Type") or "")
-            return "image" in content_type and length >= min_bytes
+            content_range = str(response.headers.get("Content-Range") or "")
+            if "/" in content_range:
+                try:
+                    return int(content_range.rsplit("/", 1)[-1])
+                except ValueError:
+                    pass
+            return int(response.headers.get("Content-Length") or 0)
     except Exception:
-        return False
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "Mozilla/5.0 NBA-tier-list"}
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=20) as response:
+                return len(response.read())
+        except Exception:
+            return -1
+
+
+def head_ok(url: str, min_bytes: int = MIN_REAL_HEADSHOT_BYTES) -> bool:
+    return image_byte_length(url) >= min_bytes
 
 
 def resolve_headshot(espn_id: str, roster_href: str | None = None) -> tuple[str, str]:
@@ -228,7 +242,7 @@ def catalog_row(
     division: str,
 ) -> dict:
     group = "G" if position in {"PG", "SG", "G"} else "C" if position == "C" else "F"
-    headshot_url, _source = resolve_headshot(espn_id)
+    headshot_url, source = resolve_headshot(espn_id)
     conference = (
         "East" if division in {"Atlantic", "Central", "Southeast"} else "West"
     )
@@ -250,6 +264,7 @@ def catalog_row(
         "country": None,
         "experienceYears": None,
         "allStar": False,
+        "_headshotSource": source,
     }
 
 
@@ -623,7 +638,7 @@ def main() -> None:
             if height_inches is None:
                 missing_height += 1
             roster_href = ((athlete.get("headshot") or {}) or {}).get("href")
-            headshot_url, _source = resolve_headshot(espn_id, roster_href)
+            headshot_url, source = resolve_headshot(espn_id, roster_href)
             players.append(
                 {
                     "id": espn_id,
@@ -642,6 +657,7 @@ def main() -> None:
                     "country": None,
                     "experienceYears": None,
                     "allStar": False,
+                    "_headshotSource": source,
                 }
             )
 
@@ -666,12 +682,32 @@ def main() -> None:
     for player in players:
         if player.get("experienceYears") is None:
             player["experienceYears"] = 0
-    previous_fallbacks: list[dict] = []
-    if OUT_PATH.exists():
-        previous_fallbacks = (
-            json.loads(OUT_PATH.read_text(encoding="utf-8")).get("headshotFallbacks")
-            or []
+    fallbacks: list[dict] = []
+    for player in players:
+        espn_id = str(player["id"])
+        url = str(player.get("headshotUrl") or "")
+        source = str(player.pop("_headshotSource", "") or "")
+        nba_url = HEADSHOT_CDN.replace("{espnId}", espn_id)
+        if source in {"nba-espn", "roster-espn"}:
+            continue
+        if not source:
+            if url.startswith("/composer-headshots/"):
+                source = "nba-cdn-local"
+            elif "mens-college-basketball" in url:
+                source = "college-espn"
+            else:
+                continue
+        fallbacks.append(
+            {
+                "id": espn_id,
+                "name": player["name"],
+                "team": player["team"],
+                "source": source,
+                "url": url,
+                "previousNbaEspn": nba_url,
+            }
         )
+    fallbacks.sort(key=lambda row: (str(row["name"]).lower(), str(row["id"])))
     players.sort(key=lambda row: (row["name"].lower(), row["id"]))
     payload = {
         "description": (
@@ -688,7 +724,7 @@ def main() -> None:
         "generatedAt": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "playerCount": len(players),
         "players": players,
-        "headshotFallbacks": previous_fallbacks,
+        "headshotFallbacks": fallbacks,
     }
     OUT_PATH.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     teams = sorted({row["team"] for row in players})

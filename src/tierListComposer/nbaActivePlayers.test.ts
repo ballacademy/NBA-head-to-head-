@@ -95,6 +95,24 @@ describe("active NBA player catalog", () => {
     expect(rui?.team).toBe("DEN");
   });
 
+  it("puts Kingston Flemings on the Hawks with a live ESPN players/full mug", () => {
+    const flemings = getPlayer("5149077");
+    expect(flemings?.name).toBe("Kingston Flemings");
+    expect(flemings?.team).toBe("ATL");
+    expect(flemings?.headshotUrl).toBe(
+      "https://a.espncdn.com/i/headshots/nba/players/full/5149077.png",
+    );
+    expect(searchPlayers("flemings").some((player) => player.id === "5149077")).toBe(
+      true,
+    );
+  });
+
+  it("puts Gary Trent Jr. on the Blazers", () => {
+    const trent = getPlayer("4277843");
+    expect(trent?.name).toBe("Gary Trent Jr.");
+    expect(trent?.team).toBe("POR");
+  });
+
   it("uses a previous-team or college shot when the NBA ESPN PNG 404s", () => {
     const payton = getPlayer("4066354");
     expect(payton?.name).toBe("Payton Pritchard");
@@ -105,17 +123,21 @@ describe("active NBA player catalog", () => {
     const rafael = getPlayer("4684443");
     expect(rafael?.name).toBe("Rafael Castro");
     expect(rafael?.headshotUrl).toContain("mens-college-basketball");
+    expect(rafael?.team).toBe("ATL");
 
     expect(getPlayer("4997530")?.headshotUrl).toBe("/composer-headshots/4997530.png");
+    expect(getPlayer("5106708")?.headshotUrl).toContain("mens-college-basketball");
 
     const solved = NBA_HEADSHOT_FALLBACKS.filter(
       (row) => row.source !== "nba-espn-missing",
     );
-    expect(solved.length).toBeGreaterThanOrEqual(14);
+    expect(solved.map((row) => row.name).sort()).toEqual([
+      "John Ukomadu",
+      "Khalifa Diop",
+      "Rafael Castro",
+    ]);
     expect(
-      NBA_HEADSHOT_FALLBACKS.some(
-        (row) => row.name === "Phillip Wheeler" && row.source === "nba-espn-missing",
-      ),
+      NBA_HEADSHOT_FALLBACKS.every((row) => row.source !== "nba-espn-missing"),
     ).toBe(true);
   });
 

@@ -2400,6 +2400,11 @@ label.sc-chip {
   object-fit: contain;
 }
 
+.sc-team__shot img.tl-picker-mug {
+  object-fit: cover;
+  object-position: center 18%;
+}
+
 .sc-team.is-used img {
   opacity: 0.38;
 }

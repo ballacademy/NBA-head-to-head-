@@ -16,7 +16,7 @@ interface PlayerHeadshotProps {
   className?: string;
 }
 
-const collegeHeadshotUrl = (src: string) => {
+export const collegeHeadshotUrl = (src: string) => {
   if (!src.includes("/i/headshots/nba/players/full/")) {
     return null;
   }

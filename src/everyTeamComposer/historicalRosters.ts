@@ -7,7 +7,10 @@ import {
 import { getBlankPerson, isBlankPersonId } from "../instagramComposer/blankPerson";
 import { coachMatchesTeam, getCoach, isCoachId } from "../instagramComposer/nbaCoaches";
 import { NBA_TEAMS, NBA_TEAMS_BY_ID } from "../standingsComposer/teams";
-import type { TierPlayer } from "../tierListComposer/nbaActivePlayers";
+import {
+  NBA_ACTIVE_PLAYERS_BY_ID,
+  type TierPlayer,
+} from "../tierListComposer/nbaActivePlayers";
 
 export interface EveryTeamRosterPlayer {
   id: string;
@@ -297,7 +300,12 @@ const rawRosterPlayers = (
   if (!cell || cell.missing) {
     return [];
   }
-  return cell.players ?? [];
+  return (cell.players ?? []).map((player) => {
+    const catalogMug = NBA_ACTIVE_PLAYERS_BY_ID[player.id]?.headshotUrl;
+    return catalogMug && catalogMug !== player.headshotUrl
+      ? { ...player, headshotUrl: catalogMug }
+      : player;
+  });
 };
 
 export const previousSeason = (season: string) => {
