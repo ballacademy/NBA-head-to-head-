@@ -19,6 +19,7 @@ import {
   playerRowForSeason,
   playerStatValue,
   rosterStatValue,
+  starterSlotForPlayer,
   teamLogoSrc,
   teamStatValue,
   type EveryTeamRosterPlayer,
@@ -320,7 +321,10 @@ const uniqueRosterPool = (
 const rosterAsSearchPlayer = (
   player: EveryTeamRosterPlayer,
   teamId: string,
+  season: string,
 ): TierPlayer => {
+  const starterSlot =
+    starterSlotForPlayer(player.id, teamId, season) ?? undefined;
   const live = getPlayer(player.id);
   // The roster's club that season, not the player's current one.
   const division = getDivisionForTeam(teamId) ?? "Pacific";
@@ -332,6 +336,7 @@ const rosterAsSearchPlayer = (
       division,
       conference,
       depth: player.depth,
+      starterSlot,
       position: (player.position as TierPlayer["position"]) || live.position,
       headshotUrl: player.headshotUrl || live.headshotUrl,
       ppg: player.pts ?? 0,
@@ -364,6 +369,7 @@ const rosterAsSearchPlayer = (
     ppg: player.pts ?? 0,
     mpg: player.min ?? 0,
     depth: player.depth,
+    starterSlot,
     bioUnknown: true,
   };
 };
@@ -371,8 +377,11 @@ const rosterAsSearchPlayer = (
 const matchPlotPool = (
   pool: ReturnType<typeof uniqueRosterPool>,
   filters: PlayerSearchFilters,
+  season: string,
 ) => {
-  const catalog = pool.map((row) => rosterAsSearchPlayer(row.player, row.teamId));
+  const catalog = pool.map((row) =>
+    rosterAsSearchPlayer(row.player, row.teamId, season),
+  );
   return isEmptyPlayerFilters(filters)
     ? catalog
     : searchPlayers("", filters, catalog);
@@ -383,7 +392,7 @@ export const countPlotPlayerMatches = (
   season: string,
   filters: PlayerSearchFilters,
   sample: ComposerStatsSample = "regular",
-) => matchPlotPool(uniqueRosterPool(season, sample), filters).length;
+) => matchPlotPool(uniqueRosterPool(season, sample), filters, season).length;
 
 export const populatePlotPlayers = (
   season: string,
@@ -396,7 +405,7 @@ export const populatePlotPlayers = (
 ): PlotPoint[] => {
   const pool = uniqueRosterPool(season, sample);
   const pinned = new Set(pinnedIds.filter(Boolean));
-  const matched = matchPlotPool(pool, filters);
+  const matched = matchPlotPool(pool, filters, season);
   const allowed = pinned.size
     ? pinned
     : new Set(matched.map((player) => player.id));

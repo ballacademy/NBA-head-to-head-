@@ -69,7 +69,9 @@ import {
   getPlayer,
   isEmptyPlayerFilters,
   isFullRange,
+  onePlayerPerTeam,
   parsePlayerSearchFilters,
+  ROLE_STARTER_FILTER,
   searchPlayers,
   type PlayerSearchFilters,
 } from "./nbaActivePlayers";
@@ -119,6 +121,7 @@ const matchingIdsFor = (
   subject: TierSubject,
   filters: PlayerSearchFilters,
   sample: ComposerStatsSample,
+  perTeamMetric: EveryTeamStatMetric | null,
 ) => {
   if (subject === "teams") {
     return matchingTeamIds(filters);
@@ -127,10 +130,17 @@ const matchingIdsFor = (
     filters.position === "Coach"
       ? withCoaches(NBA_ACTIVE_PLAYERS)
       : NBA_ACTIVE_PLAYERS;
-  return searchPlayers(
+  const matched = searchPlayers(
     "",
     filters,
     overlayCountingStats(withRosterDepth(catalog), filters, sample),
+  );
+  if (!perTeamMetric) {
+    return matched.map((player) => player.id);
+  }
+  const seasons = seasonsForStatsWindow(filters);
+  return onePlayerPerTeam(matched, (player) =>
+    averagePlayerStat(player.id, player.team, perTeamMetric, seasons, sample),
   ).map((player) => player.id);
 };
 
@@ -197,6 +207,7 @@ export function TierListComposerApp() {
   const [hydrated, setHydrated] = useState(false);
   const [playerFilters, setPlayerFilters] =
     useState<PlayerSearchFilters>(EMPTY_PLAYER_FILTERS);
+  const [onePerTeamChoice, setOnePerTeamChoice] = useState<boolean | null>(null);
   const [filterEpoch, setFilterEpoch] = useState(0);
   const [rostersReady, setRostersReady] = useState(false);
   const [groupMetric, setGroupMetric] = useState<EveryTeamStatMetric>("points");
@@ -211,14 +222,39 @@ export function TierListComposerApp() {
   const { push, undo, redo, canUndo, canRedo } = useComposerUndo<TierRow[]>();
   const rowsRef = useRef(rows);
   rowsRef.current = rows;
+  // Starters means one face per club unless the chip is switched off.
+  const onePerTeam =
+    subject === "players" &&
+    (onePerTeamChoice ?? playerFilters.role === ROLE_STARTER_FILTER);
+  const changePlayerFilters = (next: PlayerSearchFilters) => {
+    if (next.role !== playerFilters.role) {
+      setOnePerTeamChoice(null);
+    }
+    setPlayerFilters(next);
+  };
   const matchingIds = useMemo(
-    () => matchingIdsFor(subject, playerFilters, statsSample),
-    [subject, playerFilters, rostersReady, statsSample, liveEpoch],
+    () =>
+      matchingIdsFor(
+        subject,
+        playerFilters,
+        statsSample,
+        onePerTeam ? groupMetric : null,
+      ),
+    [
+      subject,
+      playerFilters,
+      rostersReady,
+      statsSample,
+      liveEpoch,
+      onePerTeam,
+      groupMetric,
+    ],
   );
   const filteredPlayerCount = matchingIds.length;
 
   const resetPlayerFilters = () => {
     setPlayerFilters({ ...EMPTY_PLAYER_FILTERS });
+    setOnePerTeamChoice(null);
     setFilterEpoch((value) => value + 1);
   };
 
@@ -470,18 +506,28 @@ export function TierListComposerApp() {
         setStatus("Couldn't load season stats.");
         return;
       }
-      const ids = matchingIdsFor(subject, playerFilters, statsSample);
+      const ids = matchingIdsFor(
+        subject,
+        playerFilters,
+        statsSample,
+        onePerTeam ? metric : null,
+      );
       if (!ids.length) {
         setStatus(noMatchStatus());
         return;
       }
       const board = rowsRef.current;
+      const values = valuesForIds(ids, metric);
       const result = populateMatchingBoard(
         board,
         ids,
-        valuesForIds(ids, metric),
+        values,
         tierSplit,
+        onePerTeam,
       );
+      const held = onePerTeam
+        ? ids.filter((id) => values.get(id) == null).length
+        : 0;
       const label = autoSortMetricLabel(metric);
       const item = subject === "players" ? "player" : "team";
       const names = `${result.placed} matching ${item}${result.placed === 1 ? "" : "s"}`;
@@ -494,7 +540,9 @@ export function TierListComposerApp() {
           ? `Filled ${names} and grouped by ${label} into ${result.rows.length} tiers.${
               result.skipped
                 ? ` Left off ${result.skipped} with no ${label} for ${window}.`
-                : ""
+                : held
+                  ? ` ${held} with no ${label} for ${window} ${held === 1 ? "is" : "are"} in the bottom tier.`
+                  : ""
             }`
           : `Filled ${names}, unranked — no ${label} for ${window}.`,
       );
@@ -634,6 +682,17 @@ export function TierListComposerApp() {
           >
             Populate matching
           </button>
+          {subject === "players" ? (
+            <button
+              type="button"
+              className={onePerTeam ? "sc-chip is-on" : "sc-chip"}
+              aria-pressed={onePerTeam}
+              title={`Only each team's best match by ${autoSortMetricLabel(groupMetric)}`}
+              onClick={() => setOnePerTeamChoice(!onePerTeam)}
+            >
+              One per team
+            </button>
+          ) : null}
           <span className="sc-look__label">
             {filteredPlayerCount} match
             {isEmptyPlayerFilters(playerFilters) ? "" : " · filters on"}
@@ -703,7 +762,7 @@ export function TierListComposerApp() {
             variant={subject}
             filters={playerFilters}
             matchCount={filteredPlayerCount}
-            onChange={setPlayerFilters}
+            onChange={changePlayerFilters}
             onReset={resetPlayerFilters}
           />
         }

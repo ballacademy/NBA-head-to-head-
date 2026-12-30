@@ -277,27 +277,29 @@ export const populateAndGroupIds = (
 /**
  * Replace the board with exactly the matching ids, ranked into tiers. Names with
  * no number for that stat are left off instead of padding the bottom tier; when
- * nobody has one, everyone lands unranked in the first tier.
+ * nobody has one, everyone lands unranked in the first tier. `keepUnscored`
+ * holds them in the last tier, so a one-per-team board never loses a team.
  */
 export const populateMatchingBoard = (
   rows: TierRow[],
   ids: readonly string[],
   values: Map<string, number | null>,
   split: TierSplit = "even",
+  keepUnscored = false,
 ): { rows: TierRow[]; placed: number; skipped: number; ranked: boolean } => {
   const matching = [...new Set(ids.filter(Boolean))];
   const scored = matching.filter((id) => values.get(id) != null);
   const ranked = scored.length > 0;
   const filled = populateAndGroupIds(
     clearTierOccupants(rows),
-    ranked ? scored : matching,
+    ranked && !keepUnscored ? scored : matching,
     values,
     split,
   );
   return {
     rows: filled.rows,
     placed: filled.added,
-    skipped: ranked ? matching.length - scored.length : 0,
+    skipped: ranked && !keepUnscored ? matching.length - scored.length : 0,
     ranked,
   };
 };

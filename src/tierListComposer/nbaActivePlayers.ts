@@ -39,6 +39,8 @@ export interface TierPlayer {
   mpg?: number;
   /** Depth-chart unit (1 = starter) when the roster is a season depth chart. */
   depth?: number;
+  /** Depth-chart starters only: the one PG–C spot they hold for their team. */
+  starterSlot?: PlayerPosition;
   /** Head coaches in the pyramid / player-tier pickers. */
   role?: "coach";
   /** Franchises a coach has led since 2019-20. */
@@ -458,17 +460,45 @@ const matchesCountry = (player: TierPlayer, country: string | undefined) => {
 };
 
 /** Exact spot, or the whole group for the generic G / F options. */
-const matchesPosition = (player: TierPlayer, position: string) => {
-  if (player.position === position) {
+const matchesPosition = (
+  player: TierPlayer,
+  position: string,
+  role: string | undefined,
+) => {
+  // "Starting PG" is a lineup spot, so every team has exactly one.
+  const held =
+    role === ROLE_STARTER_FILTER
+      ? (player.starterSlot ?? player.position)
+      : player.position;
+  if (held === position) {
     return true;
   }
   if (position === "G") {
-    return player.position === "PG" || player.position === "SG";
+    return held === "PG" || held === "SG";
   }
   if (position === "F") {
-    return player.position === "SF" || player.position === "PF";
+    return held === "SF" || held === "PF";
   }
   return false;
+};
+
+/** Best match per club; a club whose matches all lack the stat keeps its first. */
+export const onePlayerPerTeam = (
+  players: readonly TierPlayer[],
+  valueFor: (player: TierPlayer) => number | null,
+): TierPlayer[] => {
+  const best = new Map<string, { player: TierPlayer; value: number }>();
+  players.forEach((player) => {
+    if (!NBA_TEAMS_BY_ID[player.team]) {
+      return;
+    }
+    const value = valueFor(player) ?? Number.NEGATIVE_INFINITY;
+    const previous = best.get(player.team);
+    if (!previous || value > previous.value) {
+      best.set(player.team, { player, value });
+    }
+  });
+  return [...best.values()].map((row) => row.player);
 };
 
 const hasSelect = (value: string | undefined) =>
@@ -542,7 +572,7 @@ export const searchPlayers = (
       if (player.role === "coach" || player.position === "HC") {
         return false;
       }
-      if (!matchesPosition(player, position)) {
+      if (!matchesPosition(player, position, filters.role)) {
         return false;
       }
     }

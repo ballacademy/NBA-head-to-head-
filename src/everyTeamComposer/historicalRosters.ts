@@ -165,6 +165,10 @@ let depthIndexCache: {
   season: string;
   byId: Map<string, Array<{ teamId: string; depth: number }>>;
 } | null = null;
+let starterSlotCache: {
+  season: string;
+  byKey: Map<string, StarterSlot>;
+} | null = null;
 let liveSeasonAverages: Map<string, LiveCountingStats> | null = null;
 let liveWindowAverages: Map<string, LiveCountingStats> | null = null;
 let liveEpoch = 0;
@@ -230,6 +234,7 @@ export const hydrateEveryTeamRosters = (payload: HistoricalCatalog) => {
   loaded = true;
   priorStatsCache = null;
   depthIndexCache = null;
+  starterSlotCache = null;
   liveSeasonAverages = null;
   liveWindowAverages = null;
 };
@@ -718,6 +723,83 @@ const depthIndexFor = (season: string) => {
   return byId;
 };
 
+const STARTER_SLOTS = ["PG", "SG", "SF", "PF", "C"] as const;
+export type StarterSlot = (typeof STARTER_SLOTS)[number];
+
+/** Where a listed position sits on the PG–C line; generic G / F sit between. */
+const SLOT_RANK: Record<string, number> = {
+  PG: 0,
+  G: 0.5,
+  SG: 1,
+  SF: 2,
+  F: 2.5,
+  PF: 3,
+  C: 4,
+};
+
+/**
+ * Give each starter one PG–C spot. Depth charts sometimes list two SGs and no
+ * SF; the fewest, shortest moves win, and the taller player slides up.
+ */
+export const assignStarterSlots = (
+  starters: Array<{ id: string; position: string; height: number }>,
+): Map<string, StarterSlot> => {
+  const five = starters.slice(0, STARTER_SLOTS.length);
+  let best: { cost: number; tall: number; slots: number[] } | null = null;
+  const walk = (slots: number[], cost: number, tall: number) => {
+    const player = five[slots.length];
+    if (!player) {
+      if (
+        !best ||
+        cost < best.cost ||
+        (cost === best.cost && tall > best.tall)
+      ) {
+        best = { cost, tall, slots };
+      }
+      return;
+    }
+    STARTER_SLOTS.forEach((_, slot) => {
+      if (slots.includes(slot)) {
+        return;
+      }
+      const gap = (SLOT_RANK[player.position] ?? 2) - slot;
+      walk([...slots, slot], cost + gap * gap, tall + player.height * slot);
+    });
+  };
+  walk([], 0, 0);
+  const picked = (best as { slots: number[] } | null)?.slots ?? [];
+  return new Map(
+    picked.map((slot, index) => [five[index]!.id, STARTER_SLOTS[slot]!]),
+  );
+};
+
+export const starterSlotForPlayer = (
+  playerId: string,
+  teamId: string,
+  season = everyTeamCurrentSeason(),
+): StarterSlot | null => {
+  if (!loaded || !playerId) {
+    return null;
+  }
+  if (starterSlotCache?.season !== season) {
+    const byKey = new Map<string, StarterSlot>();
+    NBA_TEAMS.forEach((team) => {
+      const starters = rawRosterPlayers(team.id, season)
+        .filter((player) => player.depth === 1)
+        .map((player) => ({
+          id: player.id,
+          position: player.position,
+          height: NBA_ACTIVE_PLAYERS_BY_ID[player.id]?.heightInches ?? 78,
+        }));
+      assignStarterSlots(starters).forEach((slot, id) =>
+        byKey.set(`${team.id}:${id}`, slot),
+      );
+    });
+    starterSlotCache = { season, byKey };
+  }
+  return starterSlotCache.byKey.get(`${teamId}:${playerId}`) ?? null;
+};
+
 /** ESPN depth-chart unit for a player: 1 = starter PG–C, 2+ backups, 99 extras. */
 export const rosterDepthForPlayer = (
   playerId: string,
@@ -752,7 +834,13 @@ export const withRosterDepth = (
       return player;
     }
     const depth = rosterDepthForPlayer(player.id, player.team, season);
-    return depth == null ? player : { ...player, depth };
+    if (depth == null) {
+      return player;
+    }
+    const starterSlot = starterSlotForPlayer(player.id, player.team, season);
+    return starterSlot
+      ? { ...player, depth, starterSlot }
+      : { ...player, depth };
   });
 };
 

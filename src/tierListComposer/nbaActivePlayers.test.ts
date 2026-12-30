@@ -3,6 +3,7 @@ import catalog from "../../data/every-team-historical-rosters.json";
 import {
   hydrateEveryTeamRosters,
   rosterAsTierPlayers,
+  assignStarterSlots,
   withRosterDepth,
 } from "../everyTeamComposer/historicalRosters";
 import { DIVISIONS } from "../lib/divisions";
@@ -33,6 +34,7 @@ import {
   isEmptyPlayerFilters,
   parsePlayerPickerSort,
   parsePlayerSearchFilters,
+  onePlayerPerTeam,
   searchPlayers,
   sortPlayers,
   TEAM_FILTERS,
@@ -386,7 +388,7 @@ describe("active NBA player catalog", () => {
     expect(nowCenters.length).toBeLessThanOrEqual(30);
     expect(
       nowCenters.every(
-        (player) => player.position === "C" && player.depth === 1,
+        (player) => player.starterSlot === "C" && player.depth === 1,
       ),
     ).toBe(true);
     expect(
@@ -395,5 +397,38 @@ describe("active NBA player catalog", () => {
     expect(isEmptyPlayerFilters({ ...EMPTY_PLAYER_FILTERS, role: ROLE_STARTER_FILTER })).toBe(
       false,
     );
+  });
+
+  it("fills one starter per team at every position", () => {
+    hydrateEveryTeamRosters(
+      catalog as unknown as Parameters<typeof hydrateEveryTeamRosters>[0],
+    );
+    const current = withRosterDepth(NBA_ACTIVE_PLAYERS);
+    for (const position of ["PG", "SG", "SF", "PF", "C"]) {
+      const starters = searchPlayers(
+        "",
+        { role: ROLE_STARTER_FILTER, position },
+        current,
+      );
+      expect(starters).toHaveLength(30);
+      expect(new Set(starters.map((player) => player.team)).size).toBe(30);
+    }
+    const all = searchPlayers("", { role: ROLE_STARTER_FILTER }, current);
+    const single = onePlayerPerTeam(all, (player) => player.ppg);
+    expect(single).toHaveLength(30);
+    expect(new Set(single.map((player) => player.team)).size).toBe(30);
+    expect(onePlayerPerTeam(all, () => null)).toHaveLength(30);
+  });
+
+  it("moves a doubled-up starter to the open spot", () => {
+    const slots = assignStarterSlots([
+      { id: "pg", position: "PG", height: 74 },
+      { id: "short", position: "SG", height: 76 },
+      { id: "tall", position: "SG", height: 80 },
+      { id: "pf", position: "PF", height: 81 },
+      { id: "c", position: "C", height: 84 },
+    ]);
+    expect(slots.get("short")).toBe("SG");
+    expect(slots.get("tall")).toBe("SF");
   });
 });
