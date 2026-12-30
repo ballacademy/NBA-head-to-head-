@@ -197,6 +197,10 @@ export function DualRanksComposerApp() {
           return next;
         });
       })
+      .catch((error: unknown) => {
+        console.error(error);
+        setStatus("Couldn't load stats — try the fill again.");
+      })
       .finally(() => setFilling(false));
   };
 

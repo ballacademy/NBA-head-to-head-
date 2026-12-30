@@ -183,12 +183,20 @@ export function LeaderBarsComposerApp() {
             ),
           );
         })
+        .catch((error: unknown) => {
+          console.error(error);
+          setStatus("Couldn't load stats — try the fill again.");
+        })
         .finally(() => setFilling(false));
       return;
     }
     void fetchRangeProduction(range.from, range.to)
       .then((rows) => {
         applyFills(listNightLeaders(rows, draft.metric, draft.rows.length));
+      })
+      .catch((error: unknown) => {
+        console.error(error);
+        setStatus("Couldn't load stats — try the fill again.");
       })
       .finally(() => setFilling(false));
   };

@@ -64,6 +64,7 @@ import {
   fillEveryTeamFromNight,
   fillEveryTeamFromRange,
   fillEveryTeamPartnersFromNight,
+  fillEveryTeamPartnersFromRange,
   liveCountingFromRangeRows,
   rankedRangeMetricValues,
   isEveryTeamDraft,
@@ -648,6 +649,19 @@ export function EveryTeamComposerApp() {
         );
         return;
       }
+      if (duo) {
+        setPartners(
+          fillEveryTeamPartnersFromRange(
+            partners,
+            result.slots,
+            rows,
+            metric,
+            statRate,
+            fillPositionFilter,
+            season,
+          ).slots,
+        );
+      }
       applyRankedMetric(
         metric,
         result.slots,
@@ -698,6 +712,8 @@ export function EveryTeamComposerApp() {
         result.slots,
         rows,
         metric,
+        fillPositionFilter,
+        season,
       );
       setPartners(second.partners);
     }

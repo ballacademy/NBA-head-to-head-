@@ -7,7 +7,10 @@ import { ComposerSaves } from "../instagramComposer/ComposerSaves";
 import { ComposerStatsSampleToggle } from "../instagramComposer/ComposerStatsSampleToggle";
 import { ComposerToolbar } from "../instagramComposer/ComposerToolbar";
 import { ComposerNamesToggle } from "../instagramComposer/ComposerNamesToggle";
-import { useComposerStatsSample } from "../instagramComposer/composerStatsSample";
+import {
+  useComposerStatsSample,
+  type ComposerStatsSample,
+} from "../instagramComposer/composerStatsSample";
 import {
   TIER_LOOK_KEY,
   useComposerLook,
@@ -23,6 +26,7 @@ import {
   copyGraphicCaption,
   tierListCaption,
 } from "../instagramComposer/graphicCaption";
+import { withCoaches } from "../instagramComposer/nbaCoaches";
 import { getTeam } from "../standingsComposer/teams";
 import { useComposerUndo } from "../instagramComposer/useComposerUndo";
 import {
@@ -59,9 +63,12 @@ import {
 } from "./TierListGraphic";
 import {
   EMPTY_PLAYER_FILTERS,
+  MINUTES_SPAN,
   NBA_ACTIVE_PLAYERS,
   PLAYER_FILTERS_KEY,
   getPlayer,
+  isEmptyPlayerFilters,
+  isFullRange,
   parsePlayerSearchFilters,
   searchPlayers,
   type PlayerSearchFilters,
@@ -72,12 +79,12 @@ import {
   clearTierOccupants,
   createDefaultRows,
   DEFAULT_TIER_TITLE,
-  fillMatchingIds,
   groupIdsByValues,
   isTierDraft,
   MAX_TIERS,
   MIN_TIERS,
   placeTeamAt,
+  populateMatchingBoard,
   removeLastTier,
   removeTeamFromRow,
   replaceTeamInRow,
@@ -103,6 +110,29 @@ interface TierComposerDraft {
   showBa?: boolean;
   showNames?: boolean;
 }
+
+/** Don't leave Populate hanging when ESPN is slow — the baked table still ranks. */
+const LIVE_STATS_WAIT_MS = 6000;
+
+/** Every board filter, read fresh so a click never uses a pre-load list. */
+const matchingIdsFor = (
+  subject: TierSubject,
+  filters: PlayerSearchFilters,
+  sample: ComposerStatsSample,
+) => {
+  if (subject === "teams") {
+    return matchingTeamIds(filters);
+  }
+  const catalog =
+    filters.position === "Coach"
+      ? withCoaches(NBA_ACTIVE_PLAYERS)
+      : NBA_ACTIVE_PLAYERS;
+  return searchPlayers(
+    "",
+    filters,
+    overlayCountingStats(withRosterDepth(catalog), filters, sample),
+  ).map((player) => player.id);
+};
 
 const storageKeyFor = (subject: TierSubject) =>
   subject === "players" ? PLAYER_STORAGE_KEY : TEAM_STORAGE_KEY;
@@ -182,18 +212,7 @@ export function TierListComposerApp() {
   const rowsRef = useRef(rows);
   rowsRef.current = rows;
   const matchingIds = useMemo(
-    () =>
-      subject === "players"
-        ? searchPlayers(
-            "",
-            playerFilters,
-            overlayCountingStats(
-              withRosterDepth(NBA_ACTIVE_PLAYERS),
-              playerFilters,
-              statsSample,
-            ),
-          ).map((player) => player.id)
-        : matchingTeamIds(playerFilters),
+    () => matchingIdsFor(subject, playerFilters, statsSample),
     [subject, playerFilters, rostersReady, statsSample, liveEpoch],
   );
   const filteredPlayerCount = matchingIds.length;
@@ -398,65 +417,119 @@ export function TierListComposerApp() {
     return values;
   };
 
-  const applyTierStats = async (
-    metric: EveryTeamStatMetric,
-    alsoPopulate: boolean,
-  ) => {
+  const loadTierStats = async () => {
+    try {
+      await loadEveryTeamRosters();
+      setRostersReady(true);
+    } catch {
+      return false;
+    }
+    const current = everyTeamCurrentSeason();
+    if (
+      statsSample === "regular" &&
+      seasonsForStatsWindow(playerFilters).includes(current)
+    ) {
+      const live = await Promise.race([
+        fetchEspnSeasonAverages(current, statsSample),
+        new Promise<null>((resolve) =>
+          window.setTimeout(() => resolve(null), LIVE_STATS_WAIT_MS),
+        ),
+      ]);
+      if (live?.size) {
+        hydrateLiveSeasonAverages(live);
+        setLiveEpoch((value) => value + 1);
+      }
+    }
+    return true;
+  };
+
+  const noMatchStatus = () => {
+    if (
+      subject === "players" &&
+      !isFullRange(playerFilters.minutesRange, MINUTES_SPAN) &&
+      !searchPlayers(
+        "",
+        {},
+        overlayCountingStats(NBA_ACTIVE_PLAYERS, playerFilters, statsSample),
+      ).some((player) => (player.mpg ?? 0) > 0)
+    ) {
+      return `No minutes on file for ${statsWindowLabel(playerFilters)} — reset the Minutes filter.`;
+    }
+    return "No names match the current filters.";
+  };
+
+  /** Swap the board for exactly the names matching the filters, then rank them. */
+  const populateBoard = async (metric: EveryTeamStatMetric) => {
     if (grouping) {
       return;
     }
     setGrouping(true);
     setStatus("Loading season stats…");
     try {
-      try {
-        await loadEveryTeamRosters();
-        setRostersReady(true);
-      } catch {
+      if (!(await loadTierStats())) {
         setStatus("Couldn't load season stats.");
         return;
       }
-      let board = rowsRef.current;
-      let added = 0;
-      const occupied = usedTeamIds(board).size > 0;
-      if (alsoPopulate && !occupied) {
-        if (!matchingIds.length) {
-          setStatus("No names match the current filters.");
-          return;
-        }
-        const filled = fillMatchingIds(board, matchingIds);
-        board = filled.rows;
-        added = filled.added;
-      }
-      const used = [...usedTeamIds(board)];
-      if (!used.length) {
-        setStatus(
-          matchingIds.length
-            ? "Populate matching names first, then group by a stat."
-            : "No names match the current filters.",
-        );
+      const ids = matchingIdsFor(subject, playerFilters, statsSample);
+      if (!ids.length) {
+        setStatus(noMatchStatus());
         return;
       }
+      const board = rowsRef.current;
+      const result = populateMatchingBoard(
+        board,
+        ids,
+        valuesForIds(ids, metric),
+        tierSplit,
+      );
+      const label = autoSortMetricLabel(metric);
+      const item = subject === "players" ? "player" : "team";
+      const names = `${result.placed} matching ${item}${result.placed === 1 ? "" : "s"}`;
+      const window = statsWindowLabel(playerFilters);
+      push(board);
+      setActive(null);
+      setRows(result.rows);
+      setStatus(
+        result.ranked
+          ? `Filled ${names} and grouped by ${label} into ${result.rows.length} tiers.${
+              result.skipped
+                ? ` Left off ${result.skipped} with no ${label} for ${window}.`
+                : ""
+            }`
+          : `Filled ${names}, unranked — no ${label} for ${window}.`,
+      );
+    } finally {
+      setGrouping(false);
+    }
+  };
+
+  /** Re-rank whatever is already on the board. Filters don't add or drop names. */
+  const sortBoard = async (metric: EveryTeamStatMetric) => {
+    if (grouping) {
+      return;
+    }
+    setGrouping(true);
+    setStatus("Loading season stats…");
+    try {
+      if (!(await loadTierStats())) {
+        setStatus("Couldn't load season stats.");
+        return;
+      }
+      const board = rowsRef.current;
+      const used = [...usedTeamIds(board)];
       const values = valuesForIds(used, metric);
       const scored = used.filter((id) => values.get(id) != null).length;
       const label = autoSortMetricLabel(metric);
-      const item = subject === "players" ? "player" : "team";
-      push(rows);
-      setActive(null);
       if (scored === 0) {
-        if (added) {
-          setRows(board);
-        }
-        setStatus(
-          `No ${label} yet for ${statsWindowLabel(playerFilters)}.`,
-        );
+        setStatus(`No ${label} yet for ${statsWindowLabel(playerFilters)}.`);
         return;
       }
       const grouped = groupIdsByValues(board, values, tierSplit);
+      push(board);
+      setActive(null);
       setRows(grouped);
       setStatus(
-        added
-          ? `Filled ${added} matching ${item}${added === 1 ? "" : "s"} and grouped ${scored} by ${label} into ${grouped.length} tiers.`
-          : `Grouped ${scored} by ${label} into ${grouped.length} tiers (highest in ${grouped[0]?.label || "S"}).`,
+        `Grouped ${scored} by ${label} into ${grouped.length} tiers (highest in ${grouped[0]?.label || "S"}).`,
       );
     } finally {
       setGrouping(false);
@@ -464,12 +537,15 @@ export function TierListComposerApp() {
   };
 
   const handlePopulateMatching = () => {
-    void applyTierStats(groupMetric, true);
+    void populateBoard(groupMetric);
   };
 
   const handleGroupByStat = (metric: EveryTeamStatMetric) => {
-    const empty = usedTeamIds(rowsRef.current).size === 0;
-    void applyTierStats(metric, empty);
+    if (usedTeamIds(rowsRef.current).size === 0) {
+      void populateBoard(metric);
+      return;
+    }
+    void sortBoard(metric);
   };
 
   const handleExportStory = async () => {
@@ -558,6 +634,10 @@ export function TierListComposerApp() {
           >
             Populate matching
           </button>
+          <span className="sc-look__label">
+            {filteredPlayerCount} match
+            {isEmptyPlayerFilters(playerFilters) ? "" : " · filters on"}
+          </span>
         </div>
         <div className="sc-look sc-look--sort" role="group" aria-label="Group board by stat">
           <span className="sc-look__label">Group by</span>
@@ -793,8 +873,9 @@ export function TierListComposerApp() {
           />
           </ComposerBoard>
           <p className="sc-hint">
-            Click a square to add a {noun}, or Populate matching / Sort into
-            tiers to fill from the current filters and rank by a season stat.
+            Click a square to add a {noun}. Populate matching replaces the board
+            with everyone who fits the current filters (Undo brings it back).
+            Sort into tiers re-ranks the names already on it.
             Clear players empties cells and keeps labels, colors, and row count.
             Tiers range from 3 to 10. Downloads a 4:5 Instagram PNG — nothing is
             posted.

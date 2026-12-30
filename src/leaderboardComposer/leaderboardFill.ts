@@ -1,12 +1,16 @@
 import {
+  EVERY_TEAM_SEASON_GAMES,
   EVERY_TEAM_STAT_METRICS,
-  everyTeamSeasons,
   isPercentStatMetric,
   parseEveryTeamStatMetric,
   roundStat,
   type EveryTeamStatMetric,
 } from "../everyTeamComposer/historicalRosters";
-import { listLineupStatPool } from "../rankedLineupsComposer/rankedLineupsState";
+import {
+  listLineupStatPool,
+  SHOOTING_LEADER_MAKES,
+  shootingLeaderMakes,
+} from "../rankedLineupsComposer/rankedLineupsState";
 import type { ComposerStatsSample } from "../instagramComposer/composerStatsSample";
 import type { LastGameStats } from "../playerOfTheDayComposer/lastGame";
 import type { NightStandout } from "../playerOfTheDayComposer/nightStandouts";
@@ -238,21 +242,14 @@ export const listSeasonLeaders = (
   count = LEADER_ROW_DEFAULT,
 ): LeaderFill[] => {
   const take = parseLeaderRowCount(count);
-  const fromSeason = (year: string) =>
-    listLineupStatPool(year, metric, sample).map((row) => ({
-      playerId: row.player.id,
-      teamId: row.teamId,
-      name: row.player.name,
-      headshotUrl: row.player.headshotUrl || null,
-      value: row.value,
-    }));
-  let pool = fromSeason(season);
-  if (!pool.length) {
-    const previous = everyTeamSeasons().find((year) => year !== season);
-    if (previous) {
-      pool = fromSeason(previous);
-    }
-  }
+  // An empty table stays empty: another year's numbers would carry this label.
+  const pool = listLineupStatPool(season, metric, sample).map((row) => ({
+    playerId: row.player.id,
+    teamId: row.teamId,
+    name: row.player.name,
+    headshotUrl: row.player.headshotUrl || null,
+    value: row.value,
+  }));
   return pool.sort(compareFills).slice(0, take);
 };
 
@@ -263,10 +260,27 @@ export const listNightLeaders = (
 ): LeaderFill[] => {
   const take = parseLeaderRowCount(count);
   const fills: LeaderFill[] = [];
+  const makesKind = shootingLeaderMakes(metric);
+  const teamGames = new Map<string, number>();
+  for (const row of rows) {
+    teamGames.set(
+      row.teamId,
+      Math.max(teamGames.get(row.teamId) ?? 1, row.games ?? 1),
+    );
+  }
   for (const row of rows) {
     const value = nightStatValue(row.game.stats, metric, row.games);
     if (value == null) {
       continue;
+    }
+    if (makesKind) {
+      const made = Number.parseFloat(row.game.stats[makesKind] ?? "") || 0;
+      const floor =
+        SHOOTING_LEADER_MAKES[makesKind] *
+        ((teamGames.get(row.teamId) ?? 1) / EVERY_TEAM_SEASON_GAMES);
+      if (made * (row.games ?? 1) < floor) {
+        continue;
+      }
     }
     fills.push({
       playerId: row.athleteId,

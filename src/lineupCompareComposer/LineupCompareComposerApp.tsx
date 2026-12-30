@@ -183,6 +183,10 @@ export function LineupCompareComposerApp() {
             : `No ESPN starters for ${name}.`,
         );
       })
+      .catch((error: unknown) => {
+        console.error(error);
+        setStatus("Couldn't load stats — try the fill again.");
+      })
       .finally(() => setFilling(false));
   };
 

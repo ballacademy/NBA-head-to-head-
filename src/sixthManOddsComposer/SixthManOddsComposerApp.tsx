@@ -166,6 +166,10 @@ export function SixthManOddsComposerApp() {
             : "No qualifying bench sixth men — nothing invented.",
         );
       })
+      .catch((error: unknown) => {
+        console.error(error);
+        setStatus("Couldn't load stats — try the fill again.");
+      })
       .finally(() => setFilling(false));
   };
 

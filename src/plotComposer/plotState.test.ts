@@ -40,6 +40,7 @@ import {
   parsePlotQuadrants,
   togglePlotId,
   unpinPlotPlayer,
+  countPlotPlayerMatches,
 } from "./plotState";
 
 hydrateEveryTeamRosters(
@@ -387,5 +388,28 @@ describe("plot composer", () => {
       pins,
     );
     expect(plain.every((point) => point.size == null)).toBe(true);
+  });
+
+  it("applies role, position, and that season's division to player dots", () => {
+    const plot = (season: string, patch: object) =>
+      populatePlotPlayers(
+        season,
+        "points",
+        "assists",
+        { ...EMPTY_PLAYER_FILTERS, ...patch },
+        [],
+      );
+    expect(plot("2026-27", { role: "starter" }).length).toBeGreaterThan(100);
+    expect(plot("2026-27", { position: "G" }).length).toBeGreaterThan(100);
+    const pacific = plot("2015-16", { division: "Pacific" });
+    expect([...new Set(pacific.map((point) => point.teamId))].sort()).toEqual([
+      "GSW",
+      "LAC",
+      "LAL",
+      "PHX",
+      "SAC",
+    ]);
+    const filters = { ...EMPTY_PLAYER_FILTERS, role: "starter" };
+    expect(countPlotPlayerMatches("2026-27", filters)).toBe(150);
   });
 });

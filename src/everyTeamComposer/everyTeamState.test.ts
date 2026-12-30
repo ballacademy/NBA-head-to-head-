@@ -12,6 +12,8 @@ import {
   autoSortRankedOrder,
   boxScoreMetricValue,
   fillEveryTeamFromRange,
+  fillEveryTeamPartnersFromNight,
+  fillEveryTeamPartnersFromRange,
   liveCountingFromRangeRows,
   rankedMetricValues,
   clearEveryTeamSlot,
@@ -47,6 +49,7 @@ import {
   matchingTeamIds,
   EVERY_TEAM_LEADER_GP_FRACTION,
   EVERY_TEAM_SHOOTING_MINUTES,
+  everyTeamCurrentSeason,
   everyTeamLeaderMinGp,
   everyTeamLeaderMinMinutes,
   everyTeamQualifiesForLeader,
@@ -835,5 +838,30 @@ describe("every-team order and slots", () => {
     expect(everyTeamLogoBackdrop("UTA").brightness).toBe(ET_JAZZ_LOGO_BRIGHTNESS);
     expect(ET_JAZZ_LOGO_ALPHA).toBeGreaterThan(ET_LOGO_ALPHA);
     expect(ET_JAZZ_LOGO_BRIGHTNESS).toBeGreaterThan(1);
+  });
+
+  it("fills the second face from a date range and honors same position", () => {
+    const season = everyTeamCurrentSeason();
+    const roster = listRosterPlayers("OKC", season);
+    const guard = roster.find((player) => player.position === "PG")!;
+    const center = roster.find((player) => player.position === "C")!;
+    const index = slotIndexForTeam("OKC");
+    const line = (id: string, pts: string) => ({
+      athleteId: id,
+      teamId: "OKC",
+      games: 3,
+      game: { stats: { pts, reb: "0", ast: "0" } },
+    });
+    const rows = [line(center.id, "40"), line(guard.id, "10")];
+    const occupied = createEmptyEveryTeamSlots();
+    occupied[index] = "leader";
+    const blank = createEmptyEveryTeamSlots();
+    expect(
+      fillEveryTeamPartnersFromRange(blank, occupied, rows, "points").slots[index],
+    ).toBe(center.id);
+    expect(
+      fillEveryTeamPartnersFromNight(blank, occupied, rows, "pts", "PG", season)
+        .partners[index],
+    ).toBe(guard.id);
   });
 });

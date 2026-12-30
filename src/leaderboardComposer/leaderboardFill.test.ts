@@ -116,4 +116,18 @@ describe("leaderboard fill", () => {
     expect(formatLeaderValue(null, "points")).toBe("");
     expect(formatLeaderValue(31.1, "points", "season")).toBe("31.1");
   });
+
+  it("keeps tiny-sample shooters off percentage leaders", () => {
+    const season = listSeasonLeaders("2026-27", "fgPct", "regular", 8);
+    expect(season).toHaveLength(8);
+    expect(season.every((row) => row.value < 0.8)).toBe(true);
+    const night = listNightLeaders(
+      [
+        standout("1", "One Shot", "BOS", box({ fg: "1-1", three: "0-0" })),
+        standout("2", "Real Night", "BOS", box({ fg: "9-13", three: "2-4" })),
+      ],
+      "fgPct",
+    );
+    expect(night.map((row) => row.name)).toEqual(["Real Night"]);
+  });
 });

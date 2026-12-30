@@ -8,6 +8,7 @@ import { splitBalancedTitle } from "../instagramComposer/titleLayout";
 import { readJson, writeJson } from "../lib/browserStorage";
 import { parsePlotAxisBound } from "./plotLayout";
 import { DEFAULT_BRAND } from "../standingsComposer/rankingState";
+import { getConferenceForTeam, getDivisionForTeam } from "../lib/divisions";
 import { NBA_TEAMS, getTeam } from "../standingsComposer/teams";
 import {
   EVERY_TEAM_STAT_METRICS,
@@ -321,14 +322,20 @@ const rosterAsSearchPlayer = (
   teamId: string,
 ): TierPlayer => {
   const live = getPlayer(player.id);
+  // The roster's club that season, not the player's current one.
+  const division = getDivisionForTeam(teamId) ?? "Pacific";
+  const conference = getConferenceForTeam(teamId) ?? "West";
   if (live) {
     return {
       ...live,
       team: teamId,
+      division,
+      conference,
+      depth: player.depth,
       position: (player.position as TierPlayer["position"]) || live.position,
       headshotUrl: player.headshotUrl || live.headshotUrl,
-      ppg: player.pts ?? live.ppg,
-      mpg: player.min ?? live.mpg ?? 0,
+      ppg: player.pts ?? 0,
+      mpg: player.min ?? 0,
     };
   }
   return {
@@ -346,8 +353,8 @@ const rosterAsSearchPlayer = (
         : player.position === "PG" || player.position === "SG"
           ? "G"
           : "F",
-    division: "Pacific",
-    conference: getTeam(teamId)?.conference ?? "West",
+    division,
+    conference,
     draftYear: null,
     draftRound: null,
     draftPick: null,
@@ -356,8 +363,27 @@ const rosterAsSearchPlayer = (
     allStar: false,
     ppg: player.pts ?? 0,
     mpg: player.min ?? 0,
+    depth: player.depth,
+    bioUnknown: true,
   };
 };
+
+const matchPlotPool = (
+  pool: ReturnType<typeof uniqueRosterPool>,
+  filters: PlayerSearchFilters,
+) => {
+  const catalog = pool.map((row) => rosterAsSearchPlayer(row.player, row.teamId));
+  return isEmptyPlayerFilters(filters)
+    ? catalog
+    : searchPlayers("", filters, catalog);
+};
+
+/** Same pool and filters Populate uses, so the count and the dots agree. */
+export const countPlotPlayerMatches = (
+  season: string,
+  filters: PlayerSearchFilters,
+  sample: ComposerStatsSample = "regular",
+) => matchPlotPool(uniqueRosterPool(season, sample), filters).length;
 
 export const populatePlotPlayers = (
   season: string,
@@ -370,10 +396,7 @@ export const populatePlotPlayers = (
 ): PlotPoint[] => {
   const pool = uniqueRosterPool(season, sample);
   const pinned = new Set(pinnedIds.filter(Boolean));
-  const catalog = pool.map((row) => rosterAsSearchPlayer(row.player, row.teamId));
-  const matched = isEmptyPlayerFilters(filters)
-    ? catalog
-    : searchPlayers("", filters, catalog);
+  const matched = matchPlotPool(pool, filters);
   const allowed = pinned.size
     ? pinned
     : new Set(matched.map((player) => player.id));

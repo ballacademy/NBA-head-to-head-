@@ -274,6 +274,34 @@ export const populateAndGroupIds = (
   };
 };
 
+/**
+ * Replace the board with exactly the matching ids, ranked into tiers. Names with
+ * no number for that stat are left off instead of padding the bottom tier; when
+ * nobody has one, everyone lands unranked in the first tier.
+ */
+export const populateMatchingBoard = (
+  rows: TierRow[],
+  ids: readonly string[],
+  values: Map<string, number | null>,
+  split: TierSplit = "even",
+): { rows: TierRow[]; placed: number; skipped: number; ranked: boolean } => {
+  const matching = [...new Set(ids.filter(Boolean))];
+  const scored = matching.filter((id) => values.get(id) != null);
+  const ranked = scored.length > 0;
+  const filled = populateAndGroupIds(
+    clearTierOccupants(rows),
+    ranked ? scored : matching,
+    values,
+    split,
+  );
+  return {
+    rows: filled.rows,
+    placed: filled.added,
+    skipped: ranked ? matching.length - scored.length : 0,
+    ranked,
+  };
+};
+
 /** Empty cells only — keep labels, colors, row count, and ids. */
 export const clearTierOccupants = (rows: TierRow[]): TierRow[] =>
   rows.map((row) => ({ ...row, teams: [] }));

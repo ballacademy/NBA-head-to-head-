@@ -819,9 +819,21 @@ export const fillEveryTeamPartnersFromNight = (
     game: { stats: { pts: string; reb: string; ast: string } };
   }>,
   metric: EveryTeamNightMetric = "pts",
+  position?: string | null,
+  boardSeason?: string,
 ): { partners: EveryTeamSlots; filled: number } => {
   const ranked = new Map<string, Array<{ id: string; score: number }>>();
   for (const row of standouts) {
+    if (
+      position &&
+      !playerMatchesEveryTeamPosition(
+        getRosterPlayer(row.teamId, boardSeason ?? "", row.athleteId)
+          ?.position ?? "",
+        position,
+      )
+    ) {
+      continue;
+    }
     const score = nightScore(row.game.stats, metric);
     const list = ranked.get(row.teamId) ?? [];
     list.push({ id: row.athleteId, score });
@@ -841,6 +853,27 @@ export const fillEveryTeamPartnersFromNight = (
     filled += 1;
   });
   return { partners: next, filled };
+};
+
+/** Second face per team for a date range — the next-best line after the leader. */
+export const fillEveryTeamPartnersFromRange = (
+  partners: EveryTeamSlots,
+  occupied: EveryTeamSlots,
+  rows: RangeBoxRow[],
+  metric: EveryTeamStatMetric,
+  rate: EveryTeamStatRate = "per-game",
+  position?: string | null,
+  boardSeason?: string,
+) => {
+  const taken = new Set(occupied.filter(Boolean));
+  return fillEveryTeamFromRange(
+    partners,
+    rows.filter((row) => !taken.has(row.athleteId)),
+    metric,
+    rate,
+    position,
+    boardSeason,
+  );
 };
 
 export const everyTeamCaptionNames = (

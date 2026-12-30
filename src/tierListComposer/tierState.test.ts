@@ -53,6 +53,7 @@ import {
   exportTierFilename,
   fillMatchingIds,
   populateAndGroupIds,
+  populateMatchingBoard,
   fatSChunkSizes,
   groupIdsByValues,
   isTierDraft,
@@ -239,6 +240,35 @@ describe("tier rows", () => {
     );
     expect(missing[0]!.teams).toEqual(filled.rows[0]!.teams);
     expect(missing.slice(1).every((row) => row.teams.length === 0)).toBe(true);
+  });
+
+  it("replaces the board with only the matching names on populate", () => {
+    const board = fillMatchingIds(createDefaultRows(), ["OKC", "BOS", "NYK"]).rows;
+    const east = matchingTeamIds({ conference: "East" });
+    const values = new Map<string, number | null>(
+      matchingTeamIds().map((id, index) => [id, 120 - index]),
+    );
+    const result = populateMatchingBoard(board, east, values);
+    const placed = result.rows.flatMap((row) => row.teams);
+    expect(placed.slice().sort()).toEqual(east.slice().sort());
+    expect(placed).not.toContain("OKC");
+    expect(result.placed).toBe(15);
+    expect(result.rows.map((row) => row.label)).toEqual(
+      board.map((row) => row.label),
+    );
+  });
+
+  it("leaves names with no stat off a ranked board, and keeps all when none rank", () => {
+    const values = new Map<string, number | null>([
+      ["OKC", 120],
+      ["BOS", null],
+    ]);
+    const result = populateMatchingBoard(createDefaultRows(), ["OKC", "BOS"], values);
+    expect(result.rows.flatMap((row) => row.teams)).toEqual(["OKC"]);
+    expect(result.skipped).toBe(1);
+    const blank = populateMatchingBoard(createDefaultRows(), ["OKC", "BOS"], new Map());
+    expect(blank.ranked).toBe(false);
+    expect(blank.rows[0]!.teams).toEqual(["OKC", "BOS"]);
   });
 
   it("clears occupants and keeps labels, colors, and row count", () => {

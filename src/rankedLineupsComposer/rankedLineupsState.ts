@@ -3,6 +3,9 @@ import { splitBalancedTitle } from "../instagramComposer/titleLayout";
 import { DEFAULT_BRAND } from "../standingsComposer/rankingState";
 import { NBA_TEAMS } from "../standingsComposer/teams";
 import {
+  EVERY_TEAM_SEASON_GAMES,
+  everyTeamLeaderMinGp,
+  everyTeamScheduleGames,
   listRosterPlayers,
   rosterStatValue,
   type EveryTeamRosterPlayer,
@@ -235,6 +238,51 @@ export const lineupPositionMatches = (
   return false;
 };
 
+/** NBA leaderboard floors: makes over an 82-game season. */
+export const SHOOTING_LEADER_MAKES = { fg: 300, three: 82, ft: 125 } as const;
+
+export const shootingLeaderMakes = (
+  metric: EveryTeamStatMetric,
+): keyof typeof SHOOTING_LEADER_MAKES | null => {
+  if (metric === "fgPct" || metric === "efgPct" || metric === "tsPct") {
+    return "fg";
+  }
+  if (metric === "fg3Pct") {
+    return "three";
+  }
+  return metric === "ftPct" ? "ft" : null;
+};
+
+/**
+ * Keep one-game 100% shooters off leader fills. Averages only store made threes,
+ * so FG and FT floors use the most makes a scoring line could hold.
+ */
+const qualifiesForLeaderPool = (
+  player: EveryTeamRosterPlayer,
+  metric: EveryTeamStatMetric,
+  teamGames: number,
+) => {
+  const gp = player.gp;
+  if (gp == null || teamGames <= 0) {
+    return true;
+  }
+  if (gp <= 0) {
+    return false;
+  }
+  const kind = shootingLeaderMakes(metric);
+  if (!kind) {
+    return gp >= everyTeamLeaderMinGp(teamGames);
+  }
+  const pts = player.pts ?? 0;
+  const threes = player.fg3m ?? 0;
+  const makes =
+    kind === "three" ? threes : kind === "fg" ? pts / 2 : pts - threes * 3;
+  return (
+    gp * makes >=
+    SHOOTING_LEADER_MAKES[kind] * (teamGames / EVERY_TEAM_SEASON_GAMES)
+  );
+};
+
 export const listLineupStatPool = (
   season: string,
   metric: EveryTeamStatMetric,
@@ -242,9 +290,11 @@ export const listLineupStatPool = (
 ): LineupStatLeaderPick[] => {
   const byId = new Map<string, LineupStatLeaderPick>();
   NBA_TEAMS.forEach((team) => {
-    listRosterPlayers(team.id, season, sample).forEach((player) => {
+    const roster = listRosterPlayers(team.id, season, sample);
+    const teamGames = everyTeamScheduleGames(roster);
+    roster.forEach((player) => {
       const value = rosterStatValue(player, metric);
-      if (value == null) {
+      if (value == null || !qualifiesForLeaderPool(player, metric, teamGames)) {
         return;
       }
       const previous = byId.get(player.id);

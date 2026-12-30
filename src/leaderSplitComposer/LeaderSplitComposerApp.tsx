@@ -172,6 +172,10 @@ export function LeaderSplitComposerApp() {
             ),
           ),
         )
+        .catch((error: unknown) => {
+          console.error(error);
+          setStatus("Couldn't load stats — try the fill again.");
+        })
         .finally(() => setFilling(false));
       return;
     }
@@ -179,6 +183,10 @@ export function LeaderSplitComposerApp() {
       .then((rows) =>
         applyFills(listNightLeaders(rows, draft.metric, draft.rows.length)),
       )
+      .catch((error: unknown) => {
+        console.error(error);
+        setStatus("Couldn't load stats — try the fill again.");
+      })
       .finally(() => setFilling(false));
   };
 

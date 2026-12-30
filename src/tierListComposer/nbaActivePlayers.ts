@@ -43,6 +43,8 @@ export interface TierPlayer {
   role?: "coach";
   /** Franchises a coach has led since 2019-20. */
   coachTeams?: string[];
+  /** Past-roster player with no age / height / draft / country on file. */
+  bioUnknown?: boolean;
 }
 
 type HeadshotFallback = {
@@ -455,6 +457,23 @@ const matchesCountry = (player: TierPlayer, country: string | undefined) => {
   return player.country === country;
 };
 
+/** Exact spot, or the whole group for the generic G / F options. */
+const matchesPosition = (player: TierPlayer, position: string) => {
+  if (player.position === position) {
+    return true;
+  }
+  if (position === "G") {
+    return player.position === "PG" || player.position === "SG";
+  }
+  if (position === "F") {
+    return player.position === "SF" || player.position === "PF";
+  }
+  return false;
+};
+
+const hasSelect = (value: string | undefined) =>
+  Boolean(value) && value !== ALL_PLAYER_FILTER;
+
 export const searchPlayers = (
   query: string,
   filters: PlayerSearchFilters = {},
@@ -485,6 +504,14 @@ export const searchPlayers = (
   const experienceOpen = isFullRange(experience, EXPERIENCE_SPAN);
   const pointsOpen = isFullRange(points, POINTS_SPAN);
   const minutesOpen = isFullRange(minutes, MINUTES_SPAN);
+  const needsBio =
+    !ageOpen ||
+    !heightOpen ||
+    !experienceOpen ||
+    hasSelect(filters.draftClass) ||
+    hasSelect(filters.draftStatus) ||
+    hasSelect(filters.allStar) ||
+    hasSelect(filters.country);
 
   return (catalog ?? NBA_ACTIVE_PLAYERS).filter((player) => {
     if (
@@ -492,6 +519,13 @@ export const searchPlayers = (
       player.team !== team &&
       !(player.coachTeams ?? []).includes(team)
     ) {
+      return false;
+    }
+    // Free agents keep their last club's division in the catalog — not a match.
+    if ((division || conference) && player.team === "FA") {
+      return false;
+    }
+    if (needsBio && player.bioUnknown) {
       return false;
     }
     if (division && player.division !== division) {
@@ -508,7 +542,7 @@ export const searchPlayers = (
       if (player.role === "coach" || player.position === "HC") {
         return false;
       }
-      if (player.position !== position) {
+      if (!matchesPosition(player, position)) {
         return false;
       }
     }

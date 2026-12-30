@@ -161,6 +161,10 @@ export function SplitBoardComposerApp() {
             ),
           ),
         )
+        .catch((error: unknown) => {
+          console.error(error);
+          setStatus("Couldn't load stats — try the fill again.");
+        })
         .finally(() => setFilling(false));
       return;
     }
@@ -168,6 +172,10 @@ export function SplitBoardComposerApp() {
       .then((rows) =>
         applyFills(listNightLeaders(rows, next.metric, next.rows.length)),
       )
+      .catch((error: unknown) => {
+        console.error(error);
+        setStatus("Couldn't load stats — try the fill again.");
+      })
       .finally(() => setFilling(false));
   };
 

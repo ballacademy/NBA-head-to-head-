@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { BaMarkToggle } from "../instagramComposer/BaMarkToggle";
 import { ComposerBoard } from "../instagramComposer/ComposerBoard";
 import { ComposerLookToggle } from "../instagramComposer/ComposerLookToggle";
@@ -46,8 +46,8 @@ import { PlayerPicker } from "../tierListComposer/PlayerPicker";
 import { TeamPicker } from "../standingsComposer/TeamPicker";
 import {
   EMPTY_PLAYER_FILTERS,
+  isEmptyPlayerFilters,
   getPlayer,
-  searchPlayers,
   type PlayerSearchFilters,
 } from "../tierListComposer/nbaActivePlayers";
 import { STORY_DESIGN_HEIGHT } from "../standingsComposer/rankingState";
@@ -66,6 +66,7 @@ import {
   plotCaptionNames,
   plotMetricLabel,
   PLOT_ALL_NAMES_KEY,
+  countPlotPlayerMatches,
   populatePlotPoints,
   readPlotAllNames,
   togglePlotId,
@@ -274,9 +275,18 @@ export function PlotComposerApp() {
       );
       const labelX = plotMetricLabel(xMetric);
       const labelY = plotMetricLabel(yMetric);
+      const matchingTotal = () =>
+        subject === "teams"
+          ? matchingTeamIds(filters).length
+          : pinnedIds.length ||
+            countPlotPlayerMatches(season, filters, statsSample);
       if (next.length === 0) {
         setPoints([]);
-        setStatus(`No ${labelX}/${labelY} for ${season}.`);
+        setStatus(
+          matchingTotal()
+            ? `No ${labelX}/${labelY} for ${season}.`
+            : `No ${subject} match the current filters for ${season}.`,
+        );
         return next;
       }
       setPoints(next);
@@ -384,14 +394,17 @@ export function PlotComposerApp() {
   };
 
   const closePin = useCallback(() => setPinning(false), []);
-  const matchCount =
-    subject === "teams"
-      ? matchingTeamIds({
-          team: filters.team,
-          division: filters.division,
-          conference: filters.conference,
-        }).length
-      : searchPlayers("", filters).length;
+  const matchCount = useMemo(
+    () =>
+      subject === "teams"
+        ? matchingTeamIds({
+            team: filters.team,
+            division: filters.division,
+            conference: filters.conference,
+          }).length
+        : countPlotPlayerMatches(season, filters, statsSample),
+    [subject, filters, season, statsSample, rostersReady],
+  );
 
   const usedPins: Record<string, string> = {};
   pinnedIds.forEach((id) => {
@@ -527,6 +540,9 @@ export function PlotComposerApp() {
         >
           Populate
         </button>
+        <span className="sc-look__label">
+          {matchCount} match{isEmptyPlayerFilters(filters) ? "" : " · filters on"}
+        </span>
           </>
         }
         filters={

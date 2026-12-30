@@ -154,6 +154,16 @@ describe("active NBA player catalog", () => {
     expect(lakers.every((player) => player.team === "LAL")).toBe(true);
   });
 
+  it("treats G and F as the whole group and keeps free agents out of divisions", () => {
+    const guards = searchPlayers("", { position: "G" });
+    expect(guards.some((player) => player.position === "PG")).toBe(true);
+    expect(guards.some((player) => player.position === "SG")).toBe(true);
+    expect(guards.every((player) => ["PG", "SG", "G"].includes(player.position))).toBe(true);
+    const forwards = searchPlayers("", { position: "F" });
+    expect(forwards.every((player) => ["SF", "PF", "F"].includes(player.position))).toBe(true);
+    expect(searchPlayers("", { conference: "East" }).some((player) => player.team === "FA")).toBe(false);
+  });
+
   it("AND-combines team, age, height, division, and position filters", () => {
     const lakers = searchPlayers("", { team: "LAL" });
     expect(lakers.length).toBeGreaterThan(5);
